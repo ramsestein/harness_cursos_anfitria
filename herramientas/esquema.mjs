@@ -273,6 +273,6 @@ export const CURSO = obj({
   tematicas: lista(fijo(40), 1, 5), acceso: uno("abierto", "cerrado"), "espacio?": uno("todos", "equipo", "premium"), "precio?": numero(0.5, 9999), horas: numero(0.1, 100), "salida_rapida?": si,
   portada: obj({ "foto?": foto, "icono?": icono, "color?": uno("mar", "marino", "sol", "rojo", "verde", "arena") }),
   capitulos: lista(fijo(60), 1, 20), "examen?": numero(3, 30),
-  fuentes: lista(obj({ titulo: fijo(200), "url?": fijo(400), "fecha?": fijo(40) }), 1, 40),
+  fuentes: lista(obj({ titulo: fijo(200), "url?": fijo(400), "fecha?": fijo(40) }), 1, 80),
   "revisado?": fijo(40),
 });

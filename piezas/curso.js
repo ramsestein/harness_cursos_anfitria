@@ -310,16 +310,18 @@
       return caja;
     },
 
-    verdad({ frases, etiquetas = [L.verdad, L.mentira] }, fin) {
+    verdad({ frases, etiquetas: suyas }, fin) {
+      // Con etiquetas propias ninguna de las dos es «la mala»: van sin marca, sin aspa y sin verde ni rojo
+      const etiquetas = suyas ?? [L.verdad, L.mentira];
       const cola = barajar(frases);
       const total = cola.length;
       let [aLaPrimera, ocupado] = [0, false];
       const mazo = crear("div", { class: "mazo" });
       const cuenta = crear("p", { class: "cuenta-mazo" });
       const dice = respuesta();
-      const si = boton("va-si", () => contesta(true), trazo(TRAZOS.bien), etiquetas[0]);
-      const no = boton("va-no", () => contesta(false), trazo(TRAZOS.mal), etiquetas[1]);
-      const mandos = crear("div", { class: "si-no" }, si, no);
+      const si = boton("va-si", () => contesta(true), suyas ? "" : trazo(TRAZOS.bien), etiquetas[0]);
+      const no = boton("va-no", () => contesta(false), suyas ? "" : trazo(TRAZOS.mal), etiquetas[1]);
+      const mandos = crear("div", { class: `si-no ${suyas ? "neutras" : ""}` }, si, no);
       const caja = crear("div", { class: "verdad" }, cuenta, mazo, mandos, dice);
       function sacar() {
         const f = cola[0];
@@ -627,7 +629,7 @@
       const marcas = [];
       const total = parrafos.flat().filter((t) => t.porque).length;
       const cuenta = crear("p", { class: "que" });
-      const pinta = () => (cuenta.textContent = `${que ? L.encuentraQue(que, total) : L.encuentra(total)} · ${L.encontradas(marcas.filter((m) => m.disabled).length, total)}`);
+      const pinta = () => (cuenta.textContent = `${que ? L.encuentraQue(que, total) : L.encuentra(total)} · ${L.encontradas(marcas.filter((m) => m.disabled).length, total).replaceAll(" ", "\u00a0")}`);
       function hallada(b, t) {
         b.disabled = true;
         b.classList.add("hallada");
@@ -923,6 +925,10 @@
         const bandera = crear("span", { class: "bandera" }, pon(valor));
         bandera.style.insetInlineStart = `calc(1.1rem + (100% - 2.2rem) * ${(valor - min) / (max - min)})`;
         pista.append(bandera);
+        // Junto a un borde, la bandera se arrima para que no se corte
+        const [b, p] = [bandera.getBoundingClientRect(), pista.getBoundingClientRect()];
+        const sobra = Math.max(p.left - b.left, 0) - Math.max(b.right - p.right, 0);
+        if (sobra) bandera.style.translate = `${sobra}px`;
         vale.remove();
         decir(dice, fuerte(como, dif <= margen ? "si" : "no"), `${L.es} **${pon(valor)}**. `, porque);
         fin();

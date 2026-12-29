@@ -46,6 +46,8 @@ export async function leer(url) {
   }, 2);
   if (!r) return JSON.parse(readFileSync(donde, "utf8"));
   const [codigo, ...resto] = r.sale.toString().split(" ");
+  const paro = resto.at(-1), otro = URL.canParse(paro) && new URL(paro).host !== host ? new URL(paro).host : "";
+  if (otro && (r.e || codigo !== "200")) throw new Error(`${host} lleva esa página a ${otro}, que no se puede leer desde aquí (${codigo === "000" ? "no contesta" : codigo}). El resto de ${host} sí se puede. No insistas con ${otro}: busca otra fuente.`);
   if (r.e || codigo !== "200") throw new Error(`${host} no deja leer esa página (${codigo === "000" ? r.err.trim().slice(0, 120) || "no contesta" : codigo}). No insistas: busca otra fuente.`);
   const final = resto.at(-1);
   const datos = readFileSync(f);

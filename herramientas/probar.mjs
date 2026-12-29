@@ -98,15 +98,29 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
       if (hojas && (idioma === "es" || (idioma === "ar" && i <= 3))) (fotos[`${idioma}-${ancho}-${c}`] ??= {})[`${f}-${String(i).padStart(2, "0")}`] = await reducida();
     }
     // Se juega entera una vez, para saber que todo se puede acabar
-    if (jugando && idioma === "es" && ancho === "movil") for (const m of await jugar(pag)) mal(m);
+    if (jugando && idioma === "es" && ancho === "movil") {
+      for (const m of await jugar(pag)) mal(m);
+      // Las piezas hechas para este curso se ven también ya jugadas, detrás de la que está sin tocar.
+      // Se pide por CDP y no con evaluate: los ejercicios de Python cambian el eval de la página
+      const pide = async (expression) => (await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+      const propias = hojas ? await pide(`[...document.querySelectorAll(".pantalla")].flatMap((p, i) => (p.querySelector(".propio") ? [i + 1] : []))`) : [];
+      for (const i of propias) {
+        await pide(`window.irA(${i - 1}); new Promise((r) => setTimeout(r, 80)).then(() => 1)`);
+        fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
+      }
+    }
     await ventana.close();
   }
-  await Promise.all(Array.from({ length: 4 }, async () => { while (cola.length) await una(cola.shift()); }));
-  await nav.close();
-  servidor.cerrar();
+  try {
+    await Promise.all(Array.from({ length: 4 }, async () => { while (cola.length) await una(cola.shift()); }));
+  } finally {
+    // Aunque algo falle: con el navegador abierto, la orden no acabaría nunca
+    await nav.close();
+    servidor.cerrar();
+  }
   // ── Las hojas: un capítulo por hoja, en móvil y en ordenador ──
   for (const [nombre, l] of Object.entries(fotos)) {
-    const movil = nombre.includes("-movil-");
+    const movil = /^[a-z]+-movil-/.test(nombre);
     const [w, h] = MINIATURA[movil ? "movil" : "ordenador"], col = movil ? 7 : 4;
     const suyas = Object.keys(l).sort().map((k) => l[k]);
     const f = join(donde, `${nombre}.jpg`);

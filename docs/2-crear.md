@@ -68,7 +68,7 @@ Lleva `titulo`, `texto` o los dos, y **como mucho una pieza**. Además puede lle
 | `icono: nombre` | Un dibujo |
 | `personaje: lola`, `animo`, `bocadillo` | Alguien que dice algo (la frase va en `bocadillo`). `lola\|Doña Pino` le cambia el nombre |
 | `fondo` | `blanco`, `niebla`, `arena`, `sol`, `mar`, `marino`, `verde`, `rojo` |
-| `aviso: { tipo, texto }` | Un recuadro con su título: `consejo`, `ojo`, `emergencia`, `dato`, `bien` («Bien hecho») |
+| `aviso: { tipo, texto }` | Un recuadro con su título: `consejo`, `ojo`, `emergencia`, `dato`, `bien` («Bien hecho»). Se ve desde el principio: junto a una decisión, que no dé la respuesta |
 | `resumen: […]` | Las ideas para llevarse |
 
 Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https://…)`, líneas con `- ` y saltos de línea. Entre comillas si llevan `:` o `#`.
@@ -81,7 +81,7 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 |---|---|
 | `girar` | Conocer conceptos: delante la palabra, detrás lo que es |
 | `elegir`, `ronda` | Una decisión, o varias seguidas. Cada opción explica por qué |
-| `verdad` | Mitos. Con `etiquetas: [Urgente, Puede esperar]` sirve para cualquier pareja |
+| `verdad` | Mitos. Con `etiquetas: [Urgente, Puede esperar]` sirve para cualquier pareja: los botones salen sin marca verde ni aspa roja |
 | `clasificar` | Separar en dos, tres o cuatro montones. Con `colores` hace de semáforo |
 | `ordenar` | Pasos que tienen un orden |
 | `emparejar` | Palabra con significado, problema con solución |
@@ -199,7 +199,8 @@ Doce o más por capítulo, y tres o cuatro opciones cada una.
 
 Lo mismo vale para las decisiones de `ronda`, `elegir`, `historia` y `dialogo`: mejor tres opciones que dos, y todas de las que alguien elegiría. Si una es una tontería («no digo nada y cuelgo»), no se aprende nada al acertar.
 
-- Preguntan **qué harías**, no qué decía la pantalla 3.
+- Preguntan **qué hacer en una situación**, no qué decía la pantalla 3.
+- La situación le pasa a un personaje («A Rosa le llega un SMS…»), no a «tú». Las respuestas de los tests se guardan: nadie tiene que contestar si bebe, si debe dinero o si tiene miedo de alguien. En las pantallas sí se puede hablar de «tú».
 - Las malas son errores que la gente comete de verdad, y se parecen a la buena en largo y en tono. Si la buena es siempre la más larga, se acierta sin saber.
 - Nada de «todas las anteriores»: las opciones salen barajadas.
 - `por` explica el motivo en una frase. No repite la respuesta.
