@@ -8,7 +8,7 @@ node curso.mjs todo <carpeta> --es
 
 Tiene que acabar **sin errores ni fallos**. Los avisos se miran uno a uno.
 
-`probar` abre todas las páginas en un móvil y en un ordenador, juega el curso entero con las respuestas buenas y ejecuta los ejercicios de código. Deja en `vistas/` una hoja por capítulo con todas las pantallas.
+`probar` abre todas las páginas en un móvil y en un ordenador, juega el curso entero con las respuestas buenas y ejecuta los ejercicios de código. Lo que no ha cambiado desde una prueba que salió bien no se repite (`--entero` lo repite todo). Deja en `vistas/` una hoja por capítulo con todas las pantallas.
 
 ## Qué se mira
 

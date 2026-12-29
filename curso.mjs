@@ -20,12 +20,12 @@ const AYUDA = `node curso.mjs <orden> <carpeta del curso> [opciones]
   textos <carpeta>                         escribe es.txt, lo que hay que traducir
   textos <carpeta> --idioma fr             revisa fr.txt; lo que falta queda en fr.falta.txt
   construir <carpeta>                      hace salida/, lo que se publica
-  probar <carpeta> [--capitulo 01]         lo abre en un navegador y deja vistas/*.jpg
+  probar <carpeta> [--capitulo 01]         lo abre en un navegador y deja vistas/*.jpg; con --entero, también lo que no ha cambiado
   todo <carpeta>                           revisar, construir y probar
   zip <carpeta>                            el zip para subirlo a mano en Administración
   publicar <carpeta> [--en <plataforma>]   lo deja en cursos/<id> del repositorio de la plataforma
 `;
-const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, enlaces: { type: "boolean" }, forzar: { type: "boolean" } } });
+const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, enlaces: { type: "boolean" }, forzar: { type: "boolean" }, entero: { type: "boolean" } } });
 const di = (...x) => console.log(...x);
 const lista = (titulo, l, signo) => l.length && di(`${titulo} (${l.length}):\n${l.map((x) => `  ${signo} ${x}`).join("\n")}`);
 const carpeta = resolve(resto[0] ?? ".");
@@ -127,9 +127,9 @@ const ordenes = {
   },
   async probar() {
     const { probar } = await import("./herramientas/probar.mjs");
-    const r = await probar(carpeta, { solo: op.capitulo, idiomas: op.es ? ["es"] : undefined });
+    const r = await probar(carpeta, { solo: op.capitulo, idiomas: op.es ? ["es"] : undefined, entero: op.entero });
     lista("Fallos", r.fallos, "✗");
-    di(`${r.paginas} páginas probadas. Míralo en:\n${r.hojas.map((h) => `  ${h}`).join("\n")}`);
+    di(`${r.paginas} páginas probadas${r.sinCambios ? ` (${r.sinCambios} no han cambiado desde la última prueba, que salió bien; con --entero se repiten todas)` : ""}. Míralo en:\n${r.hojas.map((h) => `  ${h}`).join("\n")}`);
     if (r.fallos.length) process.exitCode = 1;
   },
   async todo() {

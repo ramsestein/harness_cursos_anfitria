@@ -3,7 +3,8 @@
  * todos sus idiomas. Mira que nada se salga, que no falte nada y que no haya errores, y
  * deja hojas con las pantallas para revisarlas de un vistazo.
  */
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { navegador, servir } from "./navegador.mjs";
@@ -13,23 +14,51 @@ import { jugar } from "./jugar.mjs";
 const MOVIL = { width: 390, height: 780 };
 const ORDENADOR = { width: 1180, height: 760 };
 
+const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
+const HERRAMIENTA = ["probar.mjs", "jugar.mjs"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("");
+/** Un resumen de las páginas de un capítulo y de todo lo que usan: si cambia una letra o un dibujo, cambia. */
+function huella(salida, paginas) {
+  const h = createHash("sha1").update(HERRAMIENTA);
+  const usa = new Set(["curso.css", "curso.js", "textos.js"]);
+  for (const { c, f } of paginas) {
+    const html = readFileSync(join(salida, c, f), "utf8");
+    h.update(f).update(html);
+    for (const [, u] of html.matchAll(/\.\.\/comun\/([\w./-]+)/g)) usa.add(u);
+  }
+  for (const u of [...usa].sort()) if (existsSync(join(salida, "comun", u))) h.update(u).update(readFileSync(join(salida, "comun", u)));
+  return h.digest("hex");
+}
+
 export const probar = (carpeta, opciones) => conHueco("probar", () => probarla(carpeta, opciones));
-async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo } = {}) {
+async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, entero = !hojas } = {}) {
   const salida = join(carpeta, "salida");
   const donde = join(carpeta, "vistas");
-  if (hojas) rmSync(donde, { recursive: true, force: true }), mkdirSync(donde, { recursive: true });
-  const capitulos = readdirSync(salida, { withFileTypes: true }).filter((d) => d.isDirectory() && /^\d\d-/.test(d.name) && (!solo || d.name.startsWith(solo))).map((d) => d.name).sort();
-  const paginas = capitulos.flatMap((c) => readdirSync(join(salida, c)).filter((f) => f.endsWith(".html")).sort().map((f) => ({ c, f, idioma: /\.(fr|en|ar)\.html$/.exec(f)?.[1] ?? "es" }))).filter((p) => !idiomas || idiomas.includes(p.idioma));
+  const capitulos = readdirSync(salida, { withFileTypes: true }).filter((d) => d.isDirectory() && /^\d\d-/.test(d.name)).map((d) => d.name).sort();
+  const paginas = capitulos.flatMap((c) => readdirSync(join(salida, c)).filter((f) => f.endsWith(".html")).sort().map((f) => ({ c, f, idioma: /\.(fr|en|ar)\.html$/.exec(f)?.[1] ?? "es" })));
   const servidor = await servir(salida);
   const nav = await navegador();
   const fallos = [];
   const fotos = {};
-  const cola = paginas.flatMap((p) => (p.idioma === "es" ? [{ ...p, ancho: "movil" }, { ...p, ancho: "ordenador" }] : [{ ...p, ancho: "movil" }]));
+  const todas = paginas.flatMap((p) => (p.idioma === "es" ? [{ ...p, ancho: "movil" }, { ...p, ancho: "ordenador" }] : [{ ...p, ancho: "movil" }]));
+  // Lo que ya salió bien con estos mismos ficheros, hasta el último dibujo, no se vuelve a abrir
+  const memoria = join(donde, "_probado.json");
+  const antes = existsSync(memoria) && !entero ? JSON.parse(readFileSync(memoria, "utf8")) : {};
+  const ahora = {};
+  for (const g of new Set(todas.map(grupo))) ahora[g] = huella(salida, todas.filter((p) => grupo(p) === g));
+  const igual = (g) => antes[g] === ahora[g] && (/^(fr|en)-/.test(g) || existsSync(join(donde, `${g}.jpg`)));
+  if (hojas) {
+    mkdirSync(donde, { recursive: true });
+    for (const f of readdirSync(donde)) if (f.endsWith(".jpg") && !igual(f.slice(0, -4))) rmSync(join(donde, f));
+  }
+  const pedidas = todas.filter((p) => (!solo || p.c.startsWith(solo)) && (!idiomas || idiomas.includes(p.idioma)));
+  const cola = pedidas.filter((p) => !igual(grupo(p)));
+  const abiertas = new Set(cola.map(grupo));
+  const conFallos = new Set();
   async function una({ c, f, idioma, ancho }) {
     const ventana = await nav.newContext({ viewport: ancho === "movil" ? MOVIL : ORDENADOR, reducedMotion: "reduce", locale: idioma, hasTouch: ancho === "movil" });
     const pag = await ventana.newPage();
     const donde2 = `${c}/${f} (${ancho})`;
-    const mal = (m) => void fallos.push(`${donde2}: ${m}`);
+    const mal = (m) => (conFallos.add(grupo({ c, idioma, ancho })), void fallos.push(`${donde2}: ${m}`));
     pag.on("pageerror", (e) => mal(`error de JavaScript: ${e.message.split("\n")[0]}`));
     pag.on("console", (m) => m.type() === "error" && !/script-src' was not explicitly/.test(m.text()) && !/favicon/.test(m.location().url ?? "") && mal(`consola: ${m.text().slice(0, 200)}`));
     pag.on("response", (r) => r.status() >= 400 && !/favicon/.test(r.url()) && mal(`no se encuentra ${new URL(r.url()).pathname}`));
@@ -71,7 +100,6 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo }
   await nav.close();
   servidor.cerrar();
   // ── Las hojas: un capítulo por hoja, en móvil y en ordenador ──
-  const hechas = [];
   for (const [nombre, l] of Object.entries(fotos)) {
     const movil = nombre.includes("-movil-");
     const [w, h, col] = movil ? [234, 468, 7] : [472, 304, 4];
@@ -79,7 +107,13 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo }
     const f = join(donde, `${nombre}.jpg`);
     const comp = await Promise.all(suyas.map(async (b, i) => ({ input: await sharp(b).resize(w, h).toBuffer(), left: (i % col) * (w + 8), top: Math.floor(i / col) * (h + 8) })));
     await sharp({ create: { width: Math.min(col, suyas.length) * (w + 8), height: Math.ceil(suyas.length / col) * (h + 8), channels: 3, background: "#8a94a8" } }).composite(comp).jpeg({ quality: 78 }).toFile(f);
-    hechas.push(f);
   }
-  return { fallos: [...new Set(fallos)], hojas: hechas.sort(), paginas: paginas.length };
+  if (hojas) {
+    const bien = Object.fromEntries(Object.entries(ahora).filter(([g]) => (abiertas.has(g) ? !conFallos.has(g) : igual(g))));
+    writeFileSync(memoria, JSON.stringify(bien, null, 1));
+  }
+  const cuantas = (l) => new Set(l.map((p) => `${p.c}/${p.f}`)).size;
+  const mias = new Set(pedidas.map(grupo));
+  const vistas = hojas ? readdirSync(donde).filter((f) => f.endsWith(".jpg") && mias.has(f.slice(0, -4))).sort().map((f) => join(donde, f)) : [];
+  return { fallos: [...new Set(fallos)], hojas: vistas, paginas: cuantas(pedidas), sinCambios: cuantas(pedidas) - cuantas(pedidas.filter((p) => abiertas.has(grupo(p)))) };
 }

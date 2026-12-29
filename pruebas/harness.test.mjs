@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -97,8 +97,17 @@ test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 1
   const ar = readFileSync(join(r.salida, "01-antes-de-salir", "1-la-bolsa.ar.html"), "utf8");
   assert.match(ar, /<html lang="ar" dir="rtl">/);
   assert.ok(existsSync(join(r.salida, "comun", "cairo.woff2")));
-  const v = await probar(c, { hojas: false });
+  const v = await probar(c);
   assert.deepEqual(v.fallos, []);
+  assert.equal(v.sinCambios, 0);
+  // La segunda vez solo se abre el capítulo que ha cambiado, y los demás conservan su hoja
+  const cambia = join(r.salida, readdirSync(r.salida).find((d) => d.startsWith("02-")));
+  const suyas = readdirSync(cambia).filter((n) => n.endsWith(".fr.html"));
+  writeFileSync(join(cambia, suyas[0]), `${readFileSync(join(cambia, suyas[0]), "utf8")}\n`);
+  const otra = await probar(c);
+  assert.deepEqual(otra.hojas, v.hojas);
+  assert.deepEqual(otra.fallos, []);
+  assert.equal(otra.paginas - otra.sinCambios, suyas.length);
 });
 
 test("se publica con sus fuentes, y una versión publicada no se pisa", async () => {
