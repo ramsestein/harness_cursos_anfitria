@@ -79,7 +79,8 @@ const cosa = { "icono?": icono, "foto?": foto };
 const conTrampas = (max) => tipo((v, ruta, c) => {
   if (typeof v !== "string") return c.error(ruta, "tiene que ser un texto");
   // Cada trozo se traduce aparte: lo de fuera, lo marcado y su explicación
-  return v.split(/(\[\[[^\]]*\]\])/).map((t, i) => {
+  // «[[sal||…]] , agua»: el espacio de más antes de la coma se vería en la pantalla
+  return v.replace(/\]\]\s+(?=[,.;:)»])/g, "]]").split(/(\[\[[^\]]*\]\])/).map((t, i) => {
     if (i % 2 === 0) return t.trim() ? { t: guardaBordes(t, (x) => texto(max).mira(x, `${ruta}(${i + 1})`, c)) } : { t };
     const [que, porque, sobra] = t.slice(2, -2).split("||");
     if (!porque || sobra) return c.error(ruta, `«${t.slice(0, 40)}» tiene que ser [[lo que se toca||por qué]]`);
