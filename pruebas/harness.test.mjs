@@ -156,6 +156,9 @@ test("las cifras de una traducción se comparan sin avisos falsos", async () => 
   assert.ok(!avisa("fr", "Abre las 24 horas", "Ouvert 24 heures sur 24"));
   assert.ok(!avisa("fr", "Le dan la baja. Con 3 días", "On le lui donne. Avec 3 jours, le médecin"));
   assert.ok(!avisa("ar", "Espera 2 horas", "انتظر ساعتين"));
+  for (const [es, en] of [["A las 20:30", "At 8:30 pm"], ["A las 9:00", "At 9 am"], ["Cuesta 2,00 €", "It costs €2.00"], ["A las 12:15", "At 12:15 pm"], ["De 9:00 a 13:00", "From 9 am to 1 pm"], ["1.000 personas", "1,000 people"]]) assert.ok(!avisa("en", es, en), en);
+  assert.ok(avisa("en", "A las 20:30", "At 7:30 pm"));
+  assert.ok(avisa("en", "Son 2,50 €", "It’s €3.50"));
   assert.ok(avisa("en", "Tienes 15 días", "You have 10 days"));
   assert.ok(avisa("ar", "Tienes 15 días", "لديك 10 أيام"));
 });

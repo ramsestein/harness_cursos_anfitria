@@ -33,7 +33,7 @@ Si falta algo, lo deja en `fr.falta.txt`: tradúcelo y **añádelo** a `fr.txt`.
 - Igual de sencillo y de corto que el español. Muchas de las personas que lo leen no lo tienen como primera lengua.
 - Francés: de *vous*, con espacio antes de `? ! : ;`. Inglés británico. Árabe estándar moderno, sencillo, sin vocales salvo si hay duda; las cifras, 0-9.
 - En árabe y francés, cuida el género: busca formas que valgan para cualquiera.
-- `**negrita**`, `` `código` ``, `[enlaces](…)`, `⏎` (salto de línea) y los números se dejan como están. Lo que va en `` ` `` no se traduce.
+- `**negrita**`, `` `código` ``, `[enlaces](…)`, `⏎` (salto de línea) y los números se dejan como están. Lo que va en `` ` `` no se traduce, salvo las fórmulas de una hoja de cálculo: ahí, los nombres de las funciones y de los datos son los que se ven en la hoja en ese idioma.
 - **Los nombres oficiales de aquí se quedan en español**, con la explicación detrás la primera vez: *empadronamiento (registration at the town hall)*. La persona los verá así en la ventanilla. También SEPE, NIE, DNI, IGIC, guagua.
 - Los nombres de personas, calles, playas y pueblos no se tocan. En árabe también van en letras latinas, para poder reconocerlos en un cartel. Tenerife y las islas, sí, en árabe.
 - Hay líneas que son trozos de una misma frase (un SMS con partes marcadas). Van seguidas en `es.txt`: tradúcelas pensando en cómo quedan juntas.

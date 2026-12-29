@@ -16,7 +16,9 @@ export function nombresDe({ datos, textos = {}, js = "", html = "", css = "" }) 
   const codigo = `${js}\n${html}`;
   return new Set([...donde].filter(([t, ks]) => {
     const suelta = /^[\p{Ll}\d_-]+$/u.test(t), r = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return claves.has(t) || (suelta && fijos.has(t)) || (suelta && [...ks].some((k) => DE_CODIGO.includes(k)))
+    // `textos["p" + x.k]`: la clave de un texto se hace con ese nombre y algo más
+    const compone = /^[\p{L}\d_-]{2,}$/u.test(t) && Object.keys(textos).some((c) => c.length > t.length && (c.endsWith(t) || c.startsWith(t)));
+    return claves.has(t) || compone || (suelta && fijos.has(t)) || (suelta && [...ks].some((k) => DE_CODIGO.includes(k)))
       || new RegExp(`(["'\`])${r}\\1`).test(codigo) || (suelta && (new RegExp(`(?<![\\p{L}\\d_])${r}\\s*:`, "u").test(js) || new RegExp(`[.#]${r}(?![\\p{L}\\d_-])`, "u").test(`${js}\n${css}`)));
   }).map(([t]) => t));
 }

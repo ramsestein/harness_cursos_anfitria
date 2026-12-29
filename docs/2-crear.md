@@ -89,11 +89,11 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 | `memoria`, `recuerda` | Ejercitar la memoria, y descansar entre cosas serias |
 | `explorar` | Descubrir en una `foto`, un `mapa` o una `escena` dibujada con iconos |
 | `dialogo` | Practicar una conversación. Lo mejor para tratar con gente |
-| `historia` | Decisiones con consecuencias. Lo mejor para temas difíciles. Pregunta «¿Qué haces?»; con `pregunta: ¿Qué hace Rosa?` en la escena, lo que digas |
-| `encuentra` | Buscar la trampa en un SMS, un contrato, una factura |
+| `historia` | Decisiones con consecuencias. Lo mejor para temas difíciles. Pregunta «¿Qué haces?»; con `pregunta: ¿Qué hace Rosa?` en la escena, lo que digas. Finales: `bien`, `regular`, `mal`, o `asi` si ninguno es mejor que otro |
+| `encuentra` | Buscar la trampa en un SMS, un contrato, una factura. En `que`, sin número: «Hay 3» sale solo |
 | `calcular` | Jugar con los números propios |
 | `linea`, `pasos` | Algo que va por partes, en el tiempo o en orden |
-| `lista`, `plan` | Llevarse algo hecho: una lista, un plan para imprimir |
+| `lista`, `plan` | Llevarse algo hecho: una lista, un plan para imprimir. En `lista`, `cuantas: 3` si basta con marcar tres |
 | `respirar`, `ritmo` | Relajación, RCP |
 | `escribir` | Números, claves y el idioma que se aprende. No se traduce: no lo uses para palabras en español en un curso normal |
 | `frases` | Oír y repetir frases en otro idioma |

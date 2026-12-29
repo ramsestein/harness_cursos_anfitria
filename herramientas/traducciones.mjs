@@ -34,7 +34,7 @@ const cuenta = (t, r) => (t.match(r) ?? []).length;
 const ROMANOS = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 const romano = (r) => [...r].reduce((s, c, i, l) => s + (ROMANOS[c] < (ROMANOS[l[i + 1]] ?? 0) ? -ROMANOS[c] : ROMANOS[c]), 0);
 // «siglo XX», «XXe siècle» y «20th»; «años 50» y «1950s»; «24 horas» y «24 heures sur 24»
-const parejo = (t) => t.replace(/(?<!\p{L})(siglos?|s\.)( [IVXLC]+(?:(?:,| y| al?| o) [IVXLC]+)*)(?![\p{L}])/gu, (x) => x.replace(/\b[IVXLC]+\b/g, romano)).replace(/(?<!\p{L})(?:([IVXLC]{2,})|([IVXLC])(?=(?:er|e|ème) siècle))(?:er|e|ème)(?!\p{L})/gu, (_, r, q) => romano(r ?? q))
+const parejo = (t) => t.replace(/\b(\d{1,2})(?:[:.](\d\d))? ?([ap])\.?m\b\.?/gi, (_, h, m, x) => `${(h % 12) + (/p/i.test(x) ? 12 : 0)}:${m ?? "00"}`).replace(/(\d)[.,]00(?!\d)/g, "$1").replace(/(?<!\d)0(?=\d[:h]\d)/g, "").replace(/(?<!\p{L})(siglos?|s\.)( [IVXLC]+(?:(?:,| y| al?| o) [IVXLC]+)*)(?![\p{L}])/gu, (x) => x.replace(/\b[IVXLC]+\b/g, romano)).replace(/(?<!\p{L})(?:([IVXLC]{2,})|([IVXLC])(?=(?:er|e|ème) siècle))(?:er|e|ème)(?!\p{L})/gu, (_, r, q) => romano(r ?? q))
   .replace(/\b(?:1[89]|20)(\d0)s\b/g, "$1").replace(/\b(\d+)( ?(?:heures|h|jours|j))?(?: ?\/ ?| sur )(24|7)\b/g, (x, n, _, m) => (n === m ? n : x));
 const cifras = (t) => (parejo(t).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[:h.]00(?!\d)/g, "$1").match(/\d+/g) ?? []).map(Number).sort().join(" ");
 const CON_LETRA = /(?<!\p{L})(un[oa]?s?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\p{L}+|veint\p{L}+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien\p{L}*|\p{L}+cientos|mil|primer\p{L}*|segund\p{L}+|tercer\p{L}*|cuart\p{L}+|quint\p{L}+|medi[oa]|doble|mitad|docena)(?!\p{L})/iu;

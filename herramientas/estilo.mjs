@@ -10,15 +10,16 @@ const MULETILLAS = [
   [/\b(sumérgete|adéntrate|embárcate|descubre el (fascinante|apasionante)|en el corazón de|viaje (apasionante|fascinante)|sin duda alguna|cabe (destacar|mencionar|señalar)|es importante (destacar|recordar|señalar) que|en conclusión|en definitiva|hoy en día|a lo largo de este (curso|capítulo)|en este (curso|capítulo) (aprenderemos|veremos|exploraremos)|no solo .{3,60}, sino( también)?|marca la diferencia|potencia(r|rá)? tu|empodera)\b/i, "suena a texto de relleno"],
   [/\b(recuerda que es fundamental|resulta (fundamental|esencial|crucial|imprescindible)|de vital importancia)\b/i, "suena a texto de relleno"],
   [/\b(usted|ustedes les|su domicilio social)\b/i, "el curso habla de tú"],
-  [/\b(etc\.?|y\/o|\w+\/as?\b|\w+@s\b|\w+xs\b)/i, "sin «etc.», «y/o», «/a» ni «@»: di la cosa o usa una palabra que valga para todos"],
+  [/\b(etc\.?|y\/o|\p{Ll}{3,}\/as?\b|\w+@s\b|\w+xs\b)/iu, "sin «etc.», «y/o», «/a» ni «@»: di la cosa o usa una palabra que valga para todos"],
 ];
 
 export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores) {
   const aviso = (m) => void avisos.push(m);
   for (const [t, donde] of textos) {
     if (/^https?:/.test(t)) continue;
+    const llano = t.replace(/`[^`]*`/g, "");
     for (const [mal, porque] of MULETILLAS) {
-      const m = mal.exec(t);
+      const m = mal.exec(llano);
       if (m) (/—|–/.test(m[0]) ? errores : avisos).push(`${donde}: «${m[0]}» ${porque}`);
     }
     const larga = t.replace(/\*\*/g, "").split(/(?<=[.!?:])\s+|\n/).find((f) => f.split(/\s+/).length > 32);
@@ -31,7 +32,8 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     const suyas = c.paginas.flatMap((p) => p.pantallas);
     pantallas += suyas.length;
     const juegos = suyas.flatMap((s) => Object.keys(PIEZAS).filter((k) => s[k] != null && PIEZAS[k].juego));
-    for (const j of juegos) cuenta[j] = (cuenta[j] ?? 0) + 1;
+    // Las piezas propias son cada una de su padre, salvo las que comparten guion con «usa»
+    suyas.forEach((s, i) => { for (const j of Object.keys(PIEZAS).filter((k) => s[k] != null && PIEZAS[k].juego)) { const n = j === "propio" ? `propio ${s.propio.usa ?? `${c.nombre} ${i + 1}`}` : j; cuenta[n] = (cuenta[n] ?? 0) + 1; } });
     const donde = `${c.nombre}.yaml`;
     c.paginas.forEach((p, i) => p.pantallas.forEach((s, j) => s.propio && !s.propio.prueba && aviso(`${donde}: la pieza propia de paginas[${i + 1}].pantallas[${j + 1}] no lleva «prueba», y «probar» no puede jugarla. Ponla o juégala tú`)));
     if (new Set(juegos).size < 3) aviso(`${donde}: solo hay ${new Set(juegos).size} tipos de actividad distintos. Pon tres o más`);
@@ -78,7 +80,7 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
   }
   // [Una carta mía, que queda mejor] son dos respuestas, no una: falta poner comillas
   const partidas = (x, donde) => {
-    if (Array.isArray(x) && x.every((y) => typeof y === "string")) x.forEach((y, i) => i && /^\p{Ll}/u.test(y) && /^[¿¡«]?\p{Lu}\D*$/u.test(x[i - 1]) && !/^i\p{Lu}|^\S*[_\d]\S*$/u.test(y) && aviso(`${donde}: «${x[i - 1]}» y «${y}» son dos elementos de la lista. Si es una sola frase con coma, va entre comillas: "${x[i - 1]}, ${y}"`));
+    if (Array.isArray(x) && x.every((y) => typeof y === "string")) x.forEach((y, i) => i && /^\p{Ll}/u.test(y) && /^[¿¡«]?\p{Lu}\D*$/u.test(x[i - 1]) && !/^i\p{Lu}|^\S*[_\d]\S*$/u.test(y) && !/^\S*\p{Ll}\p{Lu}/u.test(x[i - 1]) && aviso(`${donde}: «${x[i - 1]}» y «${y}» son dos elementos de la lista. Si es una sola frase con coma, va entre comillas: "${x[i - 1]}, ${y}"`));
     else if (x && typeof x === "object") Object.values(x).forEach((y) => partidas(y, donde));
   };
   for (const c of capitulos) partidas([c.paginas, c.preguntas], `${c.nombre}.yaml`);

@@ -16,10 +16,11 @@ const ORDENADOR = { width: 1180, height: 760 };
 const MINIATURA = { movil: [234, 468], ordenador: [472, 304] };
 
 const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
-const HERRAMIENTA = ["probar.mjs", "jugar.mjs"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("");
+/** Súbelo cuando la prueba mire algo nuevo: así se repite en los cursos que ya habían salido bien. */
+const VERSION = "3";
 /** Un resumen de las páginas de un capítulo y de todo lo que usan: si cambia una letra o un dibujo, cambia. */
 function huella(salida, paginas) {
-  const h = createHash("sha1").update(HERRAMIENTA);
+  const h = createHash("sha1").update(VERSION);
   const usa = new Set(["curso.css", "curso.js", "textos.js"]);
   for (const { c, f } of paginas) {
     const html = readFileSync(join(salida, c, f), "utf8");
@@ -52,28 +53,33 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
     for (const f of readdirSync(donde)) if (f.endsWith(".jpg") && !igual(f.slice(0, -4))) rmSync(join(donde, f));
   }
   const pedidas = todas.filter((p) => (!solo || p.c.startsWith(solo)) && (!idiomas || idiomas.includes(p.idioma)));
-  const cola = pedidas.filter((p) => !igual(grupo(p)));
+  const cola = pedidas.filter((p) => !igual(grupo(p))).sort((a, b) => `${a.idioma}-${a.ancho}`.localeCompare(`${b.idioma}-${b.ancho}`));
   const abiertas = new Set(cola.map(grupo));
   const conFallos = new Set();
-  async function una({ c, f, idioma, ancho }) {
+  /** Una pestaña para todas las páginas del mismo idioma y ancho: abrir una para cada página gasta un cuarto más. */
+  async function abrir({ idioma, ancho }) {
     const ventana = await nav.newContext({ viewport: ancho === "movil" ? MOVIL : ORDENADOR, reducedMotion: "reduce", locale: idioma, hasTouch: ancho === "movil" });
     const pag = await ventana.newPage();
+    const t = { de: `${idioma}-${ancho}`, ventana, pag, cdp: await ventana.newCDPSession(pag), mal: () => {} };
+    pag.on("pageerror", (e) => t.mal(`error de JavaScript: ${e.message.split("\n")[0]}`));
+    pag.on("console", (m) => m.type() === "error" && !/script-src' was not explicitly/.test(m.text()) && !/favicon/.test(m.location().url ?? "") && t.mal(`consola: ${m.text().slice(0, 200)}`));
+    pag.on("response", (r) => r.status() >= 400 && !/favicon/.test(r.url()) && t.mal(`no se encuentra ${new URL(r.url()).pathname}`));
+    return t;
+  }
+  async function una({ c, f, idioma, ancho }, pestaña) {
+    const { pag, cdp } = pestaña;
     const donde2 = `${c}/${f} (${ancho})`;
     const mal = (m) => (conFallos.add(grupo({ c, idioma, ancho })), void fallos.push(`${donde2}: ${m}`));
-    pag.on("pageerror", (e) => mal(`error de JavaScript: ${e.message.split("\n")[0]}`));
-    pag.on("console", (m) => m.type() === "error" && !/script-src' was not explicitly/.test(m.text()) && !/favicon/.test(m.location().url ?? "") && mal(`consola: ${m.text().slice(0, 200)}`));
-    pag.on("response", (r) => r.status() >= 400 && !/favicon/.test(r.url()) && mal(`no se encuentra ${new URL(r.url()).pathname}`));
+    pestaña.mal = mal;
     await pag.goto(`${servidor.url}/${c}/${f}`);
     try {
       await pag.waitForFunction(() => document.documentElement.dataset.lista === "si", null, { timeout: 15_000 });
     } catch {
-      mal("la página no llega a arrancar");
-      return ventana.close();
+      return mal("la página no llega a arrancar");
     }
     const total = await pag.locator(".pantalla").count();
     // La captura sale ya al tamaño de la hoja: reducirla después costaba más que todo lo demás
     const [w, h] = MINIATURA[ancho], { width, height } = ancho === "movil" ? MOVIL : ORDENADOR;
-    const cdp = await ventana.newCDPSession(pag);
     const reducida = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 82, clip: { x: 0, y: 0, width, height, scale: w / width } })).data, "base64");
     for (let i = 1; i <= total; i++) {
       const visto = await pag.evaluate(async (n) => {
@@ -113,10 +119,16 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
         if (idioma === "es") fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
       }
     }
-    await ventana.close();
   }
   try {
-    await Promise.all(Array.from({ length: 4 }, async () => { while (cola.length) await una(cola.shift()); }));
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      let t;
+      while (cola.length) {
+        const p = cola.shift();
+        if (t?.de !== `${p.idioma}-${p.ancho}`) await t?.ventana.close(), (t = await abrir(p));
+        await una(p, t);
+      }
+    }));
   } finally {
     // Aunque algo falle: con el navegador abierto, la orden no acabaría nunca
     await nav.close();

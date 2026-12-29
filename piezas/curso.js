@@ -615,10 +615,10 @@
         const dib = e.foto ? imagen(e.foto, "foto-historia") : e.personaje ? crear("img", { class: "retrato", src: cara(e.personaje, e.animo), alt: e.personaje.nombre }) : icono(e.icono, "enorme");
         caja.className = `pieza historia ${e.final ? `final ${e.final}` : ""}`;
         caja.replaceChildren(crear("div", { class: "vineta entra-suave" }, dib, crear("div", { class: "relato" }, e.final && crear("p", { class: "fin-historia" }, L.final[e.final]), e.titulo && en(e.titulo, "h3"), parrafo(e.texto))),
-          e.final ? boton(e.final === "bien" ? "suave" : "principal", () => { pasos = 0; ir(empieza); }, trazo(TRAZOS.otra), L.volverEmpezar)
+          e.final ? boton(["bien", "asi"].includes(e.final) ? "suave" : "principal", () => { pasos = 0; ir(empieza); }, trazo(TRAZOS.otra), L.volverEmpezar)
             : crear("div", { class: "elegir" }, e.pregunta ? en(e.pregunta, "p") : /[?؟]\s*$/.test(e.texto) ? null : crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
         if (pasos++) { Voz.leerPantalla(); caja.closest(".pantallas")?.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); }
-        if (e.final === "bien") fin();
+        if (["bien", "asi"].includes(e.final)) fin();
       }
       ir(empieza);
       return caja;
@@ -669,7 +669,7 @@
       const tocados = new Set();
       const salidas = cuentas.map((r) => crear("output", { class: `resultado ${r.grande ? "grande" : ""} ${r.color ?? "mar"}` }, en(r.nombre), crear("strong", { dir: "auto" })));
       function pinta() {
-        cuentas.forEach((r, i) => (salidas[i].lastChild.textContent = `${formato[r.formato ?? "numero"](r.f(v))}${r.unidad ? ` ${r.unidad}` : ""}`));
+        cuentas.forEach((r, i) => (salidas[i].lastChild.textContent = Number.isFinite(r.f(v)) ? `${formato[r.formato ?? "numero"](r.f(v))}${r.unidad ? ` ${r.unidad}` : ""}` : "—"));
         const toca = avisos.find((m) => m.f(v));
         dice.replaceChildren(...(toca ? [parrafo(toca.texto, `nota ${toca.tono ?? ""}`)] : []));
       }
@@ -731,7 +731,7 @@
       return caja;
     },
 
-    lista({ cosas, que, alAcabar }, fin) {
+    lista({ cosas, que, cuantas = cosas.length, alAcabar }, fin) {
       const dice = respuesta();
       const marcadas = new Set();
       const barra = crear("div", { class: "tiempo fija" }, crear("i"));
@@ -739,9 +739,9 @@
         const b = boton("marcar", () => {
           if (marcadas.has(i)) marcadas.delete(i); else marcadas.add(i);
           b.setAttribute("aria-pressed", marcadas.has(i));
-          barra.firstChild.style.width = `${(100 * marcadas.size) / cosas.length}%`;
-          if (marcadas.size >= Math.ceil(cosas.length / 2)) fin();
-          if (marcadas.size === cosas.length) decir(dice, fuerte(L.todasMarcadas, "si"), alAcabar ?? "");
+          barra.firstChild.style.width = `${Math.min(100, (100 * marcadas.size) / cuantas)}%`;
+          if (marcadas.size >= Math.ceil(cuantas / 2)) fin();
+          if (marcadas.size === cuantas) decir(dice, fuerte(cuantas < cosas.length ? L.hecho : L.todasMarcadas, "si"), alAcabar ?? "");
         }, crear("span", { class: "caja" }, trazo(TRAZOS.bien)), en(c));
         b.setAttribute("aria-pressed", "false");
         return b;

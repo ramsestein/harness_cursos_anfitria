@@ -146,7 +146,7 @@ export const PIEZAS = {
     juego: true,
     de: obj({
       empieza: fijo(30),
-      escenas: mapa(obj({ "foto?": foto, "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "titulo?": texto(80), texto: texto(600), "pregunta?": texto(110), "opciones?": lista(obj({ texto: texto(180), va: fijo(30) }), 1, 4), "final?": uno("bien", "regular", "mal") })),
+      escenas: mapa(obj({ "foto?": foto, "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "titulo?": texto(80), texto: texto(600), "pregunta?": texto(110), "opciones?": lista(obj({ texto: texto(180), va: fijo(30) }), 1, 4), "final?": uno("bien", "regular", "mal", "asi") })),
     }, (v, ruta, c) => {
       const hay = Object.keys(v.escenas ?? {});
       if (!hay.includes(v.empieza)) c.error(ruta, `«empieza: ${v.empieza}» no es ninguna escena`);
@@ -158,10 +158,10 @@ export const PIEZAS = {
       })(v.empieza);
       for (const [k, e] of Object.entries(v.escenas ?? {})) {
         if (!vistas.has(k)) c.error(`${ruta}.${k}`, "a esta escena no se llega nunca");
-        if (!e?.opciones === !e?.final) c.error(`${ruta}.${k}`, "cada escena lleva «opciones» o es un «final: bien | regular | mal»");
+        if (!e?.opciones === !e?.final) c.error(`${ruta}.${k}`, "cada escena lleva «opciones» o es un «final: bien | regular | mal | asi»");
         for (const o of e?.opciones ?? []) if (!hay.includes(o?.va)) c.error(`${ruta}.${k}`, `«va: ${o?.va}» no es ninguna escena`);
       }
-      if (!Object.values(v.escenas ?? {}).some((e) => e?.final === "bien")) c.error(ruta, "hace falta al menos un «final: bien»");
+      if (!Object.values(v.escenas ?? {}).some((e) => ["bien", "asi"].includes(e?.final))) c.error(ruta, "hace falta al menos un «final: bien», o «asi» si no hay uno mejor que otro");
     }),
   },
   encuentra: {
@@ -188,7 +188,7 @@ export const PIEZAS = {
   },
   linea: { juego: true, de: lista(obj({ cuando: texto(40), ...cosa, titulo: texto(90), texto: texto(400) }), 3, 10) },
   pasos: { juego: true, de: lista(obj({ ...cosa, titulo: texto(90), texto: texto(400) }), 2, 10) },
-  lista: { juego: true, de: obj({ "que?": texto(120), cosas: lista(texto(160), 3, 12), "alAcabar?": texto(320) }) },
+  lista: { juego: true, de: obj({ "que?": texto(120), cosas: lista(texto(160), 3, 12), "cuantas?": numero(1, 12), "alAcabar?": texto(320) }) },
   plan: {
     juego: true,
     de: obj({ titulo: texto(80), campos: lista(obj({ pregunta: texto(160), "ejemplo?": texto(160), "opciones?": lista(texto(100), 2, 8), "largo?": si, "icono?": icono }), 1, 12), "aviso?": texto(240) }),
