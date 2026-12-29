@@ -53,7 +53,7 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     const repetidas = c.preguntas.filter((q, i) => c.preguntas.findIndex((x) => x.p === q.p) !== i);
     if (repetidas.length) errores.push(`${donde}: pregunta repetida: «${repetidas[0].p}»`);
     for (const q of c.preguntas) if (new Set([q.si, ...q.no]).size !== q.no.length + 1) errores.push(`${donde}: opciones repetidas en «${q.p}»`);
-    for (const q of c.preguntas) if (/todas las (anteriores|respuestas)|ninguna de las (anteriores|respuestas)|a y b/i.test([q.si, ...q.no].join("|"))) errores.push(`${donde}: «${q.p}» usa «todas/ninguna de las anteriores», y las opciones salen barajadas`);
+    for (const q of c.preguntas) if (/todas las (anteriores|respuestas)|ninguna de las (anteriores|respuestas)|\ba y b\b/i.test([q.si, ...q.no].join("|"))) errores.push(`${donde}: «${q.p}» usa «todas/ninguna de las anteriores», y las opciones salen barajadas`);
   }
   const juegos = Object.values(cuenta).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(cuenta)) if (juegos > 12 && n > juegos * 0.3) aviso(`${n} de las ${juegos} actividades del curso son «${k}»: varía`);

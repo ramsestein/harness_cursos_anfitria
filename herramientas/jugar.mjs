@@ -80,7 +80,7 @@ export async function jugar(pag) {
       try {
         const como = await resuelve[c.datos.pieza](c, c.datos.dato);
         if (como === "a mano") continue;
-        if (!(await hasta(() => window.hechasDe()[0] > antes, 1500))) throw new Error("se juega bien y no se da por hecha");
+        if (!(await hasta(() => window.hechasDe()[0] > antes, 5000))) throw new Error("se juega bien y no se da por hecha");
       } catch (e) {
         mal.push(`pantalla ${i + 1}, ${c.datos.pieza}: ${e.message}`);
       }

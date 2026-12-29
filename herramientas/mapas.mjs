@@ -47,7 +47,9 @@ export function sitio(nombre, lat, lon) {
   return x < 0 || x > 100 || y < 0 || y > 100 ? null : { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
 }
 /** Dos sitios muy juntos (La Laguna y Santa Cruz) se taparían: se apartan lo justo para poder tocar los dos. */
-export function separar(puntos, cerca = 11) {
+export function separar(puntos, cerca = 9, lejos = 5) {
+  // Ningún punto se aleja de su sitio más de «lejos»: mejor un poco juntos que en el mar.
+  const casa = puntos.map((p) => [p.x, p.y]);
   const forma = ALTO / ANCHO;
   for (let vuelta = 0; vuelta < 40; vuelta++) {
     let movido = false;
@@ -57,9 +59,9 @@ export function separar(puntos, cerca = 11) {
       const d = Math.hypot(dx, dy);
       if (d >= cerca) continue;
       const k = (cerca - d) / 2 / d;
-      for (const [q, s] of [[a, -1], [b, 1]]) {
-        q.x = Math.round(Math.min(96, Math.max(4, q.x + s * dx * k)) * 10) / 10;
-        q.y = Math.round(Math.min(94, Math.max(6, q.y + (s * dy * k) / forma)) * 10) / 10;
+      for (const [q, s, [x, y]] of [[a, -1, casa[i]], [b, 1, casa[j]]]) {
+        q.x = Math.round(Math.min(96, x + lejos, Math.max(4, x - lejos, q.x + s * dx * k)) * 10) / 10;
+        q.y = Math.round(Math.min(94, y + lejos / forma, Math.max(6, y - lejos / forma, q.y + (s * dy * k) / forma)) * 10) / 10;
       }
       movido = true;
     }

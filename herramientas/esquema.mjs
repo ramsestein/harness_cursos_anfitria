@@ -188,7 +188,7 @@ export const PIEZAS = {
   },
   linea: { juego: true, de: lista(obj({ cuando: texto(40), ...cosa, titulo: texto(90), texto: texto(400) }), 3, 10) },
   pasos: { juego: true, de: lista(obj({ ...cosa, titulo: texto(90), texto: texto(400) }), 2, 10) },
-  lista: { juego: true, de: obj({ cosas: lista(texto(160), 3, 12), "alAcabar?": texto(320) }) },
+  lista: { juego: true, de: obj({ "que?": texto(120), cosas: lista(texto(160), 3, 12), "alAcabar?": texto(320) }) },
   plan: {
     juego: true,
     de: obj({ titulo: texto(80), campos: lista(obj({ pregunta: texto(160), "ejemplo?": texto(160), "opciones?": lista(texto(100), 2, 8), "largo?": si, "icono?": icono }), 1, 12), "aviso?": texto(240) }),

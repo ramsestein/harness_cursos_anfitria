@@ -56,7 +56,7 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo }
         if (fuera) pasa.push(`se sale «${(fuera.innerText || fuera.className || fuera.tagName).slice(0, 40)}»`);
         for (const x of p.querySelectorAll("img")) if (!x.naturalWidth) pasa.push(`no se ve la imagen ${x.getAttribute("src")}`);
         // Texto cortado dentro de su caja
-        for (const e of p.querySelectorAll("button, figcaption, .cosa, .bocadillo, td, th, .dicho, .significa, .telefonos span")) if (e.offsetParent && !e.closest(".via, .girar, .naipe") && (e.scrollWidth > e.clientWidth + 2) && getComputedStyle(e).overflow !== "auto") pasa.push(`texto cortado: «${e.innerText.slice(0, 40)}»`);
+        for (const e of p.querySelectorAll("button, figcaption, .cosa, .bocadillo, td, th, .dicho, .significa, .telefonos span, .monton figure")) if (e.offsetParent && !e.closest(".via, .girar, .naipe") && (e.scrollWidth > e.clientWidth + 2) && getComputedStyle(e).overflow !== "auto") pasa.push(`texto cortado: «${e.innerText.slice(0, 40)}»`);
         return { pasa: [...new Set(pasa)].slice(0, 4), alto: p.scrollHeight / caja.clientHeight, titulo: p.querySelector("h1, h2")?.innerText ?? "", fuentes: p.classList.contains("fuentes") };
       }, i);
       for (const x of visto.pasa) mal(`pantalla ${i} («${visto.titulo.slice(0, 40)}»): ${x}`);

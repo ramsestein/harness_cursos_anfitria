@@ -370,7 +370,7 @@
           decir(dice, aLaPrimera === total ? L.pleno : L.todoEnSuSitio);
           return fin();
         }
-        const carta = crear("figure", { class: `llega ${c.icono || c.foto ? "" : "solo-texto"}` }, dibujo(c), en(c.texto, "figcaption"));
+        const carta = crear("figure", { class: `llega ${c.icono || c.foto ? "" : "solo-texto"} ${sinMarcas(c.texto).length > 32 ? "largo" : ""}` }, dibujo(c), en(c.texto, "figcaption"));
         monton.replaceChildren(carta);
         const debajo = (ev) => huecos.findIndex((z) => { const r = z.b.getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; });
         arrastrable(carta, { mueve: (dx, dy, ev) => huecos.forEach((z, i) => z.b.classList.toggle("encima", i === debajo(ev))), suelta: (dx, dy, ev) => { huecos.forEach((z) => z.b.classList.remove("encima")); const i = debajo(ev); return i >= 0 && soltar(i + 1); } });
@@ -720,11 +720,11 @@
       return caja;
     },
 
-    lista({ cosas, alAcabar }, fin) {
+    lista({ cosas, que, alAcabar }, fin) {
       const dice = respuesta();
       const marcadas = new Set();
       const barra = crear("div", { class: "tiempo fija" }, crear("i"));
-      return crear("div", { class: "lista-marcar" }, crear("p", { class: "que lee" }, L.marca), cosas.map((c, i) => {
+      return crear("div", { class: "lista-marcar" }, crear("p", { class: "que lee" }, que ?? L.marca), cosas.map((c, i) => {
         const b = boton("marcar", () => {
           if (marcadas.has(i)) marcadas.delete(i); else marcadas.add(i);
           b.setAttribute("aria-pressed", marcadas.has(i));
@@ -928,6 +928,7 @@
         const b = boton(`nivel color-${n.color}`, () => {
           botones.forEach((x, k) => { x.classList.toggle("lleno", k <= i); x.setAttribute("aria-pressed", k === i); });
           dice.replaceChildren(crear("div", { class: "entra-suave" }, icono(n.icono, "enorme"), crear("h3", {}, n.nombre), parrafo(n.texto)));
+          dice.scrollIntoView({ block: "nearest", behavior: quieto ? "auto" : "smooth" });
           if (Voz.encendida) Voz.decir([dice]);
           if (vistos.add(i).size === niveles.length) fin();
         }, en(n.nombre));
@@ -1120,7 +1121,7 @@
         return b;
       }), fuente && crear("small", {}, fuente));
     },
-    telefonos: (l) => crear("div", { class: "telefonos" }, l.map((t) => crear("a", { href: `tel:${t.numero.replace(/[^\d+]/g, "")}`, class: [t.urgente && "urgente", t.numero.length > 5 && "largo"].filter(Boolean).join(" ") }, icono(t.icono), crear("strong", { dir: "ltr" }, t.numero), crear("span", {}, en(t.nombre, "b"), t.texto && en(t.texto, "small"))))),
+    telefonos: (l) => crear("div", { class: "telefonos" }, l.map((t) => crear(/^[\d\s+()-]+$/.test(t.numero) ? "a" : "div", { ...(/^[\d\s+()-]+$/.test(t.numero) && { href: `tel:${t.numero.replace(/[^\d+]/g, "")}` }), class: [t.urgente && "urgente", t.numero.length > 5 && "largo"].filter(Boolean).join(" ") }, icono(t.icono), crear("strong", { dir: "ltr" }, t.numero), crear("span", {}, en(t.nombre, "b"), t.texto && en(t.texto, "small"))))),
     galeria: (l) => crear("div", { class: `galeria n${l.length}` }, l.map((g) => crear("figure", {}, imagen(g.foto), g.pie && en(g.pie, "figcaption")))),
   };
 

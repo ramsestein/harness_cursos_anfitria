@@ -108,6 +108,8 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 
 Ojo con `columnas`: `tono: bien` pone una marca verde en cada punto y `tono: mal`, un aspa roja. Son para «sí» y «no». Para comparar dos cosas que valen, `mar` y `sol`.
 
+En `movil` y en `elegir`, no le des al botón bueno un color distinto: delata la respuesta.
+
 Todos los campos, con sus límites, están en `herramientas/esquema.mjs`. Si algo está mal escrito, `revisar` dice qué y dónde.
 
 ### Una pieza propia
@@ -144,6 +146,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 - **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que una frase de `textos`.
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`.
 - `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.
+- **Tus clases, con un prefijo tuyo** (`cv-nombre`, no `nombre`): las del curso ya usan palabras corrientes y chocarían.
 - Usa los colores de `curso.css` (`var(--mar)`, `var(--sol)`, `var(--tinta)`…). Tiene que funcionar con el dedo, con el teclado (botones de verdad) y en árabe, que va de derecha a izquierda: `inset-inline-start` en vez de `left`.
 
 ## Dibujos, gente y fotos
