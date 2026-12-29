@@ -72,7 +72,7 @@ export function revisarDossier(carpeta) {
   const palabras = md.split(/\s+/).length;
   if (palabras < 2500) errores.push(`tiene ${palabras} palabras: se queda corto para hacer un curso (3.000 como poco)`);
   const enlaces = new Set([...md.matchAll(/https?:\/\/[^\s)>\]]+/g)].map((m) => m[0]));
-  if (enlaces.size < 4) errores.push(`solo cita ${enlaces.size} direcciones: cada dato importante lleva su fuente (4 como poco)`);
+  if (enlaces.size < 4 && !/conocimiento general/i.test(md)) errores.push(`solo cita ${enlaces.size} direcciones: cada dato importante lleva su fuente (4 como poco). Si el tema es de los de siempre y no hace falta buscar, dilo en «Fuentes» con las palabras «conocimiento general»`);
   return { errores, palabras, enlaces: enlaces.size };
 }
 

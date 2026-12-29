@@ -36,6 +36,8 @@ fuentes:
   - { titulo: "AESAN. …", url: "https://…" }
 ```
 
+En `fuentes` van solo las que el dossier da como vistas. Lo que es conocimiento general se dice en una línea, sin dirección: `{ titulo: "Conocimiento general, sin una fuente concreta" }`. No se adorna con webs que nadie ha mirado.
+
 ### Un capítulo
 
 ```yaml

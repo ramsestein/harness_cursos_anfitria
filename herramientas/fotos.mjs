@@ -130,7 +130,7 @@ function mirar(consulta) {
 }
 
 /** Autor, licencia, tamaño y miniatura, de 50 en 50 y también guardado. Solo pasan las que se pueden usar. */
-async function detalles(archivos, tope) {
+export async function detalles(archivos, tope) {
   mkdirSync(FICHAS, { recursive: true });
   const ficha = (a) => join(FICHAS, `${nombreDe(a).slice(0, 70)}-${createHash("md5").update(a).digest("hex").slice(0, 8)}.json`);
   const faltan = archivos.filter((a) => !existsSync(ficha(a)));

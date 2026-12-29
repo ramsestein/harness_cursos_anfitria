@@ -7,6 +7,8 @@ import { parseArgs } from "node:util";
 const AYUDA = `node curso.mjs <orden> <carpeta del curso> [opciones]
 
   nuevo <carpeta> --id <id> --titulo "…"   empieza un curso con la plantilla
+  leer <dirección> [palabras]              una página o un PDF en texto; con palabras, solo esos trozos
+  leer <dirección> --enlaces [palabras]    adónde lleva esa página
   dossier <carpeta>                        revisa dossier.md y hace el PDF
   iconos <palabras…>                       busca dibujos (en español o inglés)
   personajes                               la gente que puede salir en un curso
@@ -23,7 +25,7 @@ const AYUDA = `node curso.mjs <orden> <carpeta del curso> [opciones]
   zip <carpeta>                            el zip para subirlo a mano en Administración
   publicar <carpeta> [--en <plataforma>]   lo deja en cursos/<id> del repositorio de la plataforma
 `;
-const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, forzar: { type: "boolean" } } });
+const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, enlaces: { type: "boolean" }, forzar: { type: "boolean" } } });
 const di = (...x) => console.log(...x);
 const lista = (titulo, l, signo) => l.length && di(`${titulo} (${l.length}):\n${l.map((x) => `  ${signo} ${x}`).join("\n")}`);
 const carpeta = resolve(resto[0] ?? ".");
@@ -37,6 +39,17 @@ const ordenes = {
     const id = op.id ?? basename(carpeta);
     for (const f of ["curso.yaml", "01-capitulo.yaml", "dossier.md"]) if (!existsSync(join(carpeta, f))) writeFileSync(join(carpeta, f), readFileSync(join(HARNESS, "plantillas", f), "utf8").replaceAll("{{id}}", id).replaceAll("{{titulo}}", op.titulo ?? id));
     di(`Listo: ${carpeta}. Empieza por dossier.md`);
+  },
+  async leer() {
+    const { leer, trozos } = await import("./herramientas/leer.mjs");
+    const [url, ...palabras] = resto;
+    let p;
+    try { p = await leer(url); } catch (e) { return falla(`✗ ${e.message}`); }
+    const llano = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    di(`# ${p.titulo}\n${p.url} · leída el ${p.leida} · ${p.texto.length} letras\n`);
+    if (op.enlaces) return di(p.enlaces.filter((e) => !palabras.length || palabras.some((x) => llano(`${e.dice} ${e.url}`).includes(llano(x)))).slice(0, 150).map((e) => `- ${e.dice.slice(0, 90)}: ${e.url}`).join("\n"));
+    const t = palabras.length ? trozos(p.texto, palabras) : p.texto;
+    di(t.length > 24_000 ? `${t.slice(0, 24_000)}\n\n[…sigue: ${t.length} letras. Pide palabras para ver solo lo que buscas]` : t || "No salen esas palabras.");
   },
   async dossier() {
     const { hacerPdf, revisarDossier } = await import("./herramientas/dossier.mjs");

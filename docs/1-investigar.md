@@ -25,6 +25,28 @@ Revisa que esté completo y hace `dossier.pdf`.
 
 Los buscadores devuelven resúmenes. Para un dato delicado, abre la página. Si una web no se deja abrir, busca el mismo dato en otra también oficial. Si solo lo tienes por el resumen del buscador, vale si dos fuentes distintas dicen lo mismo; si es una sola y puede hacer daño, no lo pongas. No hace falta avisar en cada línea: dilo una vez, en «Fuentes».
 
+Para leer una página o un PDF entero, sin resumir:
+
+```bash
+node curso.mjs leer <dirección>
+```
+
+```bash
+node curso.mjs leer <dirección> plazo solicitud
+```
+
+```bash
+node curso.mjs leer <dirección> --enlaces
+```
+
+Con palabras da solo los trozos donde salen; con `--enlaces`, adónde lleva esa página. Si un sitio no se deja leer, no insistas por otro camino: busca otra fuente.
+
+### Lo que no necesita fuente, y lo que sí
+
+- **Conocimiento general**: cómo se pone una negrita, cómo se escucha a alguien, qué es un bucle. Se escribe sin buscar, y en «Fuentes» se dice: «Los capítulos 1 y 2 son conocimiento general».
+- **Lo que cambia o puede hacer daño**: cifras, plazos, teléfonos, leyes, salud. Con fuente vista de verdad, o no se pone. Muchas veces basta con decirlo en general y mandar a preguntar a quien lo sabe: «el plazo está en la carta; si no lo ves, pregunta en el 012».
+- **Nunca se cita una dirección que no se ha visto**, ni en una página ni en un resultado del buscador.
+
 ## Qué lleva
 
 Con estos títulos, que la orden comprueba:
