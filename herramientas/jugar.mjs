@@ -19,7 +19,9 @@ export async function jugar(pag, solo = null) {
       return b;
     };
     const sigue = async (caja) => { const b = await hasta(() => caja.querySelector(".principal:not(:disabled)")); if (!b) throw new Error("no sale el botón de seguir"); b.click(); await espera(5); };
-    const escribe = (h, v) => { h.value = v; h.dispatchEvent(new Event("input")); h.dispatchEvent(new Event("change")); };
+    // Poner el valor por código no dice si una persona podría teclearlo
+    const teclea = (h) => { if (!h.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true }))) throw new Error("la casilla no deja escribir con el teclado"); };
+    const escribe = (h, v) => { if (h.tagName !== "SELECT") teclea(h); h.value = v; h.dispatchEvent(new Event("input")); h.dispatchEvent(new Event("change")); };
 
     const resuelve = {
       girar: (c) => c.querySelectorAll("button").forEach((b) => b.click()),
@@ -60,6 +62,7 @@ export async function jugar(pag, solo = null) {
       async propio(c, d) {
         await espera(150);
         if (c.innerHTML.length <= 20) throw new Error("está vacía");
+        c.querySelectorAll("input:not([type=range], [type=checkbox], [type=radio], [readonly], :disabled), textarea:not([readonly], :disabled)").forEach(teclea);
         if (!d.prueba) return "a mano";
         // Va en un guion de la página, como el resto de su código
         const mio = { caja: c, textos: d.textos ?? {}, datos: d.datos, Curso, espera, toca: (t) => toca(c, t) };

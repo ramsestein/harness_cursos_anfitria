@@ -17,7 +17,7 @@ const MINIATURA = { movil: [234, 468], ordenador: [472, 304] };
 
 const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
 /** Súbelo cuando la prueba mire algo nuevo: así se repite en los cursos que ya habían salido bien. */
-const VERSION = "3";
+const VERSION = "4";
 /** Un resumen de las páginas de un capítulo y de todo lo que usan: si cambia una letra o un dibujo, cambia. */
 function huella(salida, paginas) {
   const h = createHash("sha1").update(VERSION);

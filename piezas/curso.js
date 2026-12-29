@@ -10,6 +10,13 @@
   const azar = (l) => l[Math.floor(Math.random() * l.length)];
   const espera = (ms) => new Promise((r) => setTimeout(r, quieto ? Math.min(ms, 60) : ms));
 
+  // `x.onkeydown = (e) => e.key === "Enter" && …` devuelve false con las demás teclas, y el navegador
+  // entiende que no quiere que se escriban. Aquí, para que una tecla no haga nada, hay que decirlo: e.preventDefault()
+  for (const P of [HTMLElement.prototype, SVGElement.prototype]) for (const k of ["onkeydown", "onkeypress"]) {
+    const de = Object.getOwnPropertyDescriptor(P, k);
+    if (de?.set) Object.defineProperty(P, k, { ...de, set(f) { de.set.call(this, typeof f === "function" ? function (e) { f.call(this, e); } : f); } });
+  }
+
   // ── Utilidades ──
   function crear(etiqueta, datos = {}, ...dentro) {
     const e = document.createElement(etiqueta);
