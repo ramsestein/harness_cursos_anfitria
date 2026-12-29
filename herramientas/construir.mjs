@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } 
 import { join } from "node:path";
 import { dump } from "js-yaml";
 import sharp from "sharp";
-import { PIEZAS } from "./esquema.mjs";
+import { MAPAS, PIEZAS } from "./esquema.mjs";
 import { OTROS, clave, leerCurso, piezaDe, rutaDeFoto } from "./lee.mjs";
 import { hayIcono, svgDeIcono } from "./iconos.mjs";
 import { dibujar } from "./personajes.mjs";
@@ -91,25 +91,26 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     return [a, `../${f}`];
   })) });
   const animosDe = (x) => [...JSON.stringify(x).matchAll(/"animo":"(\w+)"/g)].map((m) => m[1]);
-  function pasar(v, tr, animos) {
+  /** `libre`: los `datos` de una pieza propia, donde un «mapa» puede ser cualquier cosa. */
+  function pasar(v, tr, animos, libre = false) {
     if (typeof v === "string") {
       const t = v.trim();
       return textos.has(t) ? v.replace(t, () => tr(t)) : v;
     }
-    if (Array.isArray(v)) return v.map((x) => pasar(x, tr, animos));
+    if (Array.isArray(v)) return v.map((x) => pasar(x, tr, animos, libre));
     if (typeof v !== "object" || v === null) return v;
     return Object.fromEntries(Object.entries(v).map(([k, x]) => {
-      if (["icono", "logo"].includes(k) && typeof x === "string") return [k, icono(x)];
+      if (["icono", "logo"].includes(k) && typeof x === "string" && (!libre || hayIcono(x))) return [k, icono(x)];
       if (k === "foto" && x?.nombre) return [k, foto(x, tr)];
       if (["personaje", "con"].includes(k) && x?.quien) return [k, caras(x, animos, tr)];
-      if (k === "mapa" && typeof x === "string") {
+      if (k === "mapa" && typeof x === "string" && (!libre || MAPAS.includes(x))) {
         if (!puestos.has(x)) poner(`comun/m/${x}.svg`, svgDeMapa(x));
         puestos.add(x);
         return [k, `../comun/m/${x}.svg`];
       }
       // Código y lo demás que no se traduce, aunque coincida con una frase
-      if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
-      return [k, pasar(x, tr, animos)];
+      if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "empieza", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
+      return [k, pasar(x, tr, animos, libre || k === "datos")];
     }));
   }
   const pantalla = (s, tr) => {

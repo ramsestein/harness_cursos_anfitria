@@ -84,7 +84,11 @@ test("una traducción a medias no se publica", async () => {
 
 test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 120_000 }, async () => {
   const c = copia();
+  // Un texto que se llama como una escena no cambia la escena, y en los datos de una pieza propia «mapa» puede ser cualquier cosa
+  const propia = join(c, "03-para-programar.yaml");
+  writeFileSync(propia, readFileSync(propia, "utf8").replace("textos: { pulsa:", "datos: { mapa: patio }\n          textos: { parada: parada, pulsa:"));
   traducir(c, "fr", (t) => `F ${t}`);
+  traducir(c, "en", (t) => `E ${t}`);
   traducir(c, "ar", (t) => `م ${t}`);
   const r = await construir(c);
   assert.deepEqual(r.idiomas, ["fr", "en", "ar"]);

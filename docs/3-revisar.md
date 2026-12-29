@@ -24,6 +24,8 @@ Tiene que acabar **sin errores ni fallos**. Los avisos se miran uno a uno.
 
 **6. A quién le puede sentar mal.** ¿Alguien sale retratado como un problema? ¿Se le pide que cuente lo que no debe? ¿Alguna foto señala a alguien?
 
+**7. Qué promete sobre los datos.** Lo que se toca o se escribe en las páginas no se guarda, pero **las respuestas de los tests y la nota sí**, en la cuenta de cada persona. Si un curso dice «nada se guarda», tiene que decirlo entero: «Lo que haces en estas páginas no se guarda. De los tests se guardan las respuestas y la nota». Por eso las preguntas hablan de personajes, no de «tú»: nadie tiene que contestar sobre su salud, su dinero o lo que le ha pasado.
+
 ## Y se arregla
 
 Quien revisa corrige en los ficheros del curso y vuelve a pasar `todo`. No se deja una lista de cosas pendientes: se deja el curso bien.
