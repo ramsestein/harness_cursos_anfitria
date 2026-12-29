@@ -10,7 +10,7 @@ import { FOTOS_FUNDACION, FOTOTECA } from "./rutas.mjs";
 import { revisarEstilo } from "./estilo.mjs";
 
 export const OTROS = ["fr", "en", "ar"];
-export const TEMATICAS = ["Alimentación", "AnfitrIA", "Autonomía personal", "Ayudas técnicas", "Banco de alimentos", "Bienestar", "Cuidados y cáncer", "Cultura y estudios", "Economía y derechos", "Empleo", "Familia y convivencia", "Huerto y sostenibilidad", "Inteligencia artificial", "La Fundación", "Mayores y memoria", "Mundo digital", "Oficios", "Ofimática", "Programación y web", "Recién llegados", "Salud", "Vida cotidiana", "Voluntariado"];
+export const TEMATICAS = ["Alimentación", "AnfitrIA", "Arte y aficiones", "Asociaciones y proyectos", "Autonomía personal", "Ayudas técnicas", "Banco de alimentos", "Bienestar", "Cooperación y derechos humanos", "Cuidados y cáncer", "Cultura y estudios", "Discapacidad", "Duelo y final de la vida", "Economía y derechos", "Empleo", "Familia y convivencia", "Hecho a mano", "Huerto y sostenibilidad", "Idiomas", "Igualdad y diversidad", "Imagen y sonido", "Inteligencia artificial", "Jóvenes", "La Fundación", "Mayores y memoria", "Mundo digital", "Naturaleza y animales", "Oficios", "Ofimática", "Programación y web", "Recién llegados", "Salud", "Vida cotidiana", "Voluntariado"];
 
 /** Un número corto y siempre igual para cada texto: sirve de clave en las traducciones. */
 export function clave(t) {
