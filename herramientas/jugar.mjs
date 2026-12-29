@@ -56,7 +56,19 @@ export async function jugar(pag) {
       async sopa(c) { const l = Math.round(Math.sqrt(c.querySelectorAll(".sopa button").length)); if (l < 6) throw new Error("la sopa no se ha formado"); return "a mano"; },
       async codigo(c) { const r = await c.comprobarSolucion(); if (!r.solucion.bien) throw new Error(`la solución no pasa la comprobación. ${r.solucion.error ?? `Escribe: ${JSON.stringify(r.solucion.salida).slice(0, 200)}`}`); if (r.inicial.bien) throw new Error("el código de partida ya está bien: no hay nada que hacer"); return "a mano"; },
       async respirar(c) { c.querySelector(".principal").click(); await espera(30); if (!c.querySelector(".bola span").textContent) throw new Error("no empieza"); c.querySelector(".principal").click(); return "a mano"; },
-      propio: async (c, d) => { await espera(150); return c.innerHTML.length > 20 ? "a mano" : (() => { throw new Error("está vacía"); })(); },
+      async propio(c, d) {
+        await espera(150);
+        if (c.innerHTML.length <= 20) throw new Error("está vacía");
+        if (!d.prueba) return "a mano";
+        // Va en un guion de la página, como el resto de su código
+        const mio = { caja: c, textos: d.textos ?? {}, datos: d.datos, Curso, espera, toca: (t) => toca(c, t) };
+        window.jugada = new Promise((listo, no) => { mio.listo = listo; mio.no = no; });
+        window.conQue = mio;
+        const g = document.createElement("script");
+        g.textContent = `(({ caja, textos, datos, Curso, espera, toca, listo, no }) => { (async () => {${d.prueba}\n})().then(listo, no); })(window.conQue);`;
+        document.head.append(g);
+        await Promise.race([window.jugada, espera(8000).then(() => { throw new Error("su «prueba» no acaba"); })]);
+      },
     };
     const pantallas = [...document.querySelectorAll(".pantalla")];
     for (const [i, p] of pantallas.entries()) {

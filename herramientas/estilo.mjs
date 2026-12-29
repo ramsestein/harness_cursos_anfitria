@@ -33,6 +33,7 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     const juegos = suyas.flatMap((s) => Object.keys(PIEZAS).filter((k) => s[k] != null && PIEZAS[k].juego));
     for (const j of juegos) cuenta[j] = (cuenta[j] ?? 0) + 1;
     const donde = `${c.nombre}.yaml`;
+    c.paginas.forEach((p, i) => p.pantallas.forEach((s, j) => s.propio && !s.propio.prueba && aviso(`${donde}: la pieza propia de paginas[${i + 1}].pantallas[${j + 1}] no lleva «prueba», y «probar» no puede jugarla. Ponla o juégala tú`)));
     if (new Set(juegos).size < 3) aviso(`${donde}: solo hay ${new Set(juegos).size} tipos de actividad distintos. Pon tres o más`);
     if (juegos.length < suyas.length * 0.35) aviso(`${donde}: ${juegos.length} actividades en ${suyas.length} pantallas. Demasiado leer: que lo haga la persona`);
     if (suyas.length < 9) aviso(`${donde}: solo tiene ${suyas.length} pantallas. Se queda corto`);
@@ -57,7 +58,7 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
   const juegos = Object.values(cuenta).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(cuenta)) if (juegos > 12 && n > juegos * 0.3) aviso(`${n} de las ${juegos} actividades del curso son «${k}»: varía`);
   if (Object.keys(cuenta).length < 6 && capitulos.length > 2) aviso(`en todo el curso solo hay ${Object.keys(cuenta).length} tipos de actividad: ${Object.keys(cuenta).join(", ")}`);
-  if (usa.fotos.size < capitulos.length) aviso(`${usa.fotos.size} fotos para ${capitulos.length} capítulos: pon al menos una por capítulo`);
+  if (usa.fotos.size < capitulos.length) aviso(`${usa.fotos.size} fotos para ${capitulos.length} capítulos: mira si alguna de la fototeca viene a cuento`);
   if (!curso.portada.foto && !curso.portada.icono) errores.push("curso.yaml → portada: lleva «foto» o «icono»");
   if (!curso.fuentes.some((f) => f.url)) aviso("curso.yaml → fuentes: ninguna lleva dirección");
   return { cuenta, pantallas };

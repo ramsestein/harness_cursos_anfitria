@@ -18,6 +18,7 @@ import { CACHE } from "./rutas.mjs";
 const NAVEGADOR = `course-image-fetcher/1.0 (${process.env.CURSOS_CONTACTO ?? "offline course builder"})`;
 const GUARDADAS = join(CACHE, "busquedas");
 const FICHAS = join(CACHE, "fichas");
+const LOTE = 200;
 const LIBRES = /^(cc0|cc[- ]by(-sa)?[ -]\d|public domain|pd\b|no restrictions)/i;
 const duerme = (ms) => new Promise((r) => setTimeout(r, ms));
 const llano = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -44,14 +45,14 @@ async function turno(servidor, hueco) {
     } catch {
       // Quien lo tenía se ha cortado
       try {
-        if (Date.now() - statSync(candado).mtimeMs > (vive(readFileSync(candado, "utf8")) ? 120_000 : 2_000)) rmSync(candado, { force: true });
+        if (Date.now() - statSync(candado).mtimeMs > (vive(readFileSync(candado, "utf8")) ? 400_000 : 2_000)) rmSync(candado, { force: true });
       } catch { /* lo acaba de soltar */ }
       await duerme(250 + Math.random() * 500);
     }
   }
   if (!existsSync(marca)) writeFileSync(marca, "");
   const falta = statSync(marca).mtimeMs + hueco - Date.now();
-  if (falta > 0) await duerme(Math.min(falta, 55_000));
+  if (falta > 0) await duerme(Math.min(falta, 330_000));
   return (esperar = 0) => {
     const cuando = new Date(Date.now() + esperar);
     utimesSync(marca, cuando, cuando);
@@ -62,6 +63,7 @@ async function turno(servidor, hueco) {
 /** Pide con paciencia. `tope` es cuánto se está dispuesto a esperar, en milisegundos. */
 async function pedir(url, { servidor, hueco, tope, vale = () => true }) {
   const limite = Date.now() + tope;
+  let frenos = 0;
   for (let vez = 1; ; vez++) {
     const soltar = await turno(servidor, hueco);
     let espera = 0;
@@ -70,8 +72,8 @@ async function pedir(url, { servidor, hueco, tope, vale = () => true }) {
       if (process.env.VER_COLA) console.error(new Date().toISOString().slice(14, 19), r.codigo, r.espera, r.cuerpo.subarray(0, 40).toString().replace(/\s+/g, " "));
       if (r.codigo === 200 && vale(r.cuerpo)) return r.cuerpo;
       if (![200, 429].includes(r.codigo) && r.codigo < 500) throw Object.assign(new Error(`${r.codigo} en ${url}`), { definitivo: true });
-      // El límite va por ventanas: justo al abrirse la siguiente es cuando contesta
-      espera = r.codigo === 200 ? 0 : Math.max(0, Math.min(r.espera, 60) * 1000 - hueco + 100);
+      // Si frena, se espera lo que pide y cada vez más: insistir solo lo empeora
+      espera = r.codigo === 200 ? 15_000 : Math.max(r.espera * 1000, 20_000 * 2 ** Math.min(frenos++, 4));
     } catch (e) {
       if (e.definitivo) throw e;
     } finally {
@@ -87,13 +89,13 @@ const enUpload = (u) => u.replace(/^https:\/\/thumb\.wikimedia\.org\//, "https:/
 const api = async (datos, tope) => JSON.parse(await pedir(`https://commons.wikimedia.org/w/api.php?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...datos })}`, { servidor: "commons", hueco: process.env.CURSOS_CONTACTO ? 1100 : 7000, tope, vale: (c) => !c.subarray(0, 12).toString().includes('"error"') }));
 
 /**
- * Una búsqueda en Commons, guardada: solo títulos y un trozo de la descripción, de 500 en 500.
+ * Una búsqueda en Commons, guardada: solo títulos y un trozo de la descripción, de 200 en 200.
  * Así, con pocas búsquedas amplias, casi todo lo demás se encuentra sin volver a preguntar.
  */
 async function preguntar(consulta, tope) {
   const donde = join(GUARDADAS, `${nombreDe(consulta)}.json`);
   if (existsSync(donde)) return JSON.parse(readFileSync(donde, "utf8"));
-  const d = await api({ list: "search", srnamespace: "6", srlimit: "500", srprop: "snippet", srinfo: "", srsearch: `${consulta} filetype:bitmap` }, tope);
+  const d = await api({ list: "search", srnamespace: "6", srlimit: String(LOTE), srprop: "snippet", srinfo: "", srsearch: `${consulta} filetype:bitmap` }, tope);
   const titulos = (d.query?.search ?? []).map((x) => [x.title.replace(/^File:/, ""), sinHtml(x.snippet)]);
   mkdirSync(GUARDADAS, { recursive: true });
   writeFileSync(donde, JSON.stringify({ consulta, titulos }));

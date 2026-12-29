@@ -605,7 +605,7 @@
         caja.className = `historia ${e.final ? `final ${e.final}` : ""}`;
         caja.replaceChildren(crear("div", { class: "vineta entra-suave" }, dib, crear("div", { class: "relato" }, e.final && crear("p", { class: "fin-historia" }, L.final[e.final]), e.titulo && en(e.titulo, "h3"), parrafo(e.texto))),
           e.final ? boton(e.final === "bien" ? "suave" : "principal", () => { pasos = 0; ir(empieza); }, trazo(TRAZOS.otra), L.volverEmpezar)
-            : crear("div", { class: "elegir" }, crear("p", { class: "que" }, L.queHaces), e.opciones.map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
+            : crear("div", { class: "elegir" }, crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
         if (pasos++) { Voz.leerPantalla(); caja.closest(".pantallas")?.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); }
         if (e.final === "bien") fin();
       }
@@ -1162,7 +1162,7 @@
     } else if (dib && !nombre) {
       s.append(crear("div", { class: "a-dos" }, crear("div", {}, titulo, cuerpo, avisoDe(d.aviso)), dib));
     } else {
-      s.append(...[titulo && dib ? crear("div", { class: "cabecera" }, crear("div", {}, titulo, cuerpo), dib) : null, ...(titulo && dib ? [] : [titulo, cuerpo])].filter(Boolean));
+      s.append(...[titulo && dib ? crear("div", { class: "cabecera" }, crear("div", {}, titulo, cuerpo, d.personaje && d.bocadillo && parrafo(d.bocadillo, "bocadillo ella")), dib) : null, ...(titulo && dib ? [] : [titulo, cuerpo])].filter(Boolean));
     }
     if (nombre) {
       let caja;

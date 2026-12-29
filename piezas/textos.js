@@ -20,7 +20,7 @@ window.TEXTOS_CURSO = {
     mueveTermometro: "Toca cada nivel.", pagar: "Paga justo", devuelve: "Da el cambio", total: "Llevas", tePasas: "Te has pasado", quitar: "Quitar", borrar: "Empezar de nuevo", precio: "Precio", paganCon: "Te pagan con", cambioBien: "¡Justo!",
     pista: "Pista", solucion: "Ver la solución", ejecutar: "Ejecutar", resultado: "Resultado", editor: "Tu código", noTodavia: "Todavía no. Compara el resultado con lo que se pide.", errorCodigo: "Hay un error:", sinFilas: "Sin resultados", bienCodigo: "¡Funciona!",
     datos: "Datos", rellena: "Rellena el formulario.", revisaCampo: "Revisa este campo.", elegirUna: "Elige una", enviar: "Enviar", formularioBien: "¡Formulario bien relleno!",
-    sopa: "Toca la primera y la última letra de cada palabra.", llamar: "Llamar", fuentes: "Fuentes", creditos: "Fotos e ilustraciones", consultado: "Consultado en", vozEncender: "Leer en voz alta", vozApagar: "Quitar la voz", vozOtraVez: "Leer otra vez", foto: "Foto", ampliar: "Ampliar", cerrar: "Cerrar", tocaDonde: "Toca donde lo harías.", idiomaVoz: "es-ES",
+    sopa: "Toca la primera y la última letra de cada palabra.", llamar: "Llamar", fuentes: "Fuentes", creditos: "Fotos e ilustraciones", consultado: "Información de", vozEncender: "Leer en voz alta", vozApagar: "Quitar la voz", vozOtraVez: "Leer otra vez", foto: "Foto", ampliar: "Ampliar", cerrar: "Cerrar", tocaDonde: "Toca donde lo harías.", idiomaVoz: "es-ES",
     consejo: "Consejo", ojo: "Ojo", emergencia: "Emergencia", dato: "Dato", bienAviso: "Bien hecho", recuerdaTitulo: "Para recordar",
   },
   fr: {
@@ -43,7 +43,7 @@ window.TEXTOS_CURSO = {
     mueveTermometro: "Touchez chaque niveau.", pagar: "Payez le compte juste", devuelve: "Rendez la monnaie", total: "Total", tePasas: "C’est trop", quitar: "Enlever", borrar: "Recommencer", precio: "Prix", paganCon: "On vous paie avec", cambioBien: "Le compte est bon !",
     pista: "Indice", solucion: "Voir la solution", ejecutar: "Exécuter", resultado: "Résultat", editor: "Votre code", noTodavia: "Pas encore. Comparez le résultat avec la consigne.", errorCodigo: "Il y a une erreur :", sinFilas: "Aucun résultat", bienCodigo: "Ça marche !",
     datos: "Données", rellena: "Remplissez le formulaire.", revisaCampo: "Vérifiez ce champ.", elegirUna: "Choisissez", enviar: "Envoyer", formularioBien: "Formulaire bien rempli !",
-    sopa: "Touchez la première et la dernière lettre de chaque mot.", llamar: "Appeler", fuentes: "Sources", creditos: "Photos et illustrations", consultado: "Consulté en", vozEncender: "Lire à voix haute", vozApagar: "Couper la voix", vozOtraVez: "Relire", foto: "Photo", ampliar: "Agrandir", cerrar: "Fermer", tocaDonde: "Touchez là où vous le feriez.", idiomaVoz: "fr-FR",
+    sopa: "Touchez la première et la dernière lettre de chaque mot.", llamar: "Appeler", fuentes: "Sources", creditos: "Photos et illustrations", consultado: "Informations de", vozEncender: "Lire à voix haute", vozApagar: "Couper la voix", vozOtraVez: "Relire", foto: "Photo", ampliar: "Agrandir", cerrar: "Fermer", tocaDonde: "Touchez là où vous le feriez.", idiomaVoz: "fr-FR",
     consejo: "Conseil", ojo: "Attention", emergencia: "Urgence", dato: "À savoir", bienAviso: "Bravo", recuerdaTitulo: "À retenir",
   },
   en: {
@@ -66,7 +66,7 @@ window.TEXTOS_CURSO = {
     mueveTermometro: "Tap each level.", pagar: "Pay the exact amount", devuelve: "Give the change", total: "Total", tePasas: "That’s too much", quitar: "Remove", borrar: "Start again", precio: "Price", paganCon: "They pay with", cambioBien: "Exactly right!",
     pista: "Hint", solucion: "See the solution", ejecutar: "Run", resultado: "Result", editor: "Your code", noTodavia: "Not yet. Compare the result with what is asked.", errorCodigo: "There is an error:", sinFilas: "No results", bienCodigo: "It works!",
     datos: "Details", rellena: "Fill in the form.", revisaCampo: "Check this field.", elegirUna: "Choose one", enviar: "Send", formularioBien: "Form filled in correctly!",
-    sopa: "Tap the first and last letter of each word.", llamar: "Call", fuentes: "Sources", creditos: "Photos and illustrations", consultado: "Checked in", vozEncender: "Read aloud", vozApagar: "Turn the voice off", vozOtraVez: "Read again", foto: "Photo", ampliar: "Enlarge", cerrar: "Close", tocaDonde: "Tap where you would do it.", idiomaVoz: "en-GB",
+    sopa: "Tap the first and last letter of each word.", llamar: "Call", fuentes: "Sources", creditos: "Photos and illustrations", consultado: "Information from", vozEncender: "Read aloud", vozApagar: "Turn the voice off", vozOtraVez: "Read again", foto: "Photo", ampliar: "Enlarge", cerrar: "Close", tocaDonde: "Tap where you would do it.", idiomaVoz: "en-GB",
     consejo: "Tip", ojo: "Watch out", emergencia: "Emergency", dato: "Fact", bienAviso: "Well done", recuerdaTitulo: "To remember",
   },
   ar: {
@@ -89,7 +89,7 @@ window.TEXTOS_CURSO = {
     mueveTermometro: "المس كل مستوى.", pagar: "ادفع المبلغ بالضبط", devuelve: "أعطِ الباقي", total: "المجموع", tePasas: "هذا أكثر من اللازم", quitar: "إزالة", borrar: "ابدأ من جديد", precio: "السعر", paganCon: "يدفعون لك", cambioBien: "المبلغ مضبوط!",
     pista: "تلميح", solucion: "عرض الحل", ejecutar: "تشغيل", resultado: "النتيجة", editor: "الكود", noTodavia: "ليس بعد. قارن النتيجة بالمطلوب.", errorCodigo: "يوجد خطأ:", sinFilas: "لا نتائج", bienCodigo: "يعمل!",
     datos: "البيانات", rellena: "املأ الاستمارة.", revisaCampo: "راجع هذا الحقل.", elegirUna: "اختر", enviar: "إرسال", formularioBien: "الاستمارة مملوءة بشكل صحيح!",
-    sopa: "المس أول حرف وآخر حرف من كل كلمة.", llamar: "اتصل", fuentes: "المصادر", creditos: "الصور والرسوم", consultado: "تمت المراجعة في", vozEncender: "اقرأ بصوت عالٍ", vozApagar: "أوقف الصوت", vozOtraVez: "اقرأ مرة أخرى", foto: "صورة", ampliar: "تكبير", cerrar: "إغلاق", tocaDonde: "المس المكان الصحيح.", idiomaVoz: "ar-SA",
+    sopa: "المس أول حرف وآخر حرف من كل كلمة.", llamar: "اتصل", fuentes: "المصادر", creditos: "الصور والرسوم", consultado: "معلومات تعود إلى", vozEncender: "اقرأ بصوت عالٍ", vozApagar: "أوقف الصوت", vozOtraVez: "اقرأ مرة أخرى", foto: "صورة", ampliar: "تكبير", cerrar: "إغلاق", tocaDonde: "المس المكان الصحيح.", idiomaVoz: "ar-SA",
     consejo: "نصيحة", ojo: "انتبه", emergencia: "طوارئ", dato: "معلومة", bienAviso: "أحسنت", recuerdaTitulo: "للتذكّر",
   },
 };

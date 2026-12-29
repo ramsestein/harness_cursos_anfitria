@@ -108,7 +108,7 @@ export const PIEZAS = {
   },
   clasificar: {
     juego: true,
-    de: obj({ zonas: lista(texto(40), 2, 4), "colores?": lista(uno("verde", "ambar", "rojo", "azul", "gris", "naranja", "amarillo", "blanco"), 2, 4), cosas: lista(obj({ ...cosa, texto: texto(90), va: numero(1, 4), "porque?": texto(260) }), 4, 14) }, (v, ruta, c) => {
+    de: obj({ zonas: lista(texto(40), 2, 6), "colores?": lista(uno("verde", "ambar", "rojo", "azul", "gris", "naranja", "amarillo", "blanco"), 2, 6), cosas: lista(obj({ ...cosa, texto: texto(90), va: numero(1, 6), "porque?": texto(260) }), 4, 14) }, (v, ruta, c) => {
       if (!Array.isArray(v.zonas) || !Array.isArray(v.cosas)) return;
       v.cosas.forEach((x, i) => x?.va > v.zonas.length && c.error(`${ruta}.cosas[${i + 1}]`, `«va: ${x.va}» y solo hay ${v.zonas.length} zonas (la primera es 1)`));
       v.zonas.forEach((z, i) => v.cosas.some((x) => x?.va === i + 1) || c.error(ruta, `en la zona ${i + 1} («${z}») no va nada`));
@@ -231,7 +231,7 @@ export const PIEZAS = {
       if (["js", "python"].includes(v.lenguaje) && !v.salida && !v.lleva) c.error(ruta, "hace falta «salida» (lo que tiene que escribir el programa) o «lleva»");
     }),
   },
-  propio: { juego: true, de: obj({ html: fijo(20000), "css?": fijo(12000), "js?": fijo(20000), "textos?": mapa(texto(600)), "datos?": cualquiera }) },
+  propio: { juego: true, de: obj({ html: fijo(20000), "css?": fijo(12000), "js?": fijo(20000), "textos?": mapa(texto(600)), "datos?": cualquiera, "prueba?": fijo(6000) }) },
   // Enseñan, sin nada que resolver
   puntos: { de: lista(obj({ "icono?": icono, "titulo?": texto(80), texto: texto(260) }), 2, 7) },
   columnas: { de: lista(obj({ titulo: texto(80), "tono?": uno("bien", "mal", "mar", "sol"), "icono?": icono, puntos: lista(texto(180), 1, 7) }), 2, 3) },

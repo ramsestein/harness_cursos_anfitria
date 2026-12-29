@@ -36,7 +36,7 @@ small { font-size: .85em; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trazo svg { display: block; width: 1.4em; height: 1.4em; }
 .leyendo { background: linear-gradient(transparent 55%, rgb(255 207 0 / .55) 0); border-radius: .2em; }
-.lista { padding-inline-start: 1.3rem; }
+ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 .lista li + li { margin-top: .4rem; }
 .lista li::marker { color: var(--agua); }
 .centro { text-align: center; }
@@ -90,7 +90,8 @@ small { font-size: .85em; }
 .cabecera > div > * + * { margin-top: .75rem; }
 .cabecera figure { width: clamp(5.5rem, 18vw, 10rem); }
 .cabecera .con-foto .foto { max-height: 9rem; }
-.cabecera .bocadillo { display: none; }
+.cabecera figure .bocadillo { display: none; }
+.cabecera .bocadillo { max-width: 100%; margin-top: .6rem; }
 .foto { display: block; width: 100%; max-height: min(56vh, 30rem); object-fit: cover; border-radius: 1.25rem; }
 .con-icono img { width: min(16rem, 45vw); }
 .cabecera .con-icono img { width: 100%; }
@@ -212,6 +213,7 @@ small { font-size: .85em; }
 .monton figure.vuela { transition: transform .33s ease-in, opacity .33s; opacity: 0; }
 .monton figure.llega { animation: llegar .3s; }
 .zonas { display: grid; gap: .75rem; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.zonas:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .zonas button { position: relative; min-height: 5rem; padding: .6rem .4rem; border: 3px dashed var(--z, var(--marino)); border-radius: 1.25rem; background: #fff; color: var(--marino); font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; transition: transform .15s; }
 .zonas button:hover:not(:disabled), .zonas .encima { border-style: solid; transform: scale(1.03); }
 .zonas .cuenta { display: block; width: fit-content; margin: .35rem auto 0; padding: 0 .7rem; border-radius: 1rem; background: rgb(28 36 56 / .1); font-size: .9rem; }
@@ -641,7 +643,7 @@ summary { font-weight: 800; cursor: pointer; }
   .monton figure .fotito { height: 5rem; }
   .zonas { gap: .5rem; }
   .zonas button { font-size: .98rem; }
-  .zonas:has(:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .zonas:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
   .emparejar .ficha { font-size: .98rem; padding: .4rem .55rem; gap: .4rem; }
   .emparejar .ficha .icono { width: 1.9rem; }
   .memoria { gap: .45rem; }

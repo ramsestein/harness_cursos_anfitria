@@ -63,7 +63,7 @@ Lleva `titulo`, `texto` o los dos, y **como mucho una pieza**. Además puede lle
 | `portada: true` | La primera de un capítulo, a toda pantalla |
 | `foto: nombre \| lo que se ve` | Una foto de `fotos/`. Lo que se ve es para quien no puede verla |
 | `icono: nombre` | Un dibujo |
-| `personaje: lola`, `animo`, `bocadillo` | Alguien que dice algo. `lola\|Doña Pino` le cambia el nombre |
+| `personaje: lola`, `animo`, `bocadillo` | Alguien que dice algo (la frase va en `bocadillo`). `lola\|Doña Pino` le cambia el nombre |
 | `fondo` | `blanco`, `niebla`, `arena`, `sol`, `mar`, `marino`, `verde`, `rojo` |
 | `aviso: { tipo, texto }` | Un recuadro con su título: `consejo`, `ojo`, `emergencia`, `dato`, `bien` («Bien hecho») |
 | `resumen: […]` | Las ideas para llevarse |
@@ -110,7 +110,39 @@ Todos los campos, con sus límites, están en `herramientas/esquema.mjs`. Si alg
 
 ### Una pieza propia
 
-Dentro de `js` tienes `caja` (el elemento), `textos`, `datos`, `fin()` (se llama al completarla) y `Curso`, con `Curso.crear(etiqueta, atributos, …hijos)`, `Curso.boton(clase, alPulsar, …hijos)`, `Curso.decir(elemento, texto)`, `Curso.barajar(lista)` e `Curso.icono("../comun/i/nombre.svg")`. **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Usa los colores de `curso.css` (`var(--mar)`, `var(--sol)`…). Tiene que funcionar con el dedo, con el teclado y en árabe, que va de derecha a izquierda.
+```yaml
+propio:
+  html: '<p>{{pide}}</p><div class="sitios"></div>'
+  textos: { pide: Toca la balda de arriba, arriba: Arriba, abajo: Abajo, porque: "Lo ligero, arriba: si cae, no hace daño." }
+  datos: { sitios: [{ clave: arriba, bien: true, icono: basket }, { clave: abajo, icono: package }] }
+  js: |-
+    const dice = Curso.respuesta();
+    const bs = datos.sitios.map((x) => Curso.boton("opcion", () => {
+      Curso.decir(dice, Curso.siNo(x.bien), x.bien ? textos.porque : "");
+      if (x.bien) { bs.forEach((b) => (b.disabled = true)); fin(); }
+    }, Curso.icono(x.icono), Curso.texto(textos[x.clave], Curso.crear("span"))));
+    caja.querySelector(".sitios").append(...bs, dice);
+  prueba: |-
+    await toca(textos.arriba);
+```
+
+Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se llama al completarla. Y en `Curso`:
+
+| | |
+|---|---|
+| `crear(etiqueta, atributos, …hijos)` | Un elemento. `onclick` y compañía van en los atributos |
+| `boton(clase, alPulsar, …hijos)` | Un botón. Clases: `opcion`, `principal`, `suave` |
+| `texto(frase, donde)` | Pone una frase con sus **negritas** y enlaces dentro de `donde` |
+| `respuesta()` y `decir(donde, …trozos)` | El hueco para contestar, y decir algo en él: se ve, se anuncia y se lee en voz alta |
+| `siNo(bien)` | «¡Eso es!» o «Casi», en su idioma |
+| `icono(ruta)` | Un dibujo |
+| `barajar(lista)`, `espera(ms)`, `animar(elemento, clase)` | Desordenar, esperar y repetir una animación (`tiembla`, `llega`) |
+| `num(n)`, `euros(n)`, `idioma`, `L` | Números en su idioma, el idioma de la página y las palabras de los botones |
+
+- **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que una frase de `textos`.
+- En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`.
+- `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.
+- Usa los colores de `curso.css` (`var(--mar)`, `var(--sol)`, `var(--tinta)`…). Tiene que funcionar con el dedo, con el teclado (botones de verdad) y en árabe, que va de derecha a izquierda: `inset-inline-start` en vez de `left`.
 
 ## Dibujos, gente y fotos
 
@@ -147,6 +179,8 @@ node curso.mjs fotos <carpeta> --coger 3 --nombre mercado
 ```
 
 Commons limita mucho a los programas que no se identifican, y puede tardar varios minutos por búsqueda. Si defines `CURSOS_CONTACTO` con un correo o una web de contacto, va rápido. Si no contesta en cinco minutos, sigue sin esa foto: un dibujo, un personaje, una escena o un mapa también cuentan.
+
+Una foto tuya va en `fotos/` y se apunta en `fotos/creditos.json`: `{ "mercado": { "texto": "Autor. Licencia", "url": "https://…" } }`.
 
 - Entre tres y ocho fotos por curso, mejor si abren un capítulo.
 - Que enseñen lo que se cuenta, no «una persona sonriendo». Mejor sitios, objetos y manos que caras.

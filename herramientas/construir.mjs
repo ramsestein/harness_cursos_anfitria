@@ -8,7 +8,7 @@ import { dump } from "js-yaml";
 import sharp from "sharp";
 import { PIEZAS } from "./esquema.mjs";
 import { OTROS, clave, leerCurso, piezaDe, rutaDeFoto } from "./lee.mjs";
-import { svgDeIcono } from "./iconos.mjs";
+import { hayIcono, svgDeIcono } from "./iconos.mjs";
 import { dibujar } from "./personajes.mjs";
 import { svgDeMapa } from "./mapas.mjs";
 import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
@@ -116,6 +116,9 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     if (s.escribir) listo.escribir.forEach((r, i) => (r.vale = s.escribir[i].vale));
     if (s.frases) listo.frases.frases.forEach((f, i) => (f.frase = s.frases.frases[i].frase));
     if (s.propio?.css) listo.propio.css = undefined;
+    if (s.propio?.textos) listo.propio.textos = Object.fromEntries(Object.entries(s.propio.textos).map(([k, t]) => [k, tr(t)]));
+    // Los dibujos que una pieza propia nombra por su ruta también van con el curso
+    for (const [, n] of `${s.propio?.html ?? ""}${s.propio?.js ?? ""}`.matchAll(/comun\/i\/([a-z0-9-]+)\.svg/g)) if (hayIcono(n)) icono(n);
     return { ...listo, pieza, juego: Boolean(pieza && PIEZAS[pieza].juego) };
   };
 

@@ -48,6 +48,7 @@ paginas:
           textos: { pulsa: Pulsa tres veces, listo: ¡Ya está! }
           html: "<button type=\"button\" class=\"principal\">{{pulsa}}</button>"
           js: "const b = caja.querySelector('button'); let n = 0; b.onclick = () => { if (++n === 3) { b.textContent = textos.listo; fin(); } };"
+          prueba: "for (let i = 0; i < 3; i++) caja.querySelector('button').click();" # la resuelve, para que «probar» la juegue
 muestra: 1
 preguntas:
   - { p: "¿Qué etiqueta es un titular?", si: "`h1`", no: ["`p`", "`img`"], por: "La h es de *heading*, titular en inglés." }

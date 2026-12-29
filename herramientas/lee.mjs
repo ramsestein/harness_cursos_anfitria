@@ -100,6 +100,8 @@ export function leerCurso(carpeta) {
       const e = s?.explorar;
       if (e?.mapa) e.puntos?.forEach((x, k) => { const d = x && sitio(e.mapa, x.lat, x.lon); if (d) Object.assign(x, d); else c.error(`paginas[${i + 1}].pantallas[${j + 1}].explorar.puntos[${k + 1}]`, `cae fuera del mapa de ${e.mapa}`); });
       if (e?.mapa) separar((e.puntos ?? []).filter((x) => x?.x != null));
+      const enDatos = (x, r) => { if (x && typeof x === "object") for (const [k, y] of Object.entries(x)) k === "icono" && typeof y === "string" && !hayIcono(y) ? c.error(`${r}.${k}`, `no existe el dibujo «${y}». Parecidos: ${parecidos(y).join(", ")}`) : enDatos(y, `${r}.${k}`); };
+      if (s?.propio?.datos) enDatos(s.propio.datos, `paginas[${i + 1}].pantallas[${j + 1}].propio.datos`);
       if (s?.encuentra && !s.encuentra.parrafos?.flat().some((t) => t?.porque)) c.error(`paginas[${i + 1}].pantallas[${j + 1}].encuentra`, "no hay nada marcado con [[…||por qué]]");
     }));
     return cap ? [{ ...cap, nombre: n }] : [];
