@@ -194,7 +194,7 @@ ${guiones.map((g) => `<script src="../comun/${g}" defer></script>`).join("\n")}
     capitulos: capitulos.map((c) => ({ titulo: tr(c.titulo), descripcion: c.descripcion ? tr(c.descripcion) : "", documentos: c.paginas.map((p) => tr(p.titulo)) })),
   });
   poner("curso.yaml", dump({
-    id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, horas: curso.horas,
+    id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, ...(curso.espacio && { espacio: curso.espacio }), ...(curso.precio && { precio: curso.precio }), horas: curso.horas,
     portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.examen ?? 10 },
     ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, deIdioma(traduce[i])])) }),
   }, { lineWidth: -1 }));

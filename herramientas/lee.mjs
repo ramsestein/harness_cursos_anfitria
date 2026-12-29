@@ -10,7 +10,7 @@ import { FOTOS_FUNDACION, FOTOTECA } from "./rutas.mjs";
 import { revisarEstilo } from "./estilo.mjs";
 
 export const OTROS = ["fr", "en", "ar"];
-export const TEMATICAS = ["Alimentación", "AnfitrIA", "Arte y aficiones", "Asociaciones y proyectos", "Autonomía personal", "Ayudas técnicas", "Banco de alimentos", "Bienestar", "Cooperación y derechos humanos", "Cuidados y cáncer", "Cultura y estudios", "Discapacidad", "Duelo y final de la vida", "Economía y derechos", "Empleo", "Familia y convivencia", "Hecho a mano", "Huerto y sostenibilidad", "Idiomas", "Igualdad y diversidad", "Imagen y sonido", "Inteligencia artificial", "Jóvenes", "La Fundación", "Mayores y memoria", "Mundo digital", "Naturaleza y animales", "Oficios", "Ofimática", "Programación y web", "Recién llegados", "Salud", "Vida cotidiana", "Voluntariado"];
+export const TEMATICAS = ["Alimentación", "AnfitrIA", "Arte y aficiones", "Asociaciones y proyectos", "Autonomía personal", "Ayudas técnicas", "Banco de alimentos", "Bienestar", "Cooperación y derechos humanos", "Cuidados y cáncer", "Cultura y estudios", "Discapacidad", "Duelo y final de la vida", "Economía y derechos", "Empieza aquí", "Empleo", "Familia y convivencia", "Hecho a mano", "Huerto y sostenibilidad", "Idiomas", "Igualdad y diversidad", "Imagen y sonido", "Inteligencia artificial", "Jóvenes", "La Fundación", "Mayores y memoria", "Mundo digital", "Naturaleza y animales", "Oficios", "Ofimática", "Programación y web", "Recién llegados", "Salud", "Vida cotidiana", "Voluntariado"];
 
 /** Un número corto y siempre igual para cada texto: sirve de clave en las traducciones. */
 export function clave(t) {
@@ -87,6 +87,7 @@ export function leerCurso(carpeta) {
   if (!crudo) return { errores, avisos };
   const curso = CURSO.mira(crudo, "", contexto("curso.yaml"));
   for (const t of curso?.tematicas ?? []) if (!TEMATICAS.includes(t)) errores.push(`curso.yaml → tematicas: «${t}» no está en la lista: ${TEMATICAS.join(", ")}`);
+  if (curso?.precio && curso.espacio !== "premium") errores.push("curso.yaml → precio: solo lo llevan los cursos con «espacio: premium»");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(curso?.id ?? "")) errores.push("curso.yaml → id: solo minúsculas sin tildes, números y guiones");
   const nombres = (Array.isArray(crudo.capitulos) ? crudo.capitulos : []).map(String);
   const capitulos = nombres.flatMap((n) => {

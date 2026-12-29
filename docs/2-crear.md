@@ -26,6 +26,7 @@ descripcion: |-                   # dos o tres párrafos cortos: qué te llevas
   …
 tematicas: [Alimentación]         # de la lista que da el error si te equivocas
 acceso: abierto                   # o cerrado: hay que pedir acceso
+espacio: todos                    # opcional. equipo: solo lo ve quien colabora con la entidad. premium: de pago, aparte, con su «precio: 25»
 horas: 1.5                        # lo que se tarda de verdad, de 0.5 en 0.5
 salida_rapida: true               # solo si alguien puede estar haciéndolo a escondidas
 portada: { foto: mercado | Un puesto de fruta }   # o { icono: carrot, color: verde }
