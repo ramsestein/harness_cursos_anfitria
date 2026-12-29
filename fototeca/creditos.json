@@ -33,5 +33,25 @@
   "texto": "Aerialpete. CC BY-SA 2.0, Wikimedia Commons",
   "url": "https://commons.wikimedia.org/wiki/File:Slopes_of_Mount_Teide,_Tenerife.jpg",
   "dice": "El Teide por encima de un mar de nubes"
+ },
+ "auditorio-tenerife": {
+  "texto": "Diego Delso. CC BY-SA 3.0, Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Auditorio_de_Tenerife,_Santa_Cruz_de_Tenerife,_Espa%C3%B1a,_2012-12-15,_DD_02.jpg",
+  "dice": "El Auditorio de Tenerife, blanco y con forma de ola, junto al mar"
+ },
+ "euros": {
+  "texto": "Avij ( talk · contribs ). Public domain, Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Euro_coins_and_banknotes.jpg",
+  "dice": "Billetes y monedas de euro sobre una mesa"
+ },
+ "congreso-diputados": {
+  "texto": "Luis Javier Modino Martínez. CC BY 2.0, Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Congreso_de_los_Diputados_(Espa%C3%B1a)_14.jpg",
+  "dice": "La fachada del Congreso de los Diputados, en Madrid, con sus columnas"
+ },
+ "manzana": {
+  "texto": "Abhijit Tembhekar from Mumbai, India. CC BY 2.0, Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
+  "dice": "Una manzana roja sobre fondo blanco"
  }
 }
