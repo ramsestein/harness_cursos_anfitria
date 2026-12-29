@@ -111,6 +111,8 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
         return [k, `../comun/m/${x}.svg`];
       }
       // Código y lo demás que no se traduce, aunque coincida con una frase
+      // Los ajustes de una pieza tampoco: `formato: horas` no es la palabra «horas»
+      if (!libre && ["formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo"].includes(k) && typeof x === "string") return [k, x];
       if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "empieza", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
       return [k, pasar(x, tr, animos, libre || k === "datos")];
     }));
