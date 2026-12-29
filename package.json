@@ -7,7 +7,7 @@
   "bin": { "curso": "curso.mjs" },
   "scripts": {
     "curso": "node curso.mjs",
-    "test": "node --test pruebas/*.test.mjs"
+    "test": "CURSOS_CACHE=/tmp/harness-cursos-pruebas node --test pruebas/*.test.mjs"
   },
   "engines": { "node": ">=20" },
   "dependencies": {

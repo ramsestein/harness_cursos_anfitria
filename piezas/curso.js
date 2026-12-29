@@ -50,14 +50,21 @@
   };
   const TRAZOS = { bien: "M5 13l5 5L19 7", mal: "M6 6l12 12M18 6L6 18", voz: "M4 9v6h4l5 4V5L8 9H4M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12", callada: "M4 9v6h4l5 4V5L8 9H4M17 9.5l5 5M22 9.5l-5 5", otra: "M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 9M4.5 4v5h5" };
 
+  /** Una cifra con lo suyo («20 €», «9 %», «922 595 134») va entera en la misma línea. */
+  const JUNTO = /(?<![\p{L}\d.,])(?:\+?\d{2,3}(?: \d{2,3}){1,4}|\d+(?:[.,]\d+)* (?:€|%|km|kg|cm|mm|ml|mg|g|m|l|h|min))(?![\p{L}\d])/gu;
+  function llana(s, e) {
+    let i = 0;
+    for (const m of s.matchAll(JUNTO)) { e.append(s.slice(i, m.index), crear("span", { class: "junto" }, m[0])); i = m.index + m[0].length; }
+    e.append(s.slice(i));
+  }
   /** Texto con **negrita**, *cursiva*, `código`, [enlace](https://…) y líneas que empiezan por «- ». */
   function texto(t, donde = crear("p")) {
     const trozo = (s, e) => {
       let resto = s;
       while (resto) {
         const m = /\*\*(.+?)\*\*|\*([^\s*][^*]*?)\*|`([^`]+)`|\[([^\]]+)\]\(((?:https?:|tel:|mailto:)[^)\s]+)\)/.exec(resto);
-        if (!m) return void e.append(resto);
-        e.append(resto.slice(0, m.index));
+        if (!m) return void llana(resto, e);
+        llana(resto.slice(0, m.index), e);
         if (m[1]) trozo(m[1], e.appendChild(crear("strong")));
         else if (m[2]) trozo(m[2], e.appendChild(crear("em")));
         else if (m[3]) e.append(crear("code", { dir: "ltr" }, m[3]));
@@ -84,8 +91,10 @@
   const imagen = (f, clase = "") => (f ? crear("img", { src: f.src, alt: f.alt ?? "", class: clase, draggable: "false" }) : null);
   const dibujo = (d, clase = "") => (d.foto ? imagen(d.foto, `fotito ${clase}`) : icono(d.icono, clase));
   const cara = (p, animo = "normal") => p.caras[animo] ?? p.caras.normal;
-  const num = (n, dec = 2) => new Intl.NumberFormat(P.idioma === "ar" ? "ar-u-nu-latn" : P.idioma, { maximumFractionDigits: dec }).format(n);
-  const euros = (n) => new Intl.NumberFormat(P.idioma === "ar" ? "ar-u-nu-latn" : P.idioma, { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+  // Como en los textos traducidos: en árabe, 1.500 y 64,20, que es lo de Marruecos y Argelia
+  const CIFRAS = P.idioma === "ar" ? "ar-MA-u-nu-latn" : P.idioma;
+  const num = (n, dec = 2) => new Intl.NumberFormat(CIFRAS, { maximumFractionDigits: dec, useGrouping: "always" }).format(n);
+  const euros = (n) => new Intl.NumberFormat(CIFRAS, { useGrouping: "always", style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
   const llano = (s) => String(s).normalize("NFD").replace(/[\p{M}\p{Cf}]/gu, "").toLowerCase().replace(/[.,;:¿?¡!«»"'’]/g, "").replace(/\s+/g, " ").trim();
 
   // ── Voz: la del propio aparato. Apagada hasta que se enciende ──

@@ -55,6 +55,7 @@ const ordenes = {
     const { hacerPdf, revisarDossier } = await import("./herramientas/dossier.mjs");
     const r = revisarDossier(carpeta);
     if (r.errores.length) return falla(r.errores.map((e) => `✗ ${e}`).join("\n"));
+    lista("Avisos", r.avisos, "·");
     di(`${await hacerPdf(carpeta)}: ${r.palabras} palabras y ${r.enlaces} direcciones`);
   },
   async iconos() {

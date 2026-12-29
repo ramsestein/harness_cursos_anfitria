@@ -559,7 +559,7 @@ code { padding: .05em .35em; border-radius: .35em; background: rgb(28 36 56 / .1
 .puntos { display: grid; gap: .8rem; padding: 0; list-style: none; }
 .puntos li { display: flex; align-items: center; gap: 1rem; }
 .puntos .icono { width: 3.4rem; flex: none; }
-.puntos strong { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.25; }
+.puntos li > div > strong { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.25; }
 .ficha-bien { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--sol); color: var(--tinta); }
 .columnas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .columna { padding: 1.1rem 1.25rem; border-radius: 1.3rem; background: var(--mar-claro); color: var(--tinta); }
@@ -587,9 +587,9 @@ code { padding: .05em .35em; border-radius: .35em; background: rgb(28 36 56 / .1
 .telefonos { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
 .telefonos a { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.2rem; border: 3px solid var(--linea); border-radius: 1.3rem; background: #fff; color: var(--tinta); text-decoration: none; }
 .telefonos a:hover { border-color: var(--agua); }
-.telefonos strong { font-size: 1.7rem; font-weight: 900; color: var(--mar); white-space: nowrap; }
+.telefonos strong[dir] { font-size: 1.7rem; font-weight: 900; color: var(--mar); white-space: nowrap; }
 .telefonos .urgente { background: var(--rojo); border-color: var(--rojo); color: #fff; }
-.telefonos .urgente strong { color: #fff; }
+.telefonos .urgente strong[dir] { color: #fff; }
 .telefonos .icono { width: 2.6rem; flex: none; }
 /* Un número largo va encima de lo que es, para que quepan los dos */
 .telefonos .largo { display: grid; grid-template-columns: auto 1fr; gap: .1rem 1rem; }
@@ -678,3 +678,5 @@ summary { font-weight: 800; cursor: pointer; }
   html, body, .pantallas, .pantalla { display: block; height: auto; overflow: visible; background: #fff !important; color: #000 !important; }
   .solo-plan .pantalla > :not(.plan) { display: none; }
 }
+/* «20 €» y «922 595 134» no se parten entre dos líneas */
+.junto { white-space: nowrap; }

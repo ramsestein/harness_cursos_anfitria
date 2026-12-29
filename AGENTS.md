@@ -53,6 +53,6 @@ node curso.mjs todo <carpeta>
 1. **Nada inventado.** Cada dato, plazo, teléfono e importe sale de una fuente oficial o de confianza, y está en el dossier. Lo que no se ha podido comprobar no se pone. Lo que cambia cada año (importes, plazos) lleva su fecha.
 2. **Se puede hacer a solas.** Si para algo hace falta una persona al lado, el curso dice a quién acudir y ahí se queda.
 3. **No sustituye a un profesional.** Los cursos de salud, leyes o dinero lo dicen y mandan a quien toca.
-4. **Nadie se expone.** No se pregunta por la situación personal de quien lo hace. Lo que escribe no se guarda. Los ejemplos son inventados y los datos personales también (los DNI, con la letra mal).
+4. **Nadie se expone.** No se pregunta por la situación personal de quien lo hace. Lo que escribe en las páginas no se guarda; de los tests sí se guardan las respuestas y la nota. Los ejemplos son inventados y los datos personales también (los DNI, con la letra mal).
 5. **Respeto.** Las personas de los ejemplos deciden, saben y aciertan, vengan de donde vengan. Nadie sale solo como problema.
 6. **Este repositorio es público.** Aquí no van datos de la Fundación, de personas, claves ni los cursos que se hacen.

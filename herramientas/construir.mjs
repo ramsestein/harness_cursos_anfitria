@@ -15,7 +15,9 @@ import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
 import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./traducciones.mjs";
 
 /** En árabe, «922 28 29 24» saldría con los grupos al revés: se envuelve para que se lea igual que en español. */
-export const numerosDeIzquierda = (t) => t?.replace(/\+?\d+(?:[ \u00a0]\d+)+/g, (n) => `\u2066${n}\u2069`);
+const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*\*{0,2}(?:[ \u00a0]?[%€])?\*{0,2}`;
+const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\+?\d+(?:[ \u00a0]\d+)+`, "g");
+export const numerosDeIzquierda = (t) => t?.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`);
 
 export class CursoConErrores extends Error {
   constructor(errores) {

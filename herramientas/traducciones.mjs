@@ -30,7 +30,8 @@ export function escribirEspanol(carpeta, textos) {
 }
 
 const cuenta = (t, r) => (t.match(r) ?? []).length;
-const cifras = (t) => (t.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/g) ?? []).sort().join(" ");
+// «9 h», «9:00» y «9h00» son la misma hora
+const cifras = (t) => (t.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[:h.]00(?!\d)/g, "$1").match(/\d+/g) ?? []).map(Number).sort().join(" ");
 /** Lo que se nota sin saber el idioma: lo que falta, lo que sobra y las marcas que se han perdido. */
 export function revisarTraduccion(textos, idioma, hechas) {
   const [errores, avisos] = [[], []];

@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { load } from "js-yaml";
 import { PIEZAS } from "../herramientas/esquema.mjs";
 import { clave, leerCurso } from "../herramientas/lee.mjs";
-import { construir } from "../herramientas/construir.mjs";
+import { construir, numerosDeIzquierda } from "../herramientas/construir.mjs";
 import { aHtml } from "../herramientas/dossier.mjs";
 import { hayIcono, parecidos } from "../herramientas/iconos.mjs";
 import { sitio } from "../herramientas/mapas.mjs";
@@ -80,6 +80,14 @@ test("una traducción a medias no se publica", async () => {
   const l = readFileSync(join(c, "fr.txt"), "utf8").split("\n");
   writeFileSync(join(c, "fr.txt"), l.slice(3).join("\n"));
   await assert.rejects(construir(c), /francés: faltan 3 de/);
+});
+
+test("en árabe, los teléfonos y las cuentas se leen de izquierda a derecha", () => {
+  const ve = (t) => numerosDeIzquierda(t).replaceAll("\u2066", "[").replaceAll("\u2069", "]");
+  assert.equal(ve("اتصل على 900 10 50 90 مجانا"), "اتصل على [900 10 50 90] مجانا");
+  assert.equal(ve("100 − 40 = 60"), "[100 − 40 = 60]");
+  assert.equal(ve("و4 × 2,50 € = **10 €**."), "و[4 × 2,50 € = **10 €**].");
+  assert.equal(ve("من 9:00 إلى 14:00، 20 €"), "من 9:00 إلى 14:00، 20 €");
 });
 
 test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 120_000 }, async () => {
