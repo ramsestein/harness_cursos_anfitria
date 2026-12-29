@@ -2,7 +2,7 @@
  * Del curso escrito (curso.yaml, un fichero por capítulo y las traducciones) a lo que
  * publica la plataforma: páginas, ficha y preguntas. Deja el resultado en salida/.
  */
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { dump } from "js-yaml";
 import sharp from "sharp";
@@ -77,9 +77,10 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
   for (const n of usa.fotos.keys()) {
     const de = rutaDeFoto(carpeta, n);
     const a = join(comun, "f", `${slug(n)}.webp`);
-    const { width } = await sharp(de).metadata();
-    if (de.endsWith(".webp") && width <= 1400) copyFileSync(de, a);
-    else await sharp(de).rotate().resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 70 }).toFile(a);
+    // Muchos lo ven con pocos datos en el móvil: ninguna foto pasa de unos 150 KB
+    const ligera = await sharp(de).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).webp({ quality: 45, effort: 6 }).toBuffer();
+    if (de.endsWith(".webp") && statSync(de).size <= ligera.length) copyFileSync(de, a);
+    else writeFileSync(a, ligera);
   }
 
   // ── De los datos de una pantalla a los que usa la página: rutas en vez de nombres, y su idioma ──
@@ -179,7 +180,7 @@ ${guiones.map((g) => `<script src="../comun/${g}" defer></script>`).join("\n")}
   // ── La portada ──
   const { portada } = curso;
   const fondo = colores[portada.color ?? "mar"];
-  if (portada.foto) await sharp(rutaDeFoto(carpeta, portada.foto.nombre)).rotate().resize(1200, 675, { fit: "cover", position: "attention" }).webp({ quality: 72 }).toFile(join(salida, "portada.webp"));
+  if (portada.foto) await sharp(rutaDeFoto(carpeta, portada.foto.nombre)).rotate().resize(1200, 675, { fit: "cover", position: "attention" }).webp({ quality: 60, effort: 6 }).toFile(join(salida, "portada.webp"));
   else {
     const arco = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><rect width="1200" height="675" fill="${fondo}"/><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="46" stroke-linecap="round" transform="translate(600 640) scale(2.6)"><path d="M-100 0C-96-66-52-101 2-100 58-99 97-60 100 0" stroke-width="24"/>${[-78, -46, -14, 18, 50, 82].map((g) => `<path d="M0-138C3-152 2-164 6-180" stroke-width="21" transform="rotate(${g})"/>`).join("")}</g></svg>`;
     const dib = await sharp(Buffer.from(svgDeIcono(portada.icono)), { density: 1200 }).resize(400, 400).png().toBuffer();
