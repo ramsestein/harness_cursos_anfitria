@@ -37,12 +37,14 @@ export async function leer(url) {
   if (existsSync(donde)) return JSON.parse(readFileSync(donde, "utf8"));
   mkdirSync(join(CACHE, "paginas"), { recursive: true });
   const f = join(tmpdir(), `leer-${process.pid}`);
-  // Una petición a la vez por servidor, y con un respiro entre una y otra
+  // Dos peticiones a la vez por servidor como mucho, y con un respiro. Quien esperaba lo que otro ya ha bajado, no lo pide
   const r = await conHueco(`leer-${host}`, async () => {
+    if (existsSync(donde)) return null;
     const x = await corre("curl", ["-sSL", "--max-time", "40", "--compressed", "-A", "course-research/1.0 (reads a few public pages)", "-H", "Accept-Language: es", "-o", f, "-w", "%{http_code} %{content_type} %{url_effective}", url]);
     await new Promise((s) => setTimeout(s, 1200));
     return x;
-  }, 1);
+  }, 2);
+  if (!r) return JSON.parse(readFileSync(donde, "utf8"));
   const [codigo, ...resto] = r.sale.toString().split(" ");
   if (r.e || codigo !== "200") throw new Error(`${host} no deja leer esa página (${codigo === "000" ? r.err.trim().slice(0, 120) || "no contesta" : codigo}). No insistas: busca otra fuente.`);
   const final = resto.at(-1);

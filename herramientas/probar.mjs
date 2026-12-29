@@ -13,6 +13,7 @@ import { jugar } from "./jugar.mjs";
 
 const MOVIL = { width: 390, height: 780 };
 const ORDENADOR = { width: 1180, height: 760 };
+const MINIATURA = { movil: [234, 468], ordenador: [472, 304] };
 
 const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
 const HERRAMIENTA = ["probar.mjs", "jugar.mjs"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("");
@@ -70,6 +71,10 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
       return ventana.close();
     }
     const total = await pag.locator(".pantalla").count();
+    // La captura sale ya al tamaño de la hoja: reducirla después costaba más que todo lo demás
+    const [w, h] = MINIATURA[ancho], { width, height } = ancho === "movil" ? MOVIL : ORDENADOR;
+    const cdp = await ventana.newCDPSession(pag);
+    const reducida = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 82, clip: { x: 0, y: 0, width, height, scale: w / width } })).data, "base64");
     for (let i = 1; i <= total; i++) {
       const visto = await pag.evaluate(async (n) => {
         location.hash = `#p${n}`;
@@ -90,7 +95,7 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
       }, i);
       for (const x of visto.pasa) mal(`pantalla ${i} («${visto.titulo.slice(0, 40)}»): ${x}`);
       if (visto.alto > 2.6 && !visto.fuentes) mal(`pantalla ${i} («${visto.titulo.slice(0, 40)}»): demasiado larga, hay que bajar ${visto.alto.toFixed(1)} veces. Repártela en dos`);
-      if (hojas && (idioma === "es" || (idioma === "ar" && i <= 3))) (fotos[`${idioma}-${ancho}-${c}`] ??= {})[`${f}-${String(i).padStart(2, "0")}`] = await pag.screenshot({ type: "jpeg", quality: 72 });
+      if (hojas && (idioma === "es" || (idioma === "ar" && i <= 3))) (fotos[`${idioma}-${ancho}-${c}`] ??= {})[`${f}-${String(i).padStart(2, "0")}`] = await reducida();
     }
     // Se juega entera una vez, para saber que todo se puede acabar
     if (jugando && idioma === "es" && ancho === "movil") for (const m of await jugar(pag)) mal(m);
@@ -102,10 +107,10 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
   // ── Las hojas: un capítulo por hoja, en móvil y en ordenador ──
   for (const [nombre, l] of Object.entries(fotos)) {
     const movil = nombre.includes("-movil-");
-    const [w, h, col] = movil ? [234, 468, 7] : [472, 304, 4];
+    const [w, h] = MINIATURA[movil ? "movil" : "ordenador"], col = movil ? 7 : 4;
     const suyas = Object.keys(l).sort().map((k) => l[k]);
     const f = join(donde, `${nombre}.jpg`);
-    const comp = await Promise.all(suyas.map(async (b, i) => ({ input: await sharp(b).resize(w, h).toBuffer(), left: (i % col) * (w + 8), top: Math.floor(i / col) * (h + 8) })));
+    const comp = suyas.map((b, i) => ({ input: b, left: (i % col) * (w + 8), top: Math.floor(i / col) * (h + 8) }));
     await sharp({ create: { width: Math.min(col, suyas.length) * (w + 8), height: Math.ceil(suyas.length / col) * (h + 8), channels: 3, background: "#8a94a8" } }).composite(comp).jpeg({ quality: 78 }).toFile(f);
   }
   if (hojas) {
