@@ -124,6 +124,11 @@ export function leerCurso(carpeta) {
   });
   const examen = curso?.examen ?? 10;
   const total = capitulos.reduce((s, c) => s + (c.preguntas?.length ?? 0), 0);
+  const vistas = new Map();
+  for (const c of capitulos) for (const q of c.preguntas ?? []) {
+    if (vistas.has(q.p)) errores.push(`${c.nombre}.yaml → preguntas: «${q.p}» ya está en ${vistas.get(q.p)}.yaml. En el examen pueden salir juntas: que cada una se pregunte de otra manera`);
+    vistas.set(q.p, c.nombre);
+  }
   if (total < examen * 3) errores.push(`curso.yaml → examen: el examen enseña ${examen} preguntas y en el curso hay ${total}: hacen falta ${examen * 3}`);
   if (!errores.length) revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores);
   return { curso, capitulos, textos, usa, creditos, errores, avisos };
