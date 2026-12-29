@@ -64,11 +64,20 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
       const paso = a.paso ?? 1, centro = a.min + Math.round((a.max - a.min) / 2 / paso) * paso;
       if (Math.abs(centro - a.valor) <= (a.margen ?? (a.max - a.min) * 0.08)) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}].adivina: el mando empieza en ${centro}, casi en la respuesta: se acierta sin moverlo. Cambia el máximo o el mínimo`);
     }));
+    // Las respuestas de los tests se guardan: nadie tiene que contestar sobre su salud, su dinero o sus papeles
+    const deTu = c.preguntas.filter((q) => /(?<!\p{L})(te|ti|tu|tus|contigo|tienes|estás|eres|quieres|puedes|haces|harías|ves|vas|debes|notas|recibes)(?!\p{L})/iu.test(q.p)).length;
+    if (deTu > c.preguntas.length * 0.4) aviso(`${donde}: ${deTu} de ${c.preguntas.length} preguntas del test hablan de «tú», y sus respuestas se guardan. Si tocan salud, dinero, papeles, familia o miedo, que le pasen a un personaje`);
     const repetidas = c.preguntas.filter((q, i) => c.preguntas.findIndex((x) => x.p === q.p) !== i);
     if (repetidas.length) errores.push(`${donde}: pregunta repetida: «${repetidas[0].p}»`);
     for (const q of c.preguntas) if (new Set([q.si, ...q.no]).size !== q.no.length + 1) errores.push(`${donde}: opciones repetidas en «${q.p}»`);
     for (const q of c.preguntas) if (/todas las (anteriores|respuestas)|ninguna de las (anteriores|respuestas)|\ba y b\b/i.test([q.si, ...q.no].join("|"))) errores.push(`${donde}: «${q.p}» usa «todas/ninguna de las anteriores», y las opciones salen barajadas`);
   }
+  // [Una carta mía, que queda mejor] son dos respuestas, no una: falta poner comillas
+  const partidas = (x, donde) => {
+    if (Array.isArray(x) && x.every((y) => typeof y === "string")) x.forEach((y, i) => i && /^\p{Ll}/u.test(y) && /^[¿¡«]?\p{Lu}\D*$/u.test(x[i - 1]) && !/^i\p{Lu}|^\S*[_\d]\S*$/u.test(y) && aviso(`${donde}: «${x[i - 1]}» y «${y}» son dos elementos de la lista. Si es una sola frase con coma, va entre comillas: "${x[i - 1]}, ${y}"`));
+    else if (x && typeof x === "object") Object.values(x).forEach((y) => partidas(y, donde));
+  };
+  for (const c of capitulos) partidas([c.paginas, c.preguntas], `${c.nombre}.yaml`);
   const juegos = Object.values(cuenta).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(cuenta)) if (juegos > 12 && n > juegos * 0.3) aviso(`${n} de las ${juegos} actividades del curso son «${k}»: varía`);
   if (Object.keys(cuenta).length < 6 && capitulos.length > 2) aviso(`en todo el curso solo hay ${Object.keys(cuenta).length} tipos de actividad: ${Object.keys(cuenta).join(", ")}`);
