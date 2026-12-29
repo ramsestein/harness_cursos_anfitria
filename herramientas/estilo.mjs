@@ -1,0 +1,64 @@
+/**
+ * Lo que no rompe el curso, pero lo hace peor. Los avisos se miran uno a uno: o se
+ * arreglan, o hay una razón para dejarlos.
+ */
+import { PIEZAS } from "./esquema.mjs";
+
+/** Lo que delata un texto escrito sin pensar en quien lo lee. */
+const MULETILLAS = [
+  [/—|–/, "lleva una raya larga: usa coma, dos puntos o punto"],
+  [/\b(sumérgete|adéntrate|embárcate|descubre el (fascinante|apasionante)|en el corazón de|viaje (apasionante|fascinante)|sin duda alguna|cabe (destacar|mencionar|señalar)|es importante (destacar|recordar|señalar) que|en conclusión|en definitiva|hoy en día|a lo largo de este (curso|capítulo)|en este (curso|capítulo) (aprenderemos|veremos|exploraremos)|no solo .{3,60}, sino( también)?|marca la diferencia|potencia(r|rá)? tu|empodera)\b/i, "suena a texto de relleno"],
+  [/\b(recuerda que es fundamental|resulta (fundamental|esencial|crucial|imprescindible)|de vital importancia)\b/i, "suena a texto de relleno"],
+  [/\b(usted|ustedes les|su domicilio social)\b/i, "el curso habla de tú"],
+  [/\b(etc\.?|y\/o|\w+\/as?\b|\w+@s\b|\w+xs\b)/i, "sin «etc.», «y/o», «/a» ni «@»: di la cosa o usa una palabra que valga para todos"],
+];
+
+export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores) {
+  const aviso = (m) => void avisos.push(m);
+  for (const [t, donde] of textos) {
+    if (/^https?:/.test(t)) continue;
+    for (const [mal, porque] of MULETILLAS) {
+      const m = mal.exec(t);
+      if (m) (/—|–/.test(m[0]) ? errores : avisos).push(`${donde}: «${m[0]}» ${porque}`);
+    }
+    const larga = t.replace(/\*\*/g, "").split(/(?<=[.!?:])\s+|\n/).find((f) => f.split(/\s+/).length > 32);
+    if (larga) aviso(`${donde}: una frase de ${larga.split(/\s+/).length} palabras. Pártela: «${larga.slice(0, 60)}…»`);
+  }
+
+  const cuenta = {};
+  let pantallas = 0;
+  for (const c of capitulos) {
+    const suyas = c.paginas.flatMap((p) => p.pantallas);
+    pantallas += suyas.length;
+    const juegos = suyas.flatMap((s) => Object.keys(PIEZAS).filter((k) => s[k] != null && PIEZAS[k].juego));
+    for (const j of juegos) cuenta[j] = (cuenta[j] ?? 0) + 1;
+    const donde = `${c.nombre}.yaml`;
+    if (new Set(juegos).size < 3) aviso(`${donde}: solo hay ${new Set(juegos).size} tipos de actividad distintos. Pon tres o más`);
+    if (juegos.length < suyas.length * 0.35) aviso(`${donde}: ${juegos.length} actividades en ${suyas.length} pantallas. Demasiado leer: que lo haga la persona`);
+    if (suyas.length < 9) aviso(`${donde}: solo tiene ${suyas.length} pantallas. Se queda corto`);
+    c.paginas.forEach((p, i) => {
+      let seguidas = 0;
+      p.pantallas.forEach((s, j) => {
+        const juego = Object.keys(PIEZAS).some((k) => s[k] != null && PIEZAS[k].juego);
+        seguidas = juego ? 0 : seguidas + 1;
+        if (seguidas === 4) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}]: cuatro pantallas seguidas sin nada que hacer`);
+        const loose = `${s.titulo ?? ""} ${s.texto ?? ""}`.split(/\s+/).length;
+        if (loose > 75 && !s.historia && !s.dialogo) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}]: ${loose} palabras de golpe. En una pantalla se leen 50`);
+      });
+    });
+    // La respuesta buena no puede ser siempre la más larga
+    const largas = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length * 1.15)).length;
+    if (largas > c.preguntas.length * 0.5) aviso(`${donde}: en ${largas} de ${c.preguntas.length} preguntas la buena es la más larga: se acierta sin saber. Iguala las opciones`);
+    const repetidas = c.preguntas.filter((q, i) => c.preguntas.findIndex((x) => x.p === q.p) !== i);
+    if (repetidas.length) errores.push(`${donde}: pregunta repetida: «${repetidas[0].p}»`);
+    for (const q of c.preguntas) if (new Set([q.si, ...q.no]).size !== q.no.length + 1) errores.push(`${donde}: opciones repetidas en «${q.p}»`);
+    for (const q of c.preguntas) if (/todas las (anteriores|respuestas)|ninguna de las (anteriores|respuestas)|a y b/i.test([q.si, ...q.no].join("|"))) errores.push(`${donde}: «${q.p}» usa «todas/ninguna de las anteriores», y las opciones salen barajadas`);
+  }
+  const juegos = Object.values(cuenta).reduce((a, b) => a + b, 0);
+  for (const [k, n] of Object.entries(cuenta)) if (juegos > 12 && n > juegos * 0.3) aviso(`${n} de las ${juegos} actividades del curso son «${k}»: varía`);
+  if (Object.keys(cuenta).length < 6 && capitulos.length > 2) aviso(`en todo el curso solo hay ${Object.keys(cuenta).length} tipos de actividad: ${Object.keys(cuenta).join(", ")}`);
+  if (usa.fotos.size < capitulos.length) aviso(`${usa.fotos.size} fotos para ${capitulos.length} capítulos: pon al menos una por capítulo`);
+  if (!curso.portada.foto && !curso.portada.icono) errores.push("curso.yaml → portada: lleva «foto» o «icono»");
+  if (!curso.fuentes.some((f) => f.url)) aviso("curso.yaml → fuentes: ninguna lleva dirección");
+  return { cuenta, pantallas };
+}

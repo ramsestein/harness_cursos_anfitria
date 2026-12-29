@@ -1,0 +1,19 @@
+id: muestrario
+version: 1
+titulo: Un día de playa sin sustos
+resumen: El curso de ejemplo del harness. Lleva todas las piezas, cada una al menos una vez.
+descripcion: |-
+  Preparas la bolsa, lees las banderas, haces cuentas para el helado y sabes qué hacer si alguien se pone mal.
+
+  Es un curso inventado para enseñar cómo se escribe cada pieza. Copia de aquí.
+tematicas: [Salud]
+acceso: abierto
+horas: 0.5
+portada: { icono: beach-with-umbrella, color: mar }
+capitulos: [01-antes-de-salir, 02-en-la-playa, 03-para-programar]
+examen: 3
+revisado: diciembre de 2026
+fuentes:
+  - { titulo: "Organización Mundial de la Salud. Índice UV solar mundial, guía práctica", url: "https://www.who.int/publications/i/item/9241590076" }
+  - { titulo: "European Resuscitation Council. Guidelines", url: "https://www.erc.edu/science-research/guidelines/" }
+  - { titulo: "112 Canarias", url: "https://www3.gobiernodecanarias.org/112" }

@@ -1,0 +1,181 @@
+# 2. Crear el curso
+
+Tienes el dossier. Ahora lo conviertes en algo que se toca, se juega y se recuerda.
+
+**Lee antes [estilo.md](estilo.md) y los tres capítulos de [muestrario/](../muestrario)**: cada pieza está allí escrita tal como se escribe, con un comentario.
+
+## Los ficheros
+
+```
+mi-curso/
+├── dossier.md            el documento
+├── curso.yaml            la ficha
+├── 01-la-primera.yaml    un fichero por capítulo
+├── 02-la-segunda.yaml
+└── fotos/                las fotos, con creditos.json
+```
+
+### curso.yaml
+
+```yaml
+id: comer-bien                    # minúsculas, números y guiones; hasta 40
+version: 1
+titulo: Comer bien con poco dinero
+resumen: Una frase que dé ganas.  # hasta 190 caracteres; sale en el catálogo
+descripcion: |-                   # dos o tres párrafos cortos: qué te llevas
+  …
+tematicas: [Alimentación]         # de la lista que da el error si te equivocas
+acceso: abierto                   # o cerrado: hay que pedir acceso
+horas: 1.5                        # lo que se tarda de verdad, de 0.5 en 0.5
+salida_rapida: true               # solo si alguien puede estar haciéndolo a escondidas
+portada: { foto: mercado | Un puesto de fruta }   # o { icono: carrot, color: verde }
+capitulos: [01-la-compra, 02-el-menu]
+examen: 10                        # preguntas del examen final
+revisado: diciembre de 2026
+fuentes:
+  - { titulo: "AESAN. …", url: "https://…" }
+```
+
+### Un capítulo
+
+```yaml
+titulo: La compra
+descripcion: Una frase.
+paginas:                          # cada página es una pestaña
+  - titulo: La lista              # corto: es el nombre de la pestaña
+    pantallas:
+      - { … }
+    final:                        # opcional: lo que se dice junto al sol, al acabar la pestaña
+      titulo: Ya sabes comprar
+      resumen: [Una idea, Otra idea]
+preguntas:                        # 12 o más: el test enseña 4 al azar
+  - { p: "¿…?", si: la buena, no: [una mala, otra mala, otra], por: Por qué es esa. }
+```
+
+### Una pantalla
+
+Todo lo que se escribe se puede escuchar: el botón del altavoz lee cada pantalla en el idioma elegido, y empieza apagado. No hay que hacer nada; solo escribir frases que suenen bien en voz alta.
+
+Lleva `titulo`, `texto` o los dos, y **como mucho una pieza**. Además puede llevar:
+
+| Campo | Qué hace |
+|---|---|
+| `portada: true` | La primera de un capítulo, a toda pantalla |
+| `foto: nombre \| lo que se ve` | Una foto de `fotos/`. Lo que se ve es para quien no puede verla |
+| `icono: nombre` | Un dibujo |
+| `personaje: lola`, `animo`, `bocadillo` | Alguien que dice algo. `lola\|Doña Pino` le cambia el nombre |
+| `fondo` | `blanco`, `niebla`, `arena`, `sol`, `mar`, `marino`, `verde`, `rojo` |
+| `aviso: { tipo, texto }` | Un recuadro con su título: `consejo`, `ojo`, `emergencia`, `dato`, `bien` («Bien hecho») |
+| `resumen: […]` | Las ideas para llevarse |
+
+Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https://…)`, líneas con `- ` y saltos de línea. Entre comillas si llevan `:` o `#`.
+
+## Las piezas
+
+**Hay que hacer algo** (cuentan para el sol):
+
+| Pieza | Para qué va bien |
+|---|---|
+| `girar` | Conocer conceptos: delante la palabra, detrás lo que es |
+| `elegir`, `ronda` | Una decisión, o varias seguidas. Cada opción explica por qué |
+| `verdad` | Mitos. Con `etiquetas: [Urgente, Puede esperar]` sirve para cualquier pareja |
+| `clasificar` | Separar en dos, tres o cuatro montones. Con `colores` hace de semáforo |
+| `ordenar` | Pasos que tienen un orden |
+| `emparejar` | Palabra con significado, problema con solución |
+| `memoria`, `recuerda` | Ejercitar la memoria, y descansar entre cosas serias |
+| `explorar` | Descubrir en una `foto`, un `mapa` o una `escena` dibujada con iconos |
+| `dialogo` | Practicar una conversación. Lo mejor para tratar con gente |
+| `historia` | Decisiones con consecuencias. Lo mejor para temas difíciles |
+| `encuentra` | Buscar la trampa en un SMS, un contrato, una factura |
+| `calcular` | Jugar con los números propios |
+| `linea`, `pasos` | Algo que va por partes, en el tiempo o en orden |
+| `lista`, `plan` | Llevarse algo hecho: una lista, un plan para imprimir |
+| `respirar`, `ritmo` | Relajación, RCP |
+| `escribir` | Números, claves y el idioma que se aprende. No se traduce: no lo uses para palabras en español en un curso normal |
+| `frases` | Oír y repetir frases en otro idioma |
+| `adivina` | Sorprender con una cifra |
+| `termometro` | Niveles: el enfado, el riesgo, el dolor |
+| `dinero` | Pagar y dar el cambio con monedas |
+| `movil` | Practicar en un móvil, un ordenador o un cajero de mentira |
+| `formulario` | Rellenar un impreso con una ficha inventada |
+| `sopa` | Descanso, sobre todo para mayores |
+| `codigo` | HTML, JavaScript, Python y SQL de verdad |
+| `propio` | Tu HTML y tu JavaScript, cuando ninguna sirve |
+
+**Solo enseñan:** `puntos`, `columnas`, `tabla`, `barras`, `telefonos`, `galeria`.
+
+Ojo con `columnas`: `tono: bien` pone una marca verde en cada punto y `tono: mal`, un aspa roja. Son para «sí» y «no». Para comparar dos cosas que valen, `mar` y `sol`.
+
+Todos los campos, con sus límites, están en `herramientas/esquema.mjs`. Si algo está mal escrito, `revisar` dice qué y dónde.
+
+### Una pieza propia
+
+Dentro de `js` tienes `caja` (el elemento), `textos`, `datos`, `fin()` (se llama al completarla) y `Curso`, con `Curso.crear(etiqueta, atributos, …hijos)`, `Curso.boton(clase, alPulsar, …hijos)`, `Curso.decir(elemento, texto)`, `Curso.barajar(lista)` e `Curso.icono("../comun/i/nombre.svg")`. **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Usa los colores de `curso.css` (`var(--mar)`, `var(--sol)`…). Tiene que funcionar con el dedo, con el teclado y en árabe, que va de derecha a izquierda.
+
+## Dibujos, gente y fotos
+
+Hay más de 1.500 dibujos y 18 personajes. **Una pantalla sin foto no es una pantalla sin imagen:** casi todas llevan algo que mirar.
+
+```bash
+node curso.mjs iconos manzana mudanza enfado
+```
+
+```bash
+node curso.mjs personajes
+```
+
+```bash
+node curso.mjs fototeca cocina mercado
+```
+
+La **fototeca** son las fotos que ya hay: las libres del harness (`fototeca/…`) y las de la propia Fundación (`fundacion/…`, si tienes al lado el repositorio de la web). Sin palabras, las lista todas. Se ponen por su nombre, con lo que se ve detrás:
+
+```yaml
+foto: fototeca/mercado-verdura | Un puesto con tomates, lechugas y papayas
+```
+
+Si la que necesitas no está y de verdad importa, búscala en Wikimedia Commons:
+
+```bash
+node curso.mjs fotos <carpeta> "food market stall"
+```
+
+Deja las candidatas numeradas en `fotos/_candidatas.jpg`. **Mira la hoja** y quédate con la que valga:
+
+```bash
+node curso.mjs fotos <carpeta> --coger 3 --nombre mercado
+```
+
+Commons limita mucho a los programas que no se identifican, y puede tardar varios minutos por búsqueda. Si defines `CURSOS_CONTACTO` con un correo o una web de contacto, va rápido. Si no contesta en cinco minutos, sigue sin esa foto: un dibujo, un personaje, una escena o un mapa también cuentan.
+
+- Entre tres y ocho fotos por curso, mejor si abren un capítulo.
+- Que enseñen lo que se cuenta, no «una persona sonriendo». Mejor sitios, objetos y manos que caras.
+- **Nunca una persona reconocible en un tema que la señale**: violencia, pobreza, enfermedad, extranjería, delitos. Ahí, objetos, paisajes o personajes dibujados.
+
+## Las preguntas
+
+Doce o más por capítulo, y tres o cuatro opciones cada una.
+
+Lo mismo vale para las decisiones de `ronda`, `elegir`, `historia` y `dialogo`: mejor tres opciones que dos, y todas de las que alguien elegiría. Si una es una tontería («no digo nada y cuelgo»), no se aprende nada al acertar.
+
+- Preguntan **qué harías**, no qué decía la pantalla 3.
+- Las malas son errores que la gente comete de verdad, y se parecen a la buena en largo y en tono. Si la buena es siempre la más larga, se acierta sin saber.
+- Nada de «todas las anteriores»: las opciones salen barajadas.
+- `por` explica el motivo en una frase. No repite la respuesta.
+- Todo lo que se pregunta está en el capítulo.
+
+## Al terminar
+
+```bash
+node curso.mjs revisar <carpeta>
+```
+
+```bash
+node curso.mjs construir <carpeta>
+```
+
+```bash
+node curso.mjs probar <carpeta>
+```
+
+Arregla los errores y los avisos. Luego **mira las hojas de `vistas/`**: es lo que verá la gente. ¿Hay pantallas pobres, repetidas, con el texto apretado? ¿Se entiende sin leer el dossier? Cámbialo.

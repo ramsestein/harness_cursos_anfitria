@@ -1,0 +1,177 @@
+titulo: En la playa
+descripcion: Banderas, sustos y buenas maneras.
+paginas:
+  - titulo: Las banderas
+    pantallas:
+      - portada: true
+        icono: triangular-flag
+        fondo: sol
+        titulo: Mira la bandera antes que el mar
+        texto: Es lo primero que se hace al llegar.
+      # emparejar: a con b. «a» puede llevar icono
+      - titulo: Cada bandera, lo suyo
+        emparejar:
+          - { a: Verde, b: Puedes bañarte }
+          - { a: Amarilla, b: "Con cuidado y cerca de la orilla" }
+          - { a: Roja, b: "No te metas, aunque parezca tranquilo" }
+          - { a: Con una medusa, b: Hay medusas }
+      # verdad: baraja de frases. Mezcla de las dos respuestas
+      - titulo: ¿Verdad o mentira?
+        fondo: niebla
+        verdad:
+          frases:
+            - { frase: "Si te arrastra una corriente, nada fuerte hacia la orilla.", es: false, porque: "Te agotas. Nada **en paralelo a la playa** hasta salir de ella y luego vuelve." }
+            - { frase: "Con flotador, un niño puede quedarse solo en la orilla.", es: false, porque: "Se vigila siempre, a menos de un brazo de distancia." }
+            - { frase: "La picadura de medusa se lava con agua salada.", es: true, porque: "El agua dulce hace que el veneno salga más." }
+      # columnas: solo enseña
+      - titulo: Con niños
+        columnas:
+          - { titulo: Sí, tono: bien, puntos: ["Turnos para vigilar, y el que vigila no mira el móvil", "Una pulsera con tu teléfono"] }
+          - { titulo: No, tono: mal, puntos: ["Fiarse de los manguitos", "Mandar a un hermano a cuidar de otro"] }
+      # tabla: solo enseña
+      - titulo: Quién hace qué
+        tabla:
+          cabecera: [Quién, Qué hace, Cómo lo encuentras]
+          filas:
+            - [Socorrista, Rescata y cura, La torre o la caseta]
+            - [Policía Local, Robos y peleas, "Llama al 092 o al 112"]
+      # memoria: parejas
+      - titulo: Busca las parejas
+        fondo: mar
+        memoria:
+          - { icono: fish, texto: Pez }
+          - { icono: crab, texto: Cangrejo }
+          - { icono: turtle, texto: Tortuga }
+          - { icono: octopus, texto: Pulpo }
+      # sopa: palabras de una sola palabra, hasta 12 letras
+      - titulo: Sopa de letras
+        sopa: { palabras: [playa, arena, sombra, toalla] }
+  - titulo: Un susto
+    pantallas:
+      # dialogo: con una persona. En «elige», si responde mal se vuelve a intentar
+      - titulo: Julio no se encuentra bien
+        dialogo:
+          con: julio|Don Julio
+          lugar: En la orilla, a la una
+          turnos:
+            - { cuenta: "Don Julio lleva tres horas al sol. Se sienta de golpe." }
+            - { dice: "Uf, mi niña, qué mareo. Será el calor.", animo: preocupado }
+            - elige:
+                - { texto: "Beba esta cerveza fresquita y se le pasa.", responde: "Pues me ha sentado peor…", animo: triste, porque: "El alcohol deshidrata más." }
+                - { texto: "Venga a la sombra. ¿Quiere agua?", bien: true, responde: "Sí, gracias. A sorbitos.", animo: contento, porque: "Sombra, agua a sorbos y mojarle la nuca." }
+            - { yo: "Voy a avisar al socorrista, por si acaso." }
+            - { dice: "Haces bien. Qué suerte tenerte aquí.", animo: contento }
+      # ordenar: se escriben en su orden bueno
+      - titulo: Alguien no responde
+        ordenar:
+          pasos:
+            - { icono: eyes, texto: Miro que no haya peligro para mí }
+            - { icono: speaking-head, texto: "Le hablo y le muevo los hombros" }
+            - { icono: telephone-receiver, texto: Llamo al 112 y pongo el altavoz }
+            - { icono: raised-hand, texto: "Si no respira, empiezo a comprimir el pecho" }
+          porque: "Primero tú, después la llamada y después las manos."
+      # ritmo: tocar siguiendo un ritmo, en golpes por minuto
+      - titulo: El ritmo de las compresiones
+        texto: Entre 100 y 120 por minuto.
+        fondo: marino
+        ritmo: { min: 100, max: 120, golpes: 12, icono: red-heart, alAcabar: "Ese es el ritmo que hay que mantener hasta que llegue ayuda." }
+      # movil: un móvil, un ordenador o un cajero de mentira. En cada paso se toca una cosa, la que lleva «bien»
+      - titulo: Llama tú
+        movil:
+          pasos:
+            - pide: Abre el teléfono.
+              titulo: "13:05"
+              forma: rejilla
+              cosas:
+                - { tipo: app, icono: camera, texto: Cámara }
+                - { tipo: app, icono: telephone-receiver, texto: Teléfono, bien: true }
+                - { tipo: app, icono: musical-note, texto: Música }
+              luego: Ya está abierto.
+            - pide: Escribe el número de emergencias y pulsa OK.
+              titulo: Teléfono
+              cosas:
+                - { tipo: campo, texto: Número, escribe: "112", bien: true }
+                - { tipo: fila, icono: bust-in-silhouette, texto: Yaiza, nota: Ayer }
+              luego: "El 112 es gratis y funciona hasta sin saldo."
+      # pasos: uno detrás de otro
+      - titulo: Lo que te van a preguntar
+        pasos:
+          - { icono: round-pushpin, titulo: Dónde, texto: "La playa, el municipio y algo que se vea: una torre, un chiringuito." }
+          - { icono: busts-in-silhouette, titulo: Cuántas personas, texto: "Y si alguna no responde." }
+          - { icono: mobile-phone, titulo: Tu teléfono, texto: "No cuelgues hasta que te lo digan." }
+      # telefonos: solo enseña
+      - titulo: Apúntalo
+        telefonos:
+          - { numero: "112", nombre: Emergencias, texto: "Ambulancia, bomberos y policía. Gratis, las 24 horas.", icono: sos-button, urgente: true }
+      # respirar: segundos de cada fase
+      - titulo: Ahora respira tú
+        fondo: marino
+        respirar: { coge: 3, aguanta: 1, suelta: 4, vueltas: 3, alAcabar: "Después de un susto, tú también necesitas parar." }
+  - titulo: Entre turistas
+    pantallas:
+      # frases: para aprender a decirlas. «frase» va en el idioma que se aprende y no se traduce
+      - titulo: Dos frases que ayudan
+        frases:
+          idioma: en
+          frases:
+            - { icono: triangular-flag, frase: "Red flag. Don't swim.", significa: Bandera roja. No se bañe. }
+            - { icono: telephone-receiver, frase: "Call 112, please.", significa: "Llame al 112, por favor." }
+      # escribir: solo para números, claves o el idioma que se aprende, porque «vale» no se traduce
+      - titulo: Escríbelo
+        escribir:
+          - { icono: triangular-flag, pregunta: "¿Cómo se dice «roja» en inglés?", antes: "The flag is", vale: [red], idioma: en, pista: Empieza por r }
+          - { pregunta: ¿A qué número llamas en una emergencia?, vale: ["112", "uno uno dos"] }
+      # encuentra: hay que tocar lo sospechoso. [[lo que se toca||por qué]]
+      - titulo: Te llega este SMS
+        encuentra:
+          documento: sms
+          de: MULTAS-AYTO
+          que: las señales de estafa
+          parrafos:
+            - "Tiene una multa de aparcamiento sin pagar. [[Pague en 2 horas o se duplicará||Las prisas son para que no pienses. Una multa de verdad da días.]]."
+            - "Pulse aquí: [[ayto-multas.pay-es.info||La dirección no es la del ayuntamiento.]] y tenga a mano [[el número de su tarjeta y el PIN||Nadie te pide el PIN. Nunca.]]."
+      # formulario: rellenar con los datos de una ficha
+      - titulo: La ficha del socorrista
+        formulario:
+          titulo: Parte de asistencia
+          ficha:
+            - { que: Nombre, dato: Julio Pérez Díaz }
+            - { que: Hora, dato: "13:10" }
+          campos:
+            - { etiqueta: Primer apellido, vale: [Pérez], porque: "El primer apellido es el que va justo detrás del nombre." }
+            - { etiqueta: Motivo, opciones: [Corte, Mareo por calor, Picadura], correcta: 2 }
+          alAcabar: Con eso ya le pueden atender.
+      # ronda: varias preguntas seguidas. elegir: una sola
+      - titulo: Ronda rápida
+        fondo: sol
+        ronda:
+          - pregunta: Bandera amarilla. ¿Te bañas?
+            icono: triangular-flag
+            opciones:
+              - { texto: "Sí, cerca de la orilla", bien: true, porque: "Con cuidado y sin alejarte." }
+              - { texto: "No, está prohibido", porque: "Eso es la roja." }
+          - pregunta: ¿Qué haces con la basura?
+            icono: wastebasket
+            opciones:
+              - { texto: Me la llevo, bien: true, porque: "Y si ves una colilla, también." }
+              - { texto: La entierro en la arena, porque: "Vuelve a salir, y al mar." }
+      - titulo: Una de elegir
+        elegir:
+          - { texto: Entro en el agua a por él, porque: "Una persona que se ahoga te hunde. Se ahogan muchos que van a ayudar." }
+          - { texto: "Aviso, llamo al 112 y le lanzo algo que flote", bien: true, porque: "Un flotador, una nevera vacía o una tabla." }
+        texto: Alguien pide ayuda mar adentro.
+      # puntos y galeria: solo enseñan. «resumen» cierra una página
+      - titulo: Antes de irte
+        puntos:
+          - { icono: wastebasket, titulo: Limpio, texto: "Que no se note que has estado." }
+          - { icono: shower, titulo: Fresca, texto: "Ducha y crema hidratante." }
+        resumen: ["Bandera, sombra y agua", "En una emergencia, 112"]
+      - titulo: Dos rincones
+        galeria:
+          - { foto: fototeca/playa-tenerife | Una playa de Tenerife en un día despejado, pie: Con arena }
+          - { foto: "fototeca/charco-garachico | Un charco natural de roca volcánica, con el mar detrás", pie: Con roca }
+muestra: 1
+preguntas:
+  - { p: "Te arrastra una corriente. ¿Hacia dónde nadas?", si: En paralelo a la playa, no: [Derecho a la orilla, Mar adentro], por: "Sales de la corriente y luego vuelves." }
+  - { p: "¿Cuántas compresiones por minuto?", si: "Entre 100 y 120", no: ["Entre 40 y 60", "Más de 200"], por: "Es el ritmo que recomiendan las guías." }
+  - { p: "Un SMS te pide el PIN. ¿Qué haces?", si: Lo borro, no: [Se lo doy, Contesto para preguntar], por: "Nadie te pide el PIN." }

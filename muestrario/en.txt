@@ -1,0 +1,338 @@
+irv8t95	A beach day with no scares
+t217lxf	The sample course of the harness. It has every piece, each at least once.
+raghwne	You pack your bag, read the flags, work out the cost of ice cream and know what to do if someone feels ill.⏎⏎It is a made-up course that shows how to write each piece. Copy from here.
+4oz0bkd	Before you go
+xy3hqpl	The bag, the journey and the costs.
+66c0pyu	The bag
+88c6urf	Ten minutes at home can save you a bad afternoon.
+vn2kzdn	A beach in Tenerife on a clear day
+g5wdwqw	Carmen knows what to do
+6isgqmm	You are going to pack the bag with her. There is something to do on every screen: tap away, nothing breaks here.
+uo1ptmz	I never go out without **water, a cap and sun cream**. Everything else can be sorted.
+c898wgl	As you complete activities, the sun at the top lights up.
+7ht9ior	Turn it over
+p97c5j3	What is each thing for?
+sxl0002	Cap
+681kfal	Portable shade
+ptp5s7f	It covers your face, ears and the back of your neck, where people burn the most.
+af3yn38	Water
+2zjw2sx	One litre per person
+4gb5o4u	And more if it is hot. Drink **before** you feel thirsty.
+zpr66ni	Sun cream
+f4yv7cl	Factor 30 or higher
+33fj04h	Half an hour before going out. Put it on again every two hours and after a swim.
+4b78a1z	In the bag or left behind?
+ee532ui	In the bag
+cs66cv6	Stays at home
+eiuh5ny	Bottle of water
+6efi1q7	The heaviest thing and the one you need most.
+60zsz7y	Jewellery
+ygcmq1b	It gets lost in the sand.
+spvmy60	Sunglasses
+otgs9e6	Drinking glasses
+v2ikeoz	Broken glass in the sand means a certain cut.
+noz20hg	Plasters
+9tsvs6c	Computer
+fqwn2oy	Sand and salt ruin it.
+nb08nhz	Goldfish memory
+cm4uxda	Fruit
+h969aq3	Umbrella
+q473q21	Books
+iju2a6l	Scissors
+opckad2	Before you shut the door
+huzacuu	I have checked the weather and the wind
+v78mjsn	Someone knows which beach I am going to
+c9j40i5	My phone is charged
+fe3hwsy	The gas is off and the windows are shut
+783cp4m	Now you can go without worrying.
+giyzxjz	The journey
+9l1o3mt	Three beaches, three islands
+oaf3wfs	Las Teresitas
+z7cm8ri	In Santa Cruz de Tenerife. A breakwater protects it from the waves.
+hfbvmza	Las Canteras
+qvm8jts	In Las Palmas de Gran Canaria. La Barra, a reef, stops the waves.
+h5xfwa6	El Cotillo
+6am79ha	In the north of Fuerteventura. There are calm lagoons and areas with strong currents.
+vyi7gn2	The guagua (bus) is leaving
+eozx9an	You get to the stop and see the guagua drive off. The next one comes in 40 minutes. There is no shade.
+1d3yman	I wait standing in the sun
+gtrxeog	I find some shade and drink water
+c4bo7wq	After 20 minutes your head hurts and you feel dizzy. **This is how heatstroke starts.**
+9li7j29	There is a tree close by. You check the time of the next one on your phone.
+arv09f7	I get on when it comes
+1h8eevh	I walk along the motorway
+4yakg66	You cannot walk on the motorway. The Guardia Civil (police) stops you.
+v6zax4q	You arrive half an hour late and ready for a swim.
+iapaq9l	The sun through the day
+p31dkd2	9:00
+b9sumuu	The best time
+14kbfk9	The sun is not very hot and the beach is empty.
+oxi6hom	13:00
+ioytiwt	The worst time
+ssj3yca	From 12 to 16 the sun burns much more. Stay in the shade and eat.
+wozvgmt	18:00
+al1r9cd	Calm returns
+awl0jmx	A good time for a walk. You still need sun cream.
+cy9be3y	Have a guess
+mnhvicr	How many minutes does it take for fair skin with no sun cream to burn at midday in July?
+l0xxh4t	min
+hbefmvr	It depends on the skin and the day, but in very strong sun it is very little time.
+pl8q3n2	How strong is the sun today?
+wc8flvh	Any weather app shows the UV index.
+szit5bb	1 and 2: low
+9x9lzuk	You can be outside without danger.
+pbv9ivp	3 to 5: moderate
+lya5ff5	Cap, sun cream and shade at midday.
+9mvvhnc	6 and 7: high
+3f3l01r	The same, and less time in the sun.
+sf4tywf	8 or more: very high
+g14a9dm	Avoid going out from 12 to 16.
+hius3yx	The costs
+dr01r6l	How much is the day?
+ktcs6tr	People
+x9taauh	Ticket for each person
+squo9vo	€
+kp46vbh	Ice cream
+sl7nj2l	In total
+o0qw1ew	That money buys fruit for the whole week. How about taking a snack?
+mdk6sys	A good plan for not much money.
+hvqdia2	At the kiosk
+gisdgcd	An ice cream
+4j1phjd	You are selling
+l4hhpx8	What is in each drink
+tytu6ks	Sugar in one can or one normal glass.
+t4owiyz	g
+q8x9pp4	Cola
+rai8xc7	Your beach day
+qagpo03	My beach day
+nhu0iqf	Which day?
+9e61s2b	Saturday
+ykdr37r	Who with?
+g0d7y7v	On my own
+8cl5rap	With family
+b1aq1qz	With friends
+cf2erzj	What do you still need to buy?
+e5v3g9o	Now you know how to get ready
+ca2z42y	Water before you feel thirsty
+a8bhosq	Shade from 12 to 16
+x751hde	When do you put on sun cream?
+nojh7c9	Half an hour before going out
+lnvvhgt	When you get to the beach
+xa9epg7	When you are already burning
+vggqujx	It takes a while to start working.
+f0vh82w	At what time does the sun burn most?
+544371d	From 12 to 16
+ybs858e	From 8 to 10
+iilb4qz	From 19 onwards
+5lijihp	That is when it is highest.
+of3k7jg	What do you leave at home?
+6d2dg9w	The drinking glasses
+f7jxhbe	The cap
+1vhy0vs	The plasters
+3m3wmfp	You cannot see broken glass in the sand.
+n2f87qa	At the beach
+n1z65my	Flags, scares and good manners.
+eyhuddp	The flags
+vjur1t8	Look at the flag before the sea
+hxanyu6	It is the first thing to do when you arrive.
+i3fyjo8	What each flag means
+ft1aed7	Green
+0uxesrz	You can swim
+0froe3x	Yellow
+2it9hdu	Take care and stay near the shore
+x3ccc6y	Red
+2mhmyls	Do not go in, even if it looks calm
+ufjia33	With a jellyfish
+4j81vuo	There are jellyfish
+1dq9lyl	True or false?
+4f4jqir	If a current pulls you out, swim hard towards the shore.
+clmd4fk	You will tire yourself out. Swim **alongside the beach** until you are out of it, then swim back.
+4vaagmj	With a rubber ring, a child can be left alone at the water's edge.
+3fk3lkd	Always watch them, from less than an arm's length away.
+3clfkl8	A jellyfish sting is washed with salt water.
+y2ndf04	Fresh water makes more venom come out.
+tvnmyqj	With children
+4kev688	Yes
+5aomn5s	Take turns to watch, and whoever is watching does not look at their phone
+wq0zy8k	A wristband with your phone number
+bj9pjk0	No
+q5j5a5w	Trusting armbands
+q28z5ww	Asking one child to look after another
+ljdfm11	Who does what
+x18inqm	Who
+z7k09wp	What they do
+4n6fb0g	How to find them
+iquv8rj	Lifeguard
+70hnpwc	Rescues and treats people
+ga8j70r	The tower or the hut
+naagna3	Policía Local (local police)
+f2a0eq9	Theft and fights
+clf70ln	Call 092 or 112
+jwxdl4r	Find the pairs
+9z4rkzf	Fish
+s1mqq53	Crab
+plzdhcs	Turtle
+jqkyrm1	Octopus
+11vw6jn	Word search
+7n0jevt	beach
+kvv0476	sand
+7xfqret	shade
+s4wt466	towel
+dms2enc	A scare
+xrpw2wg	Julio does not feel well
+1xw0wen	At the water's edge, at one o'clock
+crpdry3	Don Julio has been in the sun for three hours. He suddenly sits down.
+l3hkmuf	Oh, love, I feel so dizzy. It must be the heat.
+cq57loa	Have this nice cold beer and you will feel better.
+ettkfrw	Well, now I feel worse…
+19b4qdr	Alcohol dries out the body even more.
+n7vmoyc	Come into the shade. Would you like some water?
+kxqx202	Yes, thank you. Just little sips.
+7zcoeg6	Shade, sips of water and a wet cloth on the back of the neck.
+7iq0rg5	I will tell the lifeguard, just in case.
+e34vkp8	Good idea. How lucky to have you here.
+xrz3v1m	Someone is not responding
+mz5j6ze	I check that there is no danger to me
+v2w34vy	I talk to them and move their shoulders
+bw9dv6o	I call 112 and turn on the speaker
+6tpiun8	If they are not breathing, I start chest compressions
+6mzq3b4	First you, then the call and then your hands.
+e6rr562	The rhythm of compressions
+npkjzyj	Between 100 and 120 a minute.
+ks58xp1	That is the rhythm to keep until help arrives.
+lofsbkk	You make the call
+k8hwdj3	Open the phone.
+ul8hpkt	13:05
+pyexhhj	Camera
+6wfxu3n	Phone
+p9cogp1	Music
+rdlkxdz	It is open now.
+0yk7zl0	Type the emergency number and press OK.
+l98wcui	Number
+8sz0ipn	Yaiza
+v7ue59y	Yesterday
+3396xei	112 is free and works even with no credit.
+anqf1mr	What they will ask you
+4jpy952	Where
+aepzldu	The beach, the town and something you can see: a tower, a beach bar.
+u9d0pqh	How many people
+zklm9j4	And if anyone is not responding.
+oltfi1j	Your phone number
+6xuzktl	Do not hang up until they tell you to.
+2hhpmzh	Make a note of it
+7tcqgp4	Emergencies
+rswtsso	Ambulance, fire brigade and police. Free, 24 hours a day.
+2fxy3m7	Now you breathe
+ne22hhe	After a scare, you need to stop for a moment too.
+yu09roz	Among tourists
+1g7dyzh	Two phrases that help
+i234abm	Red flag. No swimming.
+e68vd2r	Please call 112.
+x26qobo	Write it
+udn6u1r	How do you say "roja" in English?
+hqm1m57	It starts with r
+zfdig2p	What number do you call in an emergency?
+dhmltbn	You get this text message
+xxt8xae	MULTAS-AYTO
+cnwyhgl	the signs of a scam
+80p5t88	You have an unpaid parking fine.
+q4r21c1	Pay within 2 hours or it will double
+786gel1	They rush you so you do not think. A real fine gives you days.
+hvosqbq	.
+8ssba4x	Click here:
+v3cnmro	ayto-multas.pay-es.info
+f4cjgyy	This is not the town hall's web address.
+aaaj25v	and have ready
+wqvi8nq	your card number and PIN
+llzvwny	Nobody asks you for your PIN. Ever.
+mt0g8uq	The lifeguard's form
+4iffb7a	First aid report
+zvbyd8b	Name
+x3hq0em	Julio Pérez Díaz
+ufzlm0a	Time
+zi8ofui	13:10
+difcrh4	First surname
+d4n253o	Pérez
+bb0o6xk	The first surname is the one straight after the first name.
+ng404yz	Reason
+zphjhdb	Cut
+rnets3p	Dizziness from heat
+e44g4mf	Sting
+ky1j8to	Now they can treat him.
+k5pphdx	Quick round
+ixglljt	Yellow flag. Do you go swimming?
+z4cjk8r	Yes, near the shore
+h9h0utn	Take care and do not go far out.
+fz6k570	No, it is not allowed
+xsfvdnf	That is the red one.
+sj4o5pw	What do you do with your rubbish?
+jsey75e	I take it with me
+ma41qud	And if you see a cigarette end, take that too.
+xv8ljdb	I bury it in the sand
+ubcqpgp	It comes back up, and ends up in the sea.
+jno843v	Choose one
+oz1p7jw	Someone far out in the sea calls for help.
+lbdzzct	I go into the water to get them
+8dhjco6	A drowning person pulls you under. Many people drown trying to help.
+yp05ixq	I raise the alarm, call 112 and throw something that floats
+58rvwwv	A rubber ring, an empty cool box or a board.
+wgxymcc	Before you leave
+y5jso7j	Flag, shade and water
+ls63b1j	In an emergency, 112
+vn0b6cw	Clean
+hs4gs4b	Leave no sign that you were there.
+07j0iou	Fresh
+ay0h5fw	A shower and some moisturiser.
+at4jolj	Two little spots
+amx1slt	With sand
+urcjpqt	A natural pool in volcanic rock, with the sea behind
+50ayqog	With rocks
+e5oid3i	A current is pulling you out. Which way do you swim?
+64ylnlb	Alongside the beach
+codgswc	Straight to the shore
+y4hwfs2	Out to sea
+3skzg4j	You get out of the current and then swim back.
+vgxxs6g	How many compressions a minute?
+z88rykn	Between 100 and 120
+927uinc	Between 40 and 60
+sq7ap2l	More than 200
+jdjvyqx	It is the rhythm the guidelines recommend.
+nxytn51	A text message asks for your PIN. What do you do?
+5uu9w53	I delete it
+0c7zx8t	I send it
+g9aq6qh	I reply to ask
+v3n43es	Nobody asks you for your PIN.
+ud0s3un	For coding
+348f36o	The pieces for coding courses.
+i0mz9ad	Code
+5cxb3dd	Here you write real code
+jewa53y	It runs in your own browser.
+qqw7iez	A heading
+2ek7j8k	Write a heading that says **Playa abierta** and make it red.
+orrh5xt	Change `blue` to `red`.
+h8f2zb9	Count waves with JavaScript
+o1qs832	Write the numbers 1 to 3 using a loop.
+298gz1h	The same in Python
+othccdr	Add up the ice creams and print the total.
+fv15tr2	`for h in helados:` goes through the list.
+8f365zc	Ask the database
+9jiwaq7	Get the names of the beaches with a green flag.
+3vdf47l	Add `WHERE`.
+qr5pytu	A custom-made piece
+uv59j2o	Press three times
+b4jc59b	Done!
+9j6ksk9	Which tag is a heading?
+vaz4t1z	`h1`
+13trobd	`p`
+2ew1ygv	`img`
+it3ld5k	The h stands for *heading*.
+6cnwps6	What do you use to filter rows in SQL?
+qiajehd	`WHERE`
+ys8664f	`FROM`
+818aszf	`SELECT`
+384gljv	It says which rows you want.
+b3os3ug	How do you print something in Python?
+dbdbk2t	`print()`
+4lya4wz	`write`
+l37bzyx	`echo`
+z5favj4	It prints on the screen.

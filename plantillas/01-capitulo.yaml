@@ -1,0 +1,9 @@
+# Cambia el nombre del fichero y ponlo en «capitulos» de curso.yaml.
+# Cada pieza, con un ejemplo, está en muestrario/ del harness.
+titulo: El primer capítulo
+descripcion: Una frase.
+paginas:
+  - titulo: Para empezar
+    pantallas:
+      - { portada: true, icono: sun, fondo: sol, titulo: El primer capítulo, texto: Una frase que enganche. }
+preguntas: []

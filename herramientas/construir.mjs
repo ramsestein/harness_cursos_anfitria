@@ -1,0 +1,203 @@
+/**
+ * Del curso escrito (curso.yaml, un fichero por capítulo y las traducciones) a lo que
+ * publica la plataforma: páginas, ficha y preguntas. Deja el resultado en salida/.
+ */
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { dump } from "js-yaml";
+import sharp from "sharp";
+import { PIEZAS } from "./esquema.mjs";
+import { OTROS, clave, leerCurso, piezaDe, rutaDeFoto } from "./lee.mjs";
+import { svgDeIcono } from "./iconos.mjs";
+import { dibujar } from "./personajes.mjs";
+import { svgDeMapa } from "./mapas.mjs";
+import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
+import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./traducciones.mjs";
+
+export class CursoConErrores extends Error {
+  constructor(errores) {
+    super(`${errores.length} errores:\n${errores.map((e) => `  ✗ ${e}`).join("\n")}`);
+    this.errores = errores;
+  }
+}
+const AVISOS = { consejo: "light-bulb", ojo: "warning", emergencia: "sos-button", dato: "information", bien: "check-mark-button" };
+const slug = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
+const html = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const colores = { mar: "#007896", marino: "#2f3f63", sol: "#ffcf00", rojo: "#c8141e", verde: "#2c7a47", arena: "#fff6dc" };
+
+/** Siempre el mismo orden para la misma pregunta, pero sin que la buena caiga siempre en la misma letra. */
+function barajar(lista, semilla) {
+  let n = parseInt(clave(semilla), 36);
+  const azar = () => ((n = (Math.imul(n ^ (n >>> 15), 2246822519) + 0x6d2b79f5) >>> 0) / 4294967296);
+  const l = [...lista];
+  for (let i = l.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [l[i], l[j]] = [l[j], l[i]];
+  }
+  return l;
+}
+
+export async function construir(carpeta, { soloEspanol = false } = {}) {
+  const leido = leerCurso(carpeta);
+  const { curso, capitulos, textos, usa, creditos, errores, avisos } = leido;
+  if (errores.length) throw new CursoConErrores(errores);
+  const idiomas = soloEspanol ? [] : idiomasDe(carpeta);
+  const traduce = { es: (t) => t };
+  for (const i of idiomas) {
+    const hechas = leerTraduccion(carpeta, i);
+    const r = revisarTraduccion(textos, i, hechas);
+    errores.push(...r.errores);
+    avisos.push(...r.avisos);
+    traduce[i] = traductor(hechas);
+  }
+  if (errores.length) throw new CursoConErrores(errores);
+
+  const salida = join(carpeta, "salida");
+  rmSync(salida, { recursive: true, force: true });
+  const comun = join(salida, "comun");
+  for (const d of ["", "i", "p", "f", "m"]) mkdirSync(join(comun, d), { recursive: true });
+  const poner = (ruta, dato) => writeFileSync(join(salida, ruta), dato);
+
+  // ── Lo que comparten las páginas ──
+  for (const f of ["curso.css", "curso.js", "textos.js"]) copyFileSync(join(MOTOR, f), join(comun, f));
+  const letra = (de, a) => copyFileSync(join(HARNESS, "node_modules", "@fontsource-variable", de), join(comun, a));
+  letra("nunito/files/nunito-latin-wght-normal.woff2", "nunito.woff2");
+  if (idiomas.includes("ar") || JSON.stringify(capitulos).match(/[\u0600-\u06FF]/)) letra("cairo/files/cairo-arabic-wght-normal.woff2", "cairo.woff2");
+  const puestos = new Set();
+  const icono = (n) => {
+    if (!puestos.has(n)) poner(`comun/i/${n}.svg`, svgDeIcono(n));
+    puestos.add(n);
+    return `../comun/i/${n}.svg`;
+  };
+  const foto = (f, tr) => ({ src: `../comun/f/${slug(f.nombre)}.webp`, alt: tr(f.alt) });
+  for (const n of usa.fotos.keys()) {
+    const de = rutaDeFoto(carpeta, n);
+    const a = join(comun, "f", `${slug(n)}.webp`);
+    const { width } = await sharp(de).metadata();
+    if (de.endsWith(".webp") && width <= 1400) copyFileSync(de, a);
+    else await sharp(de).rotate().resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 70 }).toFile(a);
+  }
+
+  // ── De los datos de una pantalla a los que usa la página: rutas en vez de nombres, y su idioma ──
+  const caras = (p, animos) => ({ nombre: p.nombre, caras: Object.fromEntries([...animos].map((a) => {
+    const f = `comun/p/${p.quien}-${a}.svg`;
+    if (!puestos.has(f)) poner(f, dibujar(p.quien, a));
+    puestos.add(f);
+    return [a, `../${f}`];
+  })) });
+  const animosDe = (x) => [...JSON.stringify(x).matchAll(/"animo":"(\w+)"/g)].map((m) => m[1]);
+  function pasar(v, tr, animos) {
+    if (typeof v === "string") {
+      const t = v.trim();
+      return textos.has(t) ? v.replace(t, () => tr(t)) : v;
+    }
+    if (Array.isArray(v)) return v.map((x) => pasar(x, tr, animos));
+    if (typeof v !== "object" || v === null) return v;
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => {
+      if (["icono", "logo"].includes(k) && typeof x === "string") return [k, icono(x)];
+      if (k === "foto" && x?.nombre) return [k, foto(x, tr)];
+      if (["personaje", "con"].includes(k) && x?.quien) return [k, caras(x, animos)];
+      if (k === "mapa" && typeof x === "string") {
+        if (!puestos.has(x)) poner(`comun/m/${x}.svg`, svgDeMapa(x));
+        puestos.add(x);
+        return [k, `../comun/m/${x}.svg`];
+      }
+      // Código y lo demás que no se traduce, aunque coincida con una frase
+      if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
+      return [k, pasar(x, tr, animos)];
+    }));
+  }
+  const pantalla = (s, tr) => {
+    const pieza = piezaDe(s);
+    const animos = new Set(["normal", ...animosDe(s), ...(s.dialogo ? ["contento", "serio"] : [])]);
+    // «vale» se traduce en los formularios, pero no en lo que se escribe tal cual
+    const listo = pasar(s, tr, animos);
+    if (s.formulario) listo.formulario.campos.forEach((c, i) => { const v = s.formulario.campos[i].vale; if (v) c.vale = [...new Set([...v, ...v.map(tr)])]; });
+    if (s.escribir) listo.escribir.forEach((r, i) => (r.vale = s.escribir[i].vale));
+    if (s.frases) listo.frases.frases.forEach((f, i) => (f.frase = s.frases.frases[i].frase));
+    if (s.propio?.css) listo.propio.css = undefined;
+    return { ...listo, pieza, juego: Boolean(pieza && PIEZAS[pieza].juego) };
+  };
+
+  // ── Las páginas ──
+  const creditosUsados = [...new Set(usa.fotos.keys())].map((n) => (n.startsWith("fundacion/") ? { texto: "Fundación Canaria José Luis Montesinos" } : creditos[n])).filter(Boolean);
+  const dibujos = [{ texto: "Fluent Emoji (Microsoft, MIT)" }, ...(usa.personajes.size ? [{ texto: "Avataaars (Pablo Stanley) + DiceBear" }] : []), ...(puestosDeMapa(capitulos) ? [{ texto: "Mapas: Instituto Geográfico Nacional y Natural Earth" }] : [])];
+  const unicos = (l) => l.filter((x, i) => l.findIndex((y) => y.texto === x.texto && y.url === x.url) === i);
+  const ficha = [];
+  capitulos.forEach((c, ci) => {
+    mkdirSync(join(salida, c.nombre), { recursive: true });
+    const documentos = [];
+    c.paginas.forEach((p, pi) => {
+      const nombre = `${pi + 1}-${slug(p.titulo)}`;
+      const ultima = ci === capitulos.length - 1 && pi === c.paginas.length - 1;
+      const suyas = JSON.stringify(p.pantallas);
+      const python = suyas.includes('"lenguaje":"python"');
+      const sql = suyas.includes('"lenguaje":"sql"');
+      const css = p.pantallas.map((s) => s.propio?.css).filter(Boolean).join("\n");
+      if (python && !puestos.has("skulpt")) {
+        puestos.add("skulpt");
+        for (const f of ["skulpt.min.js", "skulpt-stdlib.js"]) copyFileSync(join(HARNESS, "node_modules/skulpt/dist", f), join(comun, f));
+      }
+      if (sql && !puestos.has("sql")) puestos.add("sql"), copyFileSync(join(HARNESS, "node_modules/sql.js/dist/sql-asm.js"), join(comun, "sql.js"));
+      if (suyas.includes('"codigo"')) copyFileSync(join(MOTOR, "codigo.js"), join(comun, "codigo.js"));
+      for (const i of ["es", ...idiomas]) {
+        const tr = traduce[i];
+        const dato = {
+          idioma: i,
+          pantallas: p.pantallas.map((s) => pantalla(s, tr)),
+          final: pasar(p.final ?? {}, tr, []),
+          avisos: Object.fromEntries([...new Set(p.pantallas.map((s) => s.aviso?.tipo).filter(Boolean))].map((t) => [AVISOS[t], icono(AVISOS[t])])),
+          ...(ultima && { fuentes: { fecha: curso.revisado, fuentes: curso.fuentes, creditos: unicos([...creditosUsados, ...dibujos]).map(({ texto, url }) => ({ texto, url })) } }),
+        };
+        const guiones = ["textos.js", ...(python ? ["skulpt.min.js", "skulpt-stdlib.js"] : []), ...(sql ? ["sql.js"] : []), ...(suyas.includes('"codigo"') ? ["codigo.js"] : []), "curso.js"];
+        poner(`${c.nombre}/${nombre}${i === "es" ? "" : `.${i}`}.html`, `<!doctype html>
+<html lang="${i}"${i === "ar" ? ' dir="rtl"' : ""}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${html(`${tr(p.titulo)} · ${tr(c.titulo)}`)}</title>
+<link rel="stylesheet" href="../comun/curso.css">${css ? `\n<style>${css.replace(/<\/style/gi, "")}</style>` : ""}
+<script type="application/json" id="pagina">${JSON.stringify(dato).replace(/</g, "\\u003c")}</script>
+${guiones.map((g) => `<script src="../comun/${g}" defer></script>`).join("\n")}
+</head>
+<body></body>
+</html>
+`);
+      }
+      documentos.push({ archivo: `${nombre}.html`, titulo: p.titulo });
+    });
+    ficha.push({ titulo: c.titulo, ...(c.descripcion && { descripcion: c.descripcion }), carpeta: c.nombre, preguntas: c.muestra ?? 4, documentos });
+  });
+
+  // ── La portada ──
+  const { portada } = curso;
+  const fondo = colores[portada.color ?? "mar"];
+  if (portada.foto) await sharp(rutaDeFoto(carpeta, portada.foto.nombre)).rotate().resize(1200, 675, { fit: "cover", position: "attention" }).webp({ quality: 72 }).toFile(join(salida, "portada.webp"));
+  else {
+    const arco = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><rect width="1200" height="675" fill="${fondo}"/><g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="46" stroke-linecap="round" transform="translate(600 640) scale(2.6)"><path d="M-100 0C-96-66-52-101 2-100 58-99 97-60 100 0" stroke-width="24"/>${[-78, -46, -14, 18, 50, 82].map((g) => `<path d="M0-138C3-152 2-164 6-180" stroke-width="21" transform="rotate(${g})"/>`).join("")}</g></svg>`;
+    const dib = await sharp(Buffer.from(svgDeIcono(portada.icono)), { density: 1200 }).resize(400, 400).png().toBuffer();
+    await sharp(Buffer.from(arco)).composite([{ input: dib, gravity: "centre" }]).webp({ quality: 80 }).toFile(join(salida, "portada.webp"));
+  }
+
+  // ── La ficha y las preguntas ──
+  const deIdioma = (tr) => ({
+    titulo: tr(curso.titulo), resumen: tr(curso.resumen), descripcion: tr(curso.descripcion),
+    capitulos: capitulos.map((c) => ({ titulo: tr(c.titulo), descripcion: c.descripcion ? tr(c.descripcion) : "", documentos: c.paginas.map((p) => tr(p.titulo)) })),
+  });
+  poner("curso.yaml", dump({
+    id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, horas: curso.horas,
+    portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.examen ?? 10 },
+    ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, deIdioma(traduce[i])])) }),
+  }, { lineWidth: -1 }));
+  poner("preguntas.json", JSON.stringify(capitulos.flatMap((c) => c.preguntas.map((q) => {
+    const orden = barajar([q.si, ...q.no], q.p);
+    const letras = (tr) => Object.fromEntries(orden.map((o, i) => ["abcdefgh"[i], tr(o)]));
+    return {
+      capitulo: c.nombre, pregunta: q.p, opciones: letras((t) => t), correcta: "abcdefgh"[orden.indexOf(q.si)], explicacion: q.por,
+      ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, { pregunta: traduce[i](q.p), opciones: letras(traduce[i]), explicacion: traduce[i](q.por) }])) }),
+    };
+  })), null, 1));
+  return { ...leido, idiomas, salida, faltan: OTROS.filter((i) => !idiomas.includes(i)) };
+}
+const puestosDeMapa = (capitulos) => /"mapa":"/.test(JSON.stringify(capitulos));
+export const haySalida = (carpeta) => existsSync(join(carpeta, "salida", "curso.yaml"));

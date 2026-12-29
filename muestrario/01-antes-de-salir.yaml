@@ -1,0 +1,156 @@
+titulo: Antes de salir
+descripcion: La bolsa, el camino y las cuentas.
+paginas:
+  - titulo: La bolsa
+    pantallas:
+      # La primera de un capítulo: portada con foto, icono o personaje
+      - portada: true
+        foto: fototeca/playa-tenerife | Una playa de Tenerife en un día despejado
+        titulo: Antes de salir
+        texto: Diez minutos en casa te ahorran una tarde mala.
+      # Sin pieza: titulo, texto y un dibujo al lado
+      - titulo: Carmen lo tiene claro
+        personaje: carmen
+        animo: contento
+        bocadillo: "Yo no salgo sin **agua, gorra y crema**. Lo demás se arregla."
+        texto: "Vas a preparar la bolsa con ella. En cada pantalla hay algo que hacer: toca sin miedo, que aquí no se rompe nada."
+        aviso: { tipo: dato, texto: "Al completar actividades se enciende el sol de arriba." }
+      # girar: cartas con una cosa delante y su explicación detrás
+      - titulo: Dale la vuelta
+        texto: ¿Para qué sirve cada cosa?
+        fondo: niebla
+        girar:
+          - { icono: billed-cap, cara: Gorra, titulo: Sombra portátil, dorso: "Tapa la cara, las orejas y la nuca, que es donde más se quema la gente." }
+          - { icono: droplet, cara: Agua, titulo: Un litro por persona, dorso: "Y más si hace calor. Se bebe **antes** de tener sed." }
+          - { icono: lotion-bottle, cara: Crema, titulo: Factor 30 o más, dorso: "Media hora antes de salir. Se repite cada dos horas y después del baño." }
+      # clasificar: a qué zona va cada cosa. «va» es el número de la zona
+      - titulo: ¿A la bolsa o se queda?
+        clasificar:
+          zonas: [A la bolsa, Se queda en casa]
+          cosas:
+            - { icono: droplet, texto: Botella de agua, va: 1, porque: "La que más pesa y la que más falta hace." }
+            - { icono: gem-stone, texto: Joyas, va: 2, porque: "En la arena se pierden." }
+            - { icono: sunglasses, texto: Gafas de sol, va: 1 }
+            - { icono: wine-glass, texto: Vasos de cristal, va: 2, porque: "Un cristal roto en la arena es un corte seguro." }
+            - { icono: adhesive-bandage, texto: Tiritas, va: 1 }
+            - { icono: laptop, texto: Ordenador, va: 2, porque: "La arena y la sal se lo comen." }
+      # recuerda: se miran, desaparecen, y hay que decir cuáles estaban
+      - titulo: Memoria de pez
+        fondo: arena
+        recuerda:
+          segundos: 8
+          cosas:
+            - { icono: billed-cap, texto: Gorra }
+            - { icono: droplet, texto: Agua }
+            - { icono: red-apple, texto: Fruta }
+          intrusos:
+            - { icono: umbrella, texto: Paraguas }
+            - { icono: books, texto: Libros }
+            - { icono: scissors, texto: Tijeras }
+      # lista: para marcar. Se completa con la mitad
+      - titulo: Antes de cerrar la puerta
+        lista:
+          cosas: ["He mirado el tiempo y el viento", "Alguien sabe a qué playa voy", "Llevo el móvil cargado", "El gas y las ventanas están cerrados"]
+          alAcabar: Ya te puedes ir tranquila.
+  - titulo: El camino
+    pantallas:
+      # explorar con mapa: los puntos van con latitud y longitud
+      - titulo: Tres playas, tres islas
+        fondo: niebla
+        explorar:
+          mapa: canarias
+          puntos:
+            - { lat: 28.508, lon: -16.187, titulo: Las Teresitas, texto: "En Santa Cruz de Tenerife. Un dique la protege del oleaje." }
+            - { lat: 28.141, lon: -15.436, titulo: Las Canteras, texto: "En Las Palmas de Gran Canaria. La Barra, un arrecife, para las olas." }
+            - { lat: 28.737, lon: -13.87, titulo: El Cotillo, texto: "En el norte de Fuerteventura. Hay lagos tranquilos y zonas con mucha corriente." }
+      # historia: decisiones que llevan a finales distintos. Al menos un final bien
+      - titulo: La guagua se va
+        historia:
+          empieza: parada
+          escenas:
+            parada:
+              icono: bus-stop
+              texto: "Llegas a la parada y ves marcharse la guagua. La siguiente pasa en 40 minutos. No hay sombra."
+              opciones:
+                - { texto: Espero de pie al sol, va: sol }
+                - { texto: Busco una sombra y bebo agua, va: sombra }
+            sol: { icono: hot-face, final: mal, texto: "A los 20 minutos te duele la cabeza y estás mareada. **El golpe de calor empieza así.**" }
+            sombra:
+              icono: deciduous-tree
+              texto: "Hay un árbol a dos pasos. Miras en el móvil la hora de la siguiente."
+              opciones:
+                - { texto: Subo cuando llegue, va: llega }
+                - { texto: Me voy andando por la autopista, va: autopista }
+            autopista: { icono: motorway, final: mal, texto: "Por la autopista no se puede ir a pie. Te para la Guardia Civil." }
+            llega: { icono: bus, final: bien, texto: "Llegas media hora más tarde y con ganas de baño." }
+      # linea: cosas en el tiempo
+      - titulo: El sol a lo largo del día
+        linea:
+          - { cuando: "9:00", icono: sunrise, titulo: La mejor hora, texto: "El sol calienta poco y la playa está vacía." }
+          - { cuando: "13:00", icono: sun, titulo: El peor momento, texto: "Entre las 12 y las 16 el sol quema mucho más. Sombra y comida." }
+          - { cuando: "18:00", icono: sunset, titulo: Vuelve la calma, texto: "Buena hora para pasear. La crema sigue haciendo falta." }
+      # adivina: cuánto crees
+      - titulo: Echa un cálculo
+        fondo: mar
+        adivina:
+          pregunta: ¿Cuántos minutos tarda en quemarse una piel clara, sin crema, un mediodía de julio?
+          min: 0
+          max: 120
+          paso: 5
+          valor: 15
+          unidad: min
+          porque: "Depende de la piel y del día, pero con sol muy fuerte es muy poco tiempo."
+      # termometro: niveles de menos a más
+      - titulo: Cuánto quema el sol hoy
+        texto: "El índice UV sale en cualquier aplicación del tiempo."
+        termometro:
+          niveles:
+            - { nombre: "1 y 2: bajo", color: verde, icono: smiling-face-with-sunglasses, texto: "Puedes estar fuera sin peligro." }
+            - { nombre: "3 a 5: moderado", color: amarillo, icono: billed-cap, texto: "Gorra, crema y sombra a mediodía." }
+            - { nombre: "6 y 7: alto", color: naranja, icono: umbrella-on-ground, texto: "Lo mismo, y menos rato al sol." }
+            - { nombre: "8 o más: muy alto", color: rojo, icono: hot-face, texto: "Evita salir entre las 12 y las 16." }
+  - titulo: Las cuentas
+    pantallas:
+      # calcular: controles y fórmulas. Funciones: min, max, abs, raiz, entero, redondea, arriba
+      - titulo: ¿Cuánto cuesta el día?
+        calcular:
+          campos:
+            - { id: personas, nombre: Personas, icono: busts-in-silhouette, min: 1, max: 8, valor: 3 }
+            - { id: billete, nombre: Billete de cada una, icono: bus, min: 0, max: 5, paso: 0.05, valor: 1.45, unidad: "€" }
+            - { id: helado, nombre: Helado, icono: soft-ice-cream, min: 0, max: 5, paso: 0.5, valor: 2, unidad: "€" }
+          resultados:
+            - { nombre: En total, formula: "personas * (billete * 2 + helado)", formato: euros, grande: true }
+          mensajes:
+            - { si: "personas * (billete * 2 + helado) > 25", tono: ojo, texto: "Con lo mismo compras fruta para toda la semana. ¿Y si llevas la merienda?" }
+            - { si: "personas > 0", tono: bien, texto: "Un buen plan por poco dinero." }
+      # dinero: pagar justo o dar el cambio (con «paga»)
+      - titulo: En el quiosco
+        fondo: arena
+        dinero:
+          - { icono: soft-ice-cream, texto: Un helado, precio: 2.5 }
+          - { icono: bottle-with-popping-cork, texto: Vendes tú, precio: 3.2, paga: 5 }
+      # barras: solo enseña
+      - titulo: Lo que lleva cada bebida
+        texto: Azúcar en una lata o un vaso normal.
+        barras:
+          unidad: g
+          datos:
+            - { nombre: Agua, valor: 0, icono: droplet, color: verde }
+            - { nombre: Refresco de cola, valor: 35, icono: cup-with-straw, color: rojo }
+      # plan: lo que escribe no se guarda; se copia o se imprime
+      - titulo: Tu día de playa
+        plan:
+          titulo: Mi día de playa
+          campos:
+            - { icono: calendar, pregunta: ¿Qué día?, ejemplo: El sábado }
+            - { icono: busts-in-silhouette, pregunta: ¿Con quién?, opciones: [Sola, En familia, Con amigos] }
+            - { icono: memo, pregunta: ¿Qué te falta por comprar?, largo: true }
+    # Con lo que se cierra la página, al lado del sol
+    final:
+      titulo: Ya sabes prepararte
+      resumen: [Agua antes de tener sed, "Sombra entre las 12 y las 16"]
+muestra: 1
+preguntas:
+  - { p: "¿Cuándo se pone la crema?", si: Media hora antes de salir, no: [Al llegar a la playa, Cuando ya te quemas], por: "Necesita un rato para hacer efecto." }
+  - { p: "¿A qué horas quema más el sol?", si: Entre las 12 y las 16, no: [Entre las 8 y las 10, A partir de las 19], por: "Es cuando está más alto." }
+  - { p: "¿Qué dejas en casa?", si: Los vasos de cristal, no: [La gorra, Las tiritas], por: "Un cristal roto en la arena no se ve." }

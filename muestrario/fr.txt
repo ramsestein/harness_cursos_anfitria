@@ -1,0 +1,338 @@
+irv8t95	Une journée à la plage sans frayeurs
+t217lxf	Le cours d’exemple du harness. Il contient toutes les pièces, chacune au moins une fois.
+raghwne	Vous préparez le sac, vous lisez les drapeaux, vous faites les comptes pour la glace et vous savez quoi faire si quelqu’un se sent mal.⏎⏎C’est un cours inventé pour montrer comment s’écrit chaque pièce. Copiez à partir d’ici.
+4oz0bkd	Avant de partir
+xy3hqpl	Le sac, le trajet et les comptes.
+66c0pyu	Le sac
+88c6urf	Dix minutes à la maison vous évitent un mauvais après-midi.
+vn2kzdn	Une plage de Tenerife par temps clair
+g5wdwqw	Pour Carmen, c’est clair
+6isgqmm	Vous allez préparer le sac avec elle. À chaque écran, il y a quelque chose à faire : touchez sans crainte, ici rien ne se casse.
+uo1ptmz	Moi, je ne sors pas sans **eau, casquette et crème**. Le reste peut s’arranger.
+c898wgl	Quand vous terminez des activités, le soleil du haut s’allume.
+7ht9ior	Retournez la carte
+p97c5j3	À quoi sert chaque chose ?
+sxl0002	Casquette
+681kfal	De l’ombre à emporter
+ptp5s7f	Elle protège le visage, les oreilles et la nuque, là où l’on brûle le plus.
+af3yn38	Eau
+2zjw2sx	Un litre par personne
+4gb5o4u	Et plus s’il fait chaud. On boit **avant** d’avoir soif.
+zpr66ni	Crème
+f4yv7cl	Indice 30 ou plus
+33fj04h	Une demi-heure avant de partir. On en remet toutes les deux heures et après la baignade.
+4b78a1z	Dans le sac ou à la maison ?
+ee532ui	Dans le sac
+cs66cv6	Reste à la maison
+eiuh5ny	Bouteille d’eau
+6efi1q7	La plus lourde et la plus utile.
+60zsz7y	Bijoux
+ygcmq1b	Ils se perdent dans le sable.
+spvmy60	Lunettes de soleil
+otgs9e6	Verres en verre
+v2ikeoz	Du verre cassé dans le sable, c’est la coupure assurée.
+noz20hg	Pansements
+9tsvs6c	Ordinateur
+fqwn2oy	Le sable et le sel l’abîment.
+nb08nhz	Mémoire de poisson rouge
+cm4uxda	Fruit
+h969aq3	Parapluie
+q473q21	Livres
+iju2a6l	Ciseaux
+opckad2	Avant de fermer la porte
+huzacuu	J’ai regardé la météo et le vent
+v78mjsn	Quelqu’un sait à quelle plage je vais
+c9j40i5	Mon téléphone est chargé
+fe3hwsy	Le gaz et les fenêtres sont fermés
+783cp4m	Vous pouvez partir l’esprit tranquille.
+giyzxjz	Le trajet
+9l1o3mt	Trois plages, trois îles
+oaf3wfs	Las Teresitas
+z7cm8ri	À Santa Cruz de Tenerife. Une digue la protège des vagues.
+hfbvmza	Las Canteras
+qvm8jts	À Las Palmas de Gran Canaria. La Barra, un récif, arrête les vagues.
+h5xfwa6	El Cotillo
+6am79ha	Au nord de Fuerteventura. Il y a des lagons calmes et des zones à fort courant.
+vyi7gn2	La guagua (le bus) s’en va
+eozx9an	Vous arrivez à l’arrêt et vous voyez la guagua partir. La suivante passe dans 40 minutes. Il n’y a pas d’ombre.
+1d3yman	J’attends debout au soleil
+gtrxeog	Je cherche de l’ombre et je bois de l’eau
+c4bo7wq	Après 20 minutes, vous avez mal à la tête et la tête qui tourne. **Le coup de chaleur commence comme ça.**
+9li7j29	Il y a un arbre à deux pas. Vous regardez sur le téléphone l’heure de la prochaine.
+arv09f7	Je monte quand elle arrive
+1h8eevh	Je pars à pied par l’autoroute
+4yakg66	Il est interdit de marcher sur l’autoroute. La Guardia Civil (la gendarmerie) vous arrête.
+v6zax4q	Vous arrivez une demi-heure plus tard, avec une grande envie de vous baigner.
+iapaq9l	Le soleil au fil de la journée
+p31dkd2	9:00
+b9sumuu	La meilleure heure
+14kbfk9	Le soleil chauffe peu et la plage est vide.
+oxi6hom	13:00
+ioytiwt	Le pire moment
+ssj3yca	Entre 12 h et 16 h, le soleil brûle beaucoup plus. Ombre et repas.
+wozvgmt	18:00
+al1r9cd	Le calme revient
+awl0jmx	Un bon moment pour se promener. La crème reste nécessaire.
+cy9be3y	Faites une estimation
+mnhvicr	En combien de minutes une peau claire brûle-t-elle, sans crème, un midi de juillet ?
+l0xxh4t	min
+hbefmvr	Cela dépend de la peau et du jour, mais avec un soleil très fort, c’est très rapide.
+pl8q3n2	La force du soleil aujourd’hui
+wc8flvh	L’indice UV est dans toutes les applications météo.
+szit5bb	1 et 2 : faible
+9x9lzuk	Vous pouvez rester dehors sans danger.
+pbv9ivp	3 à 5 : modéré
+lya5ff5	Casquette, crème et ombre à midi.
+9mvvhnc	6 et 7 : fort
+3f3l01r	Pareil, et moins de temps au soleil.
+sf4tywf	8 et plus : très fort
+g14a9dm	Évitez de sortir entre 12 h et 16 h.
+hius3yx	Les comptes
+dr01r6l	Combien coûte la journée ?
+ktcs6tr	Personnes
+x9taauh	Billet par personne
+squo9vo	€
+kp46vbh	Glace
+sl7nj2l	Au total
+o0qw1ew	Avec cette somme, on achète des fruits pour toute la semaine. Et si vous apportiez le goûter ?
+mdk6sys	Une belle sortie pour peu d’argent.
+hvqdia2	Au kiosque
+gisdgcd	Une glace
+4j1phjd	C’est vous qui vendez
+l4hhpx8	Ce que contient chaque boisson
+tytu6ks	Le sucre dans une canette ou un verre ordinaire.
+t4owiyz	g
+q8x9pp4	Soda au cola
+rai8xc7	Votre journée à la plage
+qagpo03	Ma journée à la plage
+nhu0iqf	Quel jour ?
+9e61s2b	Samedi
+ykdr37r	Avec qui ?
+g0d7y7v	En solo
+8cl5rap	En famille
+b1aq1qz	Entre amis
+cf2erzj	Que vous reste-t-il à acheter ?
+e5v3g9o	Vous savez vous préparer
+ca2z42y	De l’eau avant d’avoir soif
+a8bhosq	À l’ombre entre 12 h et 16 h
+x751hde	Quand met-on la crème ?
+nojh7c9	Une demi-heure avant de partir
+lnvvhgt	En arrivant à la plage
+xa9epg7	Quand on brûle déjà
+vggqujx	Il lui faut un moment pour agir.
+f0vh82w	À quelles heures le soleil brûle-t-il le plus ?
+544371d	Entre 12 h et 16 h
+ybs858e	Entre 8 h et 10 h
+iilb4qz	À partir de 19 h
+5lijihp	C’est là qu’il est le plus haut.
+of3k7jg	Que laissez-vous à la maison ?
+6d2dg9w	Les verres en verre
+f7jxhbe	La casquette
+1vhy0vs	Les pansements
+3m3wmfp	Du verre cassé dans le sable ne se voit pas.
+n2f87qa	À la plage
+n1z65my	Drapeaux, frayeurs et bonnes manières.
+eyhuddp	Les drapeaux
+vjur1t8	Regardez le drapeau avant la mer
+hxanyu6	C’est la première chose à faire en arrivant.
+i3fyjo8	À chaque drapeau son sens
+ft1aed7	Vert
+0uxesrz	Baignade autorisée
+0froe3x	Jaune
+2it9hdu	Prudence, restez près du bord
+x3ccc6y	Rouge
+2mhmyls	N’entrez pas, même si la mer semble calme
+ufjia33	Avec une méduse
+4j81vuo	Il y a des méduses
+1dq9lyl	Vrai ou faux ?
+4f4jqir	Si un courant vous emporte, nagez fort vers le rivage.
+clmd4fk	Vous vous épuisez. Nagez **parallèlement à la plage** pour sortir du courant, puis revenez.
+4vaagmj	Avec une bouée, un enfant peut rester seul au bord de l’eau.
+3fk3lkd	On le surveille toujours, à moins d’un bras de distance.
+3clfkl8	Une piqûre de méduse se lave à l’eau salée.
+y2ndf04	L’eau douce fait sortir plus de venin.
+tvnmyqj	Avec des enfants
+4kev688	Oui
+5aomn5s	Surveiller à tour de rôle, sans regarder son téléphone
+wq0zy8k	Un bracelet avec votre numéro
+bj9pjk0	Non
+q5j5a5w	Se fier aux brassards
+q28z5ww	Demander à un enfant d’en surveiller un autre
+ljdfm11	Qui fait quoi
+x18inqm	Qui
+z7k09wp	Son rôle
+4n6fb0g	Comment le trouver
+iquv8rj	Secouriste
+70hnpwc	Sauve et soigne
+ga8j70r	La tour ou la cabane
+naagna3	Policía Local (police municipale)
+f2a0eq9	Vols et bagarres
+clf70ln	Appelez le 092 ou le 112
+jwxdl4r	Trouvez les paires
+9z4rkzf	Poisson
+s1mqq53	Crabe
+plzdhcs	Tortue
+jqkyrm1	Poulpe
+11vw6jn	Mots mêlés
+7n0jevt	plage
+kvv0476	sable
+7xfqret	ombre
+s4wt466	serviette
+dms2enc	Une frayeur
+xrpw2wg	Julio ne se sent pas bien
+1xw0wen	Au bord de l’eau, à une heure
+crpdry3	Don Julio est au soleil depuis trois heures. Il s’assoit d’un coup.
+l3hkmuf	Oh là là, ma petite, la tête me tourne. Ça doit être la chaleur.
+cq57loa	Buvez cette bière bien fraîche, ça va passer.
+ettkfrw	Eh bien, ça va encore plus mal…
+19b4qdr	L’alcool déshydrate encore plus.
+n7vmoyc	Venez à l’ombre. Vous voulez de l’eau ?
+kxqx202	Oui, merci. Par petites gorgées.
+7zcoeg6	De l’ombre, de l’eau par petites gorgées et la nuque mouillée.
+7iq0rg5	Je vais prévenir le secouriste, au cas où.
+e34vkp8	Vous faites bien. Quelle chance de vous avoir ici.
+xrz3v1m	Quelqu’un ne répond pas
+mz5j6ze	Je vérifie qu’il n’y a pas de danger pour moi
+v2w34vy	Je lui parle et je secoue ses épaules
+bw9dv6o	J’appelle le 112 et je mets le haut-parleur
+6tpiun8	Sans respiration, je commence à appuyer sur la poitrine
+6mzq3b4	D’abord vous, ensuite l’appel et ensuite les mains.
+e6rr562	Le rythme des compressions
+npkjzyj	Entre 100 et 120 par minute.
+ks58xp1	C’est le rythme à garder jusqu’à l’arrivée des secours.
+lofsbkk	À vous d’appeler
+k8hwdj3	Ouvrez le téléphone.
+ul8hpkt	13:05
+pyexhhj	Appareil photo
+6wfxu3n	Téléphone
+p9cogp1	Musique
+rdlkxdz	Il est ouvert.
+0yk7zl0	Tapez le numéro d’urgence et appuyez sur OK.
+l98wcui	Numéro
+8sz0ipn	Yaiza
+v7ue59y	Hier
+3396xei	Le 112 est gratuit et marche même sans crédit.
+anqf1mr	Ce qu’on va vous demander
+4jpy952	Où
+aepzldu	La plage, la commune et un repère visible : une tour, une buvette.
+u9d0pqh	Combien de personnes
+zklm9j4	Et si l’une d’elles ne répond pas.
+oltfi1j	Votre téléphone
+6xuzktl	Ne raccrochez pas avant qu’on vous le dise.
+2hhpmzh	Notez-le
+7tcqgp4	Urgences
+rswtsso	Ambulance, pompiers et police. Gratuit, 24 heures sur 24.
+2fxy3m7	Maintenant, respirez
+ne22hhe	Après une frayeur, vous aussi, vous avez besoin d’une pause.
+yu09roz	Entre touristes
+1g7dyzh	Deux phrases utiles
+i234abm	Drapeau rouge. Baignade interdite.
+e68vd2r	Appelez le 112, s’il vous plaît.
+x26qobo	Écrivez-le
+udn6u1r	Comment dit-on « rouge » en anglais ?
+hqm1m57	Commence par r
+zfdig2p	Quel numéro appelez-vous en cas d’urgence ?
+dhmltbn	Vous recevez ce SMS
+xxt8xae	MULTAS-AYTO
+cnwyhgl	les signes d’arnaque
+80p5t88	Vous avez une amende de stationnement impayée.
+q4r21c1	Payez sous 2 heures ou elle sera doublée
+786gel1	On vous presse pour vous empêcher de réfléchir. Une vraie amende laisse plusieurs jours.
+hvosqbq	.
+8ssba4x	Cliquez ici :
+v3cnmro	ayto-multas.pay-es.info
+f4cjgyy	Ce n’est pas l’adresse de la mairie.
+aaaj25v	et gardez près de vous
+wqvi8nq	le numéro de votre carte et le code PIN
+llzvwny	Personne ne vous demande le code PIN. Jamais.
+mt0g8uq	La fiche du secouriste
+4iffb7a	Rapport d’intervention
+zvbyd8b	Nom
+x3hq0em	Julio Pérez Díaz
+ufzlm0a	Heure
+zi8ofui	13:10
+difcrh4	Premier nom de famille
+d4n253o	Pérez
+bb0o6xk	Le premier nom de famille est celui qui suit le prénom.
+ng404yz	Motif
+zphjhdb	Coupure
+rnets3p	Malaise dû à la chaleur
+e44g4mf	Piqûre
+ky1j8to	Avec ça, on peut s’occuper de lui.
+k5pphdx	Tour rapide
+ixglljt	Drapeau jaune. Vous vous baignez ?
+z4cjk8r	Oui, près du bord
+h9h0utn	Avec prudence et sans vous éloigner.
+fz6k570	Non, c’est interdit
+xsfvdnf	Ça, c’est le rouge.
+sj4o5pw	Que faites-vous des déchets ?
+jsey75e	Je les emporte
+ma41qud	Et si vous voyez un mégot, aussi.
+xv8ljdb	Je les enterre dans le sable
+ubcqpgp	Ils ressortent et finissent à la mer.
+jno843v	Une seule à choisir
+oz1p7jw	Quelqu’un appelle à l’aide au large.
+lbdzzct	J’entre dans l’eau pour aller le chercher
+8dhjco6	Une personne qui se noie vous entraîne au fond. Beaucoup de sauveteurs improvisés se noient.
+yp05ixq	J’alerte, j’appelle le 112 et je lui lance un objet qui flotte
+58rvwwv	Une bouée, une glacière vide ou une planche.
+wgxymcc	Avant de partir
+y5jso7j	Drapeau, ombre et eau
+ls63b1j	En cas d’urgence, le 112
+vn0b6cw	Propre
+hs4gs4b	Ne laissez aucune trace de votre passage.
+07j0iou	Au frais
+ay0h5fw	Douche et crème hydratante.
+at4jolj	Deux petits coins
+amx1slt	Côté sable
+urcjpqt	Une piscine naturelle en roche volcanique, avec la mer derrière
+50ayqog	Côté rochers
+e5oid3i	Un courant vous emporte. Vers où nagez-vous ?
+64ylnlb	Parallèlement à la plage
+codgswc	Droit vers le rivage
+y4hwfs2	Vers le large
+3skzg4j	Vous sortez du courant, puis vous revenez.
+vgxxs6g	Combien de compressions par minute ?
+z88rykn	Entre 100 et 120
+927uinc	Entre 40 et 60
+sq7ap2l	Plus de 200
+jdjvyqx	C’est le rythme conseillé par les guides.
+nxytn51	Un SMS vous demande le code PIN. Que faites-vous ?
+5uu9w53	Je l’efface
+0c7zx8t	Je le donne
+g9aq6qh	Je réponds pour me renseigner
+v3n43es	Personne ne vous demande le code PIN.
+ud0s3un	Pour programmer
+348f36o	Les pièces des cours de programmation.
+i0mz9ad	Code
+5cxb3dd	Ici, on écrit du vrai code
+jewa53y	Il s’exécute dans le navigateur.
+qqw7iez	Un titre
+2ek7j8k	Écrivez un titre qui dit **Playa abierta** (plage ouverte) et mettez-le en rouge.
+orrh5xt	Remplacez `blue` par `red`.
+h8f2zb9	Comptez les vagues avec JavaScript
+o1qs832	Écrivez les nombres de 1 à 3 avec une boucle.
+298gz1h	La même chose en Python
+othccdr	Additionnez les glaces et écrivez le total.
+fv15tr2	`for h in helados:` parcourt la liste.
+8f365zc	Interrogez la base de données
+9jiwaq7	Affichez le nom des plages avec un drapeau vert (verde).
+3vdf47l	Ajoutez `WHERE`.
+qr5pytu	Une pièce faite sur mesure
+uv59j2o	Appuyez trois fois
+b4jc59b	C’est fait !
+9j6ksk9	Quelle balise est un titre ?
+vaz4t1z	`h1`
+13trobd	`p`
+2ew1ygv	`img`
+it3ld5k	Le h vient de *heading*, « titre » en anglais.
+6cnwps6	Avec quoi filtre-t-on des lignes en SQL ?
+qiajehd	`WHERE`
+ys8664f	`FROM`
+818aszf	`SELECT`
+384gljv	Il indique les lignes voulues.
+b3os3ug	Comment affiche-t-on quelque chose en Python ?
+dbdbk2t	`print()`
+4lya4wz	`write`
+l37bzyx	`echo`
+z5favj4	Cela s’affiche à l’écran.

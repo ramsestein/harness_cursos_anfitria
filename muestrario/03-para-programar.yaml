@@ -1,0 +1,55 @@
+titulo: Para programar
+descripcion: Las piezas de los cursos de programación.
+paginas:
+  - titulo: Código
+    pantallas:
+      - portada: true
+        icono: laptop
+        fondo: marino
+        titulo: Aquí se escribe código de verdad
+        texto: Se ejecuta en el propio navegador.
+      # codigo en html: «elementos» dice lo que tiene que haber en la página
+      - titulo: Un titular
+        codigo:
+          lenguaje: html
+          pide: "Escribe un titular que diga **Playa abierta** y ponlo de color rojo."
+          inicial: "<h1 style=\"color: blue\">Playa cerrada</h1>\n"
+          solucion: "<h1 style=\"color: red\">Playa abierta</h1>\n"
+          elementos: [{ selector: h1, texto: Playa abierta, estilo: "color: red" }]
+          pista: "Cambia `blue` por `red`."
+      # js y python: «salida» es lo que tiene que escribir el programa
+      - titulo: Cuenta olas con JavaScript
+        codigo:
+          lenguaje: js
+          pide: "Escribe los números del 1 al 3 con un bucle."
+          inicial: "for (let i = 1; i <= 2; i++) {\n  console.log(i);\n}\n"
+          solucion: "for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}\n"
+          salida: "1\n2\n3"
+      - titulo: Lo mismo en Python
+        codigo:
+          lenguaje: python
+          pide: "Suma los helados y escribe el total."
+          inicial: "helados = [2, 3, 4]\ntotal = 0\n# Tu código aquí\nprint(total)\n"
+          solucion: "helados = [2, 3, 4]\ntotal = 0\nfor h in helados:\n    total = total + h\nprint(total)\n"
+          salida: "9"
+          pista: "`for h in helados:` recorre la lista."
+      # sql: «tablas» prepara la base de datos. Se compara con lo que devuelve la solución
+      - titulo: Pregunta a la base de datos
+        codigo:
+          lenguaje: sql
+          pide: "Saca el nombre de las playas con bandera verde."
+          tablas: "CREATE TABLE playas (nombre TEXT, bandera TEXT); INSERT INTO playas VALUES ('Las Teresitas','verde'),('Benijo','roja'),('Las Vistas','verde');"
+          inicial: "SELECT nombre FROM playas;"
+          solucion: "SELECT nombre FROM playas WHERE bandera = 'verde';"
+          pista: "Añade `WHERE`."
+      # propio: cuando ninguna pieza sirve. Los textos van aparte para poder traducirlos
+      - titulo: Una pieza hecha a medida
+        propio:
+          textos: { pulsa: Pulsa tres veces, listo: ¡Ya está! }
+          html: "<button type=\"button\" class=\"principal\">{{pulsa}}</button>"
+          js: "const b = caja.querySelector('button'); let n = 0; b.onclick = () => { if (++n === 3) { b.textContent = textos.listo; fin(); } };"
+muestra: 1
+preguntas:
+  - { p: "¿Qué etiqueta es un titular?", si: "`h1`", no: ["`p`", "`img`"], por: "La h es de *heading*, titular en inglés." }
+  - { p: "¿Con qué se filtran filas en SQL?", si: "`WHERE`", no: ["`FROM`", "`SELECT`"], por: "Dice qué filas quieres." }
+  - { p: "¿Cómo se escribe algo en Python?", si: "`print()`", no: ["`write`", "`echo`"], por: "Imprime en la pantalla." }

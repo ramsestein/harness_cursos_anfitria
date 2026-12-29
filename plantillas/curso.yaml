@@ -1,0 +1,15 @@
+id: {{id}}
+version: 1
+titulo: {{titulo}}
+resumen: Una frase que dé ganas de hacerlo.
+descripcion: |-
+  Qué te llevas, en dos o tres párrafos cortos.
+tematicas: [Salud]
+acceso: abierto
+horas: 1
+portada: { icono: sun, color: mar }
+capitulos: [01-capitulo]
+examen: 10
+revisado: diciembre de 2026
+fuentes:
+  - { titulo: "Quién lo publica. Qué es", url: "https://" }

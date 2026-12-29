@@ -1,0 +1,31 @@
+{
+  "name": "harness-cursos-anfitria",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Todo lo que hace falta para crear un curso interactivo de la Fundación: del documento al zip.",
+  "bin": { "curso": "curso.mjs" },
+  "scripts": {
+    "curso": "node curso.mjs",
+    "test": "node --test pruebas/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@dicebear/avataaars": "^9.2.2",
+    "@dicebear/core": "^9.2.2",
+    "@fontsource-variable/cairo": "^5.2.5",
+    "@fontsource-variable/nunito": "^5.2.5",
+    "@iconify-json/circle-flags": "^1.2.5",
+    "@iconify-json/fluent-emoji-flat": "^1.2.3",
+    "d3-geo": "^3.1.1",
+    "es-atlas": "^0.6.0",
+    "js-yaml": "^4.1.0",
+    "sharp": "^0.34.3",
+    "skulpt": "^1.2.0",
+    "sql.js": "^1.13.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "yauzl": "^3.2.0",
+    "yazl": "^3.3.1"
+  }
+}

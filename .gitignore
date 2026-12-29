@@ -1,0 +1,9 @@
+node_modules
+/taller/*
+!/taller/LEEME.md
+muestrario/salida
+muestrario/vistas
+*.zip
+es.txt
+*.falta.txt
+fotos/_*

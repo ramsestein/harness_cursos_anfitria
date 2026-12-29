@@ -1,0 +1,35 @@
+# 5. Publicar
+
+Antes, `node curso.mjs todo <carpeta>` tiene que acabar sin errores ni fallos con los cuatro idiomas. Después hay dos caminos, y los dos parten de `salida/`.
+
+## Con el repositorio de la web
+
+```bash
+node curso.mjs publicar <carpeta> --en <ruta de anfitria_cursos>
+```
+
+Lo deja en `cursos/<id>/`, listo para publicarse, y guarda cómo se hizo (los YAML, el dossier, las traducciones y las fotos) en `cursos/<id>/_fuente/`, que no se publica. Se sube a `main` y la web lo publica sola al arrancar.
+
+Antes de subirlo, en el repositorio de la web:
+
+```bash
+npm run cursos
+```
+
+Lo revisa con las mismas normas que la web.
+
+## Con un zip
+
+```bash
+node curso.mjs zip <carpeta>
+```
+
+Se sube a mano en **Administración → Cursos** de la web.
+
+## Cambiar un curso publicado
+
+Una versión publicada no se puede cambiar. Se sube `version` en `curso.yaml`, se construye y se publica otra vez. Quien ya lo había empezado lo termina con la versión que tenía.
+
+```bash
+cp -r <anfitria_cursos>/cursos/<id>/_fuente taller/<id>
+```

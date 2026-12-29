@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { load } from "js-yaml";
+import { PIEZAS } from "../herramientas/esquema.mjs";
+import { clave, leerCurso } from "../herramientas/lee.mjs";
+import { construir } from "../herramientas/construir.mjs";
+import { aHtml } from "../herramientas/dossier.mjs";
+import { hayIcono, parecidos } from "../herramientas/iconos.mjs";
+import { sitio } from "../herramientas/mapas.mjs";
+import { probar } from "../herramientas/probar.mjs";
+import { publicar } from "../herramientas/publicar.mjs";
+import { HARNESS } from "../herramientas/rutas.mjs";
+import { escribirEspanol, leerTraduccion, revisarTraduccion } from "../herramientas/traducciones.mjs";
+
+const base = mkdtempSync(join(tmpdir(), "harness-"));
+after(() => rmSync(base, { recursive: true, force: true }));
+let n = 0;
+/** Una copia del muestrario para estropearla a gusto. */
+function copia() {
+  const c = join(base, `c${n++}`);
+  cpSync(join(HARNESS, "muestrario"), c, { recursive: true, filter: (f) => !/salida|vistas/.test(f) });
+  return c;
+}
+const cambia = (c, f, a, b) => {
+  const t = readFileSync(join(c, f), "utf8");
+  assert.ok(t.includes(a), `en ${f} no está «${a}»`);
+  writeFileSync(join(c, f), t.replace(a, () => b));
+};
+
+test("el muestrario está bien y lleva todas las piezas", () => {
+  const r = leerCurso(join(HARNESS, "muestrario"));
+  assert.deepEqual(r.errores, []);
+  const usadas = new Set(r.capitulos.flatMap((c) => c.paginas.flatMap((p) => p.pantallas.flatMap((s) => Object.keys(s)))));
+  assert.deepEqual(Object.keys(PIEZAS).filter((p) => !usadas.has(p)), []);
+});
+
+test("los errores dicen qué pasa y dónde", () => {
+  const casos = [
+    ["01-antes-de-salir.yaml", "icono: billed-cap, cara", "icono: gorrita, cara", /girar\[1\]\.icono: no hay ningún icono «gorrita»/],
+    ["01-antes-de-salir.yaml", "va: 2, porque: \"En la arena", "va: 5, porque: \"En la arena", /clasificar\.cosas\[2\].*(solo hay 2 zonas|entre 1 y 4)/],
+    ["01-antes-de-salir.yaml", "va: llega }", "va: nada }", /«va: nada» no es ninguna escena/],
+    ["01-antes-de-salir.yaml", "lat: 28.508", "lat: 40", /cae fuera del mapa de canarias/],
+    ["01-antes-de-salir.yaml", "personas * (billete", "gente * (billete", /usa «gente», que no es ningún campo/],
+    ["01-antes-de-salir.yaml", "personaje: carmen", "personaje: carmencita", /no hay ningún personaje «carmencita»/],
+    ["02-en-la-playa.yaml", "bien: true, responde", "responde", /al menos una opción con «bien: true»/],
+    ["02-en-la-playa.yaml", "Haces bien. Qué", "Haces bien — qué", /raya larga/],
+    ["03-para-programar.yaml", "lenguaje: js", "lenguaje: cobol", /«cobol» no vale/],
+    ["curso.yaml", "tematicas: [Salud]", "tematicas: [Playa]", /«Playa» no está en la lista/],
+    ["curso.yaml", "examen: 3", "examen: 9", /hacen falta 27/],
+  ];
+  for (const [f, a, b, espera] of casos) {
+    const c = copia();
+    cambia(c, f, a, b);
+    assert.match(leerCurso(c).errores.join("\n"), espera, `${a} → ${b}`);
+  }
+});
+
+test("la clave de un texto no cambia nunca", () => {
+  assert.equal(clave("Una fruta blanda no está mala."), clave("Una fruta blanda no está mala."));
+  assert.match(clave("a"), /^[a-z0-9]{7}$/);
+  const muchas = new Set(Array.from({ length: 20000 }, (_, i) => clave(`texto ${i}`)));
+  assert.equal(muchas.size, 20000);
+});
+
+/** Una traducción de mentira: el mismo texto con algo delante. */
+function traducir(c, idioma, f) {
+  const { textos } = leerCurso(c);
+  escribirEspanol(c, textos);
+  writeFileSync(join(c, `${idioma}.txt`), readFileSync(join(c, "es.txt"), "utf8").split("\n").map((l) => l.replace(/\t(.+)/, (_, t) => `\t${f(t)}`)).join("\n"));
+  return textos;
+}
+
+test("una traducción a medias no se publica", async () => {
+  const c = copia();
+  const textos = traducir(c, "fr", (t) => `FR ${t}`);
+  assert.deepEqual(revisarTraduccion(textos, "fr", leerTraduccion(c, "fr")).errores, []);
+  const l = readFileSync(join(c, "fr.txt"), "utf8").split("\n");
+  writeFileSync(join(c, "fr.txt"), l.slice(3).join("\n"));
+  await assert.rejects(construir(c), /francés: faltan 3 de/);
+});
+
+test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 120_000 }, async () => {
+  const c = copia();
+  traducir(c, "fr", (t) => `F ${t}`);
+  traducir(c, "ar", (t) => `م ${t}`);
+  const r = await construir(c);
+  assert.deepEqual(r.idiomas, ["fr", "en", "ar"]);
+  const ficha = load(readFileSync(join(r.salida, "curso.yaml"), "utf8"));
+  assert.equal(ficha.traducciones.fr.titulo, "F Un día de playa sin sustos");
+  assert.equal(ficha.traducciones.ar.capitulos.length, 3);
+  const preguntas = JSON.parse(readFileSync(join(r.salida, "preguntas.json"), "utf8"));
+  assert.equal(preguntas.length, 9);
+  for (const q of preguntas) assert.equal(`F ${q.opciones[q.correcta]}`, q.traducciones.fr.opciones[q.correcta]);
+  const ar = readFileSync(join(r.salida, "01-antes-de-salir", "1-la-bolsa.ar.html"), "utf8");
+  assert.match(ar, /<html lang="ar" dir="rtl">/);
+  assert.ok(existsSync(join(r.salida, "comun", "cairo.woff2")));
+  const v = await probar(c, { hojas: false });
+  assert.deepEqual(v.fallos, []);
+});
+
+test("se publica con sus fuentes, y una versión publicada no se pisa", async () => {
+  const c = copia();
+  await construir(c);
+  const web = join(base, "web");
+  mkdirSync(join(web, "cursos"), { recursive: true });
+  const r = publicar(c, web);
+  assert.equal(r.id, "muestrario");
+  assert.ok(existsSync(join(web, "cursos/muestrario/_fuente/01-antes-de-salir.yaml")));
+  publicar(c, web); // Lo mismo otra vez no pasa nada
+  cambia(c, "curso.yaml", "horas: 0.5", "horas: 1");
+  await construir(c);
+  assert.throws(() => publicar(c, web), /ya está en la versión 1/);
+  cambia(c, "curso.yaml", "version: 1", "version: 2");
+  await construir(c);
+  assert.equal(publicar(c, web).version, 2);
+});
+
+test("iconos, mapas y documento", () => {
+  assert.ok(hayIcono("delivery-truck") && hayIcono("bandera-es") && !hayIcono("bandera-zz"));
+  assert.ok(parecidos("camion").includes("delivery-truck"));
+  const teide = sitio("tenerife", 28.272, -16.642);
+  assert.ok(teide.x > 30 && teide.x < 60 && teide.y > 40 && teide.y < 75, JSON.stringify(teide));
+  assert.equal(sitio("tenerife", 40.4, -3.7), null);
+  assert.equal(aHtml("# A\n\n- uno\n  - dos\n- **tres**\n\n| a | b |\n|---|---|\n| 1 | 2 |"), "<h1>A</h1>\n<ul><li>uno<ul><li>dos</li></ul></li><li><strong>tres</strong></li></ul>\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>");
+});

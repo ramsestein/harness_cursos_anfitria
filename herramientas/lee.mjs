@@ -1,0 +1,120 @@
+/** Lee un curso (curso.yaml y un fichero por capítulo) y dice todo lo que está mal, de una vez. */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import { load } from "js-yaml";
+import { CAPITULO, CURSO, PIEZAS } from "./esquema.mjs";
+import { hayIcono, parecidos } from "./iconos.mjs";
+import { PERSONAJES, partes } from "./personajes.mjs";
+import { separar, sitio } from "./mapas.mjs";
+import { FOTOS_FUNDACION, FOTOTECA } from "./rutas.mjs";
+import { revisarEstilo } from "./estilo.mjs";
+
+export const OTROS = ["fr", "en", "ar"];
+export const TEMATICAS = ["Alimentación", "AnfitrIA", "Autonomía personal", "Ayudas técnicas", "Banco de alimentos", "Bienestar", "Cuidados y cáncer", "Cultura y estudios", "Economía y derechos", "Empleo", "Familia y convivencia", "Huerto y sostenibilidad", "Inteligencia artificial", "La Fundación", "Mayores y memoria", "Mundo digital", "Oficios", "Ofimática", "Programación y web", "Recién llegados", "Salud", "Vida cotidiana", "Voluntariado"];
+
+/** Un número corto y siempre igual para cada texto: sirve de clave en las traducciones. */
+export function clave(t) {
+  let [a, b] = [0xdeadbeef, 0x41c6ce57];
+  for (let i = 0; i < t.length; i++) {
+    a = Math.imul(a ^ t.charCodeAt(i), 2654435761);
+    b = Math.imul(b ^ t.charCodeAt(i), 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(7, "0").slice(-7);
+}
+
+/** Dónde está una foto: en fotos/ del curso, en la fototeca («fototeca/…») o entre las de la Fundación («fundacion/…»). */
+export function rutaDeFoto(carpeta, nombre) {
+  const [, de, n = nombre] = /^(fundacion|fototeca)\/(.+)$/.exec(nombre) ?? [];
+  const donde = { fundacion: FOTOS_FUNDACION, fototeca: FOTOTECA }[de] ?? join(carpeta, "fotos");
+  return ["webp", "jpg", "jpeg", "png"].map((e) => join(donde, `${n}.${e}`)).find(existsSync) ?? null;
+}
+const lista = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {});
+/** De quién es cada foto: las del curso y las de la fototeca. */
+export const creditosDe = (carpeta) => ({ ...lista(join(carpeta, "fotos", "creditos.json")), ...Object.fromEntries(Object.entries(lista(join(FOTOTECA, "creditos.json"))).map(([n, c]) => [`fototeca/${n}`, c])) });
+
+export function leerCurso(carpeta) {
+  const [errores, avisos] = [[], []];
+  /** Cada texto en español y dónde sale. */
+  const textos = new Map();
+  const usa = { iconos: new Set(), fotos: new Map(), personajes: new Set() };
+  const creditos = creditosDe(carpeta);
+  const contexto = (donde) => ({
+    marcas: 0,
+    error: (ruta, m) => void errores.push(`${donde}${ruta ? ` → ${ruta}` : ""}: ${m}`),
+    texto(t, ruta) {
+      t = t.normalize("NFC");
+      if (!textos.has(t)) textos.set(t, `${donde} → ${ruta}`);
+      return t;
+    },
+    icono(v, ruta) {
+      if (!hayIcono(v)) return this.error(ruta, `no hay ningún icono «${v}». Se parecen: ${parecidos(v).join(", ")}`);
+      usa.iconos.add(v);
+      return v;
+    },
+    foto(v, ruta) {
+      const [nombre, ...alt] = String(v).split("|").map((x) => x.trim());
+      if (!alt.join("|")) return this.error(ruta, `la foto lleva detrás lo que se ve, para quien no puede verla: «${nombre || "nombre"} | Una mujer mayor camina por la playa»`);
+      if (!rutaDeFoto(carpeta, nombre)) return this.error(ruta, `no encuentro la foto «${nombre}» en fotos/. Con «fototeca/nombre» se usan las del harness y con «fundacion/nombre», las de la Fundación`);
+      if (!nombre.startsWith("fundacion/") && !creditos[nombre]) this.error(ruta, `la foto «${nombre}» no tiene autor ni licencia en fotos/creditos.json`);
+      const texto = this.texto(alt.join("|"), `${ruta} (lo que se ve)`);
+      usa.fotos.set(nombre, texto);
+      return { nombre, alt: texto };
+    },
+    personaje(v, ruta) {
+      const { quien, nombre } = partes(v);
+      if (!PERSONAJES[quien]) return this.error(ruta, `no hay ningún personaje «${quien}». Los que hay: ${Object.keys(PERSONAJES).join(", ")}`);
+      usa.personajes.add(quien);
+      return { quien, nombre };
+    },
+    formula(v, ruta) {
+      if (!/^[-+*/%()<>=!&|?:,.\d\sa-z]+$/.test(String(v))) this.error(ruta, `la fórmula «${v}» solo puede llevar números, nombres de campos, + - * / % ( ) comparaciones, && || y «si ? a : b»`);
+      return String(v);
+    },
+  });
+  const yaml = (f) => {
+    try {
+      return load(readFileSync(join(carpeta, f), "utf8")) ?? {};
+    } catch (e) {
+      errores.push(`${f}: ${e.code === "ENOENT" ? "no existe" : `no se puede leer. ${e.message.split("\n").slice(0, 6).join("\n    ")}`}`);
+      return null;
+    }
+  };
+
+  const crudo = yaml("curso.yaml");
+  if (!crudo) return { errores, avisos };
+  const curso = CURSO.mira(crudo, "", contexto("curso.yaml"));
+  for (const t of curso?.tematicas ?? []) if (!TEMATICAS.includes(t)) errores.push(`curso.yaml → tematicas: «${t}» no está en la lista: ${TEMATICAS.join(", ")}`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(curso?.id ?? "")) errores.push("curso.yaml → id: solo minúsculas sin tildes, números y guiones");
+  const nombres = (Array.isArray(crudo.capitulos) ? crudo.capitulos : []).map(String);
+  const capitulos = nombres.flatMap((n) => {
+    const f = `${n}.yaml`;
+    if (!/^\d\d-[a-z0-9-]+$/.test(n)) errores.push(`curso.yaml → capitulos: «${n}» tiene que ser como 01-la-primera-idea`);
+    const dato = yaml(f);
+    if (!dato) return [];
+    const c = contexto(f);
+    const cap = CAPITULO.mira(dato, "", c);
+    // En los mapas, de latitud y longitud a un sitio del dibujo
+    cap?.paginas?.forEach((p, i) => p?.pantallas?.forEach((s, j) => {
+      const e = s?.explorar;
+      if (e?.mapa) e.puntos?.forEach((x, k) => { const d = x && sitio(e.mapa, x.lat, x.lon); if (d) Object.assign(x, d); else c.error(`paginas[${i + 1}].pantallas[${j + 1}].explorar.puntos[${k + 1}]`, `cae fuera del mapa de ${e.mapa}`); });
+      if (e?.mapa) separar((e.puntos ?? []).filter((x) => x?.x != null));
+      if (s?.encuentra && !s.encuentra.parrafos?.flat().some((t) => t?.porque)) c.error(`paginas[${i + 1}].pantallas[${j + 1}].encuentra`, "no hay nada marcado con [[…||por qué]]");
+    }));
+    return cap ? [{ ...cap, nombre: n }] : [];
+  });
+  for (const f of readdirSync(carpeta)) if (/^\d\d-.*\.yaml$/.test(f) && !nombres.includes(basename(f, ".yaml"))) avisos.push(`${f} no está en «capitulos» de curso.yaml: no saldrá`);
+  capitulos.forEach((c) => {
+    const muestra = c.muestra ?? 4;
+    if ((c.preguntas?.length ?? 0) < muestra * 3) errores.push(`${c.nombre}.yaml → preguntas: hay ${c.preguntas?.length ?? 0} y el test enseña ${muestra}: hacen falta ${muestra * 3}, el triple`);
+  });
+  const examen = curso?.examen ?? 10;
+  const total = capitulos.reduce((s, c) => s + (c.preguntas?.length ?? 0), 0);
+  if (total < examen * 3) errores.push(`curso.yaml → examen: el examen enseña ${examen} preguntas y en el curso hay ${total}: hacen falta ${examen * 3}`);
+  if (!errores.length) revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores);
+  return { curso, capitulos, textos, usa, creditos, errores, avisos };
+}
+
+/** Qué pieza lleva una pantalla. */
+export const piezaDe = (s) => Object.keys(PIEZAS).find((k) => s[k] != null);
