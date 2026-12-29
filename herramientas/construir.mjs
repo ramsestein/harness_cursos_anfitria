@@ -16,7 +16,7 @@ import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./tradu
 
 /** En árabe, «922 28 29 24» saldría con los grupos al revés: se envuelve para que se lea igual que en español. */
 const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*\*{0,2}(?:[ \u00a0]?[%€])?\*{0,2}`;
-const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\+?\d+(?:[ \u00a0]\d+)+`, "g");
+const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:-\d+){2,}|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|km/h|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?![A-Za-z\u00c0-\u024f])`, "g");
 export const numerosDeIzquierda = (t) => t?.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`);
 
 export class CursoConErrores extends Error {
@@ -112,7 +112,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
       }
       // Código y lo demás que no se traduce, aunque coincida con una frase
       // Los ajustes de una pieza tampoco: `formato: horas` no es la palabra «horas»
-      if (!libre && ["formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo"].includes(k) && typeof x === "string") return [k, x];
+      if (!libre && ["encuadre", "formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo"].includes(k) && typeof x === "string") return [k, x];
       if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "empieza", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
       return [k, pasar(x, tr, animos, libre || k === "datos")];
     }));

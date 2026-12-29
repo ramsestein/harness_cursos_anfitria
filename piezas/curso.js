@@ -613,10 +613,10 @@
       function ir(n) {
         const e = escenas[n];
         const dib = e.foto ? imagen(e.foto, "foto-historia") : e.personaje ? crear("img", { class: "retrato", src: cara(e.personaje, e.animo), alt: e.personaje.nombre }) : icono(e.icono, "enorme");
-        caja.className = `historia ${e.final ? `final ${e.final}` : ""}`;
+        caja.className = `pieza historia ${e.final ? `final ${e.final}` : ""}`;
         caja.replaceChildren(crear("div", { class: "vineta entra-suave" }, dib, crear("div", { class: "relato" }, e.final && crear("p", { class: "fin-historia" }, L.final[e.final]), e.titulo && en(e.titulo, "h3"), parrafo(e.texto))),
           e.final ? boton(e.final === "bien" ? "suave" : "principal", () => { pasos = 0; ir(empieza); }, trazo(TRAZOS.otra), L.volverEmpezar)
-            : crear("div", { class: "elegir" }, /[?؟]\s*$/.test(e.texto) ? null : crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
+            : crear("div", { class: "elegir" }, e.pregunta ? en(e.pregunta, "p") : /[?؟]\s*$/.test(e.texto) ? null : crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
         if (pasos++) { Voz.leerPantalla(); caja.closest(".pantallas")?.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); }
         if (e.final === "bien") fin();
       }
@@ -629,7 +629,7 @@
       const marcas = [];
       const total = parrafos.flat().filter((t) => t.porque).length;
       const cuenta = crear("p", { class: "que" });
-      const pinta = () => (cuenta.textContent = `${que ? L.encuentraQue(que, total) : L.encuentra(total)} · ${L.encontradas(marcas.filter((m) => m.disabled).length, total).replaceAll(" ", "\u00a0")}`);
+      const pinta = () => cuenta.replaceChildren(`${que ? L.encuentraQue(que, total) : L.encuentra(total)} `, crear("b", { class: "llevas" }, L.encontradas(marcas.filter((m) => m.disabled).length, total)));
       function hallada(b, t) {
         b.disabled = true;
         b.classList.add("hallada");
@@ -667,14 +667,14 @@
       const avisos = mensajes.map((m) => ({ ...m, f: formula(m.si) }));
       const dice = crear("div", { class: "mensajes", role: "status" });
       const tocados = new Set();
-      const salidas = cuentas.map((r) => crear("output", { class: `resultado ${r.grande ? "grande" : ""} ${r.color ?? "mar"}` }, crear("span", {}, r.nombre), crear("strong", {})));
+      const salidas = cuentas.map((r) => crear("output", { class: `resultado ${r.grande ? "grande" : ""} ${r.color ?? "mar"}` }, en(r.nombre), crear("strong", { dir: "auto" })));
       function pinta() {
         cuentas.forEach((r, i) => (salidas[i].lastChild.textContent = `${formato[r.formato ?? "numero"](r.f(v))}${r.unidad ? ` ${r.unidad}` : ""}`));
         const toca = avisos.find((m) => m.f(v));
         dice.replaceChildren(...(toca ? [parrafo(toca.texto, `nota ${toca.tono ?? ""}`)] : []));
       }
       const mandos = campos.map((c) => {
-        const vale = crear("output", {}, "");
+        const vale = crear("output", { dir: "auto" }, "");
         const barra = crear("input", { type: "range", min: String(c.min), max: String(c.max), step: String(c.paso ?? 1), "aria-label": sinMarcas(c.nombre) });
         barra.value = c.valor;
         const pon = () => {
@@ -942,7 +942,7 @@
       const botones = niveles.map((n, i) => {
         const b = boton(`nivel color-${n.color}`, () => {
           botones.forEach((x, k) => { x.classList.toggle("lleno", k <= i); x.setAttribute("aria-pressed", k === i); });
-          dice.replaceChildren(crear("div", { class: "entra-suave" }, icono(n.icono, "enorme"), crear("h3", {}, n.nombre), parrafo(n.texto)));
+          dice.replaceChildren(crear("div", { class: "entra-suave" }, icono(n.icono, "enorme"), en(n.nombre, "h3"), parrafo(n.texto)));
           dice.scrollIntoView({ block: "nearest", behavior: quieto ? "auto" : "smooth" });
           if (Voz.encendida) Voz.decir([dice]);
           if (vistos.add(i).size === niveles.length) fin();
@@ -987,6 +987,8 @@
     },
 
     movil({ aparato = "movil", pasos }, fin) {
+      // «900 111 333» y «900111333» son el mismo número
+      const junta = (t) => (/^[\d\s+.-]+$/.test(t) ? t.replace(/[\s.-]/g, "") : llano(t));
       const caja = crear("div", { class: `simulador ${aparato}` });
       const pide = crear("div", { class: "mision", role: "status" });
       const pantalla = crear("div", { class: "pantallita" });
@@ -1013,7 +1015,7 @@
           if (["texto", "titulo", "aviso", "foto"].includes(c.tipo) && !c.bien) return crear("div", { class: `cosa-app ${c.tipo}` }, dentro);
           if (c.tipo === "campo" && c.bien && c.escribe) {
             const h = crear("input", { type: "text", placeholder: c.texto ?? "", autocomplete: "off", autocapitalize: "none", dir: "auto" });
-            const ok = () => ((c.exacto ? h.value.trim() === c.escribe : llano(h.value) === llano(c.escribe)) ? acierta(h) : falla(h, { porque: c.porque ?? `${L.escribeRespuesta}: ${c.escribe}` }));
+            const ok = () => ((c.exacto ? h.value.trim() === c.escribe : junta(h.value) === junta(c.escribe)) ? acierta(h) : falla(h, { porque: c.porque ?? `${L.escribeRespuesta}: ${c.escribe}` }));
             h.onkeydown = (e) => e.key === "Enter" && ok();
             return crear("div", { class: "cosa-app campo-escribir" }, h, boton("ok", ok, "OK"));
           }
@@ -1112,7 +1114,7 @@
 
     codigo: (d, fin) => window.CODIGO_CURSO(d, fin, { crear, boton, texto, decir, respuesta, siNo, fuerte, animar, L, llano }),
 
-    propio({ html, js, textos = {}, datos }, fin) {
+    propio({ html = "", js, textos = {}, datos }, fin) {
       const caja = crear("div", { class: "propio" });
       caja.innerHTML = html.replace(/\{\{([\w-]+)\}\}/g, (_, k) => { const s = crear("span", {}, textos[k] ?? k); return s.innerHTML; });
       if (js) {
@@ -1131,7 +1133,7 @@
     barras({ datos, unidad = "", fuente }) {
       const tope = Math.max(...datos.map((d) => d.valor)) || 1;
       return crear("div", { class: "barras" }, datos.map((d) => {
-        const b = crear("div", { class: `barra-dato ${d.color ?? "mar"}` }, crear("div", { class: "nombre" }, icono(d.icono), en(d.nombre), crear("strong", {}, unidad === "€" ? euros(d.valor) : `${num(d.valor)}${unidad ? ` ${unidad}` : ""}`)), crear("div", { class: "carril" }, crear("i")));
+        const b = crear("div", { class: `barra-dato ${d.color ?? "mar"}` }, crear("div", { class: "nombre" }, icono(d.icono), en(d.nombre), crear("strong", { dir: "auto" }, unidad === "€" ? euros(d.valor) : `${num(d.valor)}${unidad ? ` ${unidad}` : ""}`)), crear("div", { class: "carril" }, crear("i")));
         b.lastChild.firstChild.style.setProperty("--ancho", `${(100 * d.valor) / tope}%`);
         return b;
       }), fuente && crear("small", {}, fuente));
@@ -1173,6 +1175,7 @@
     const titulo = d.titulo && texto(d.titulo, crear(i ? "h2" : "h1"));
     const cuerpo = d.texto && parrafo(d.texto, "grande");
     const dib = d.foto ? crear("figure", { class: "con-foto" }, imagen(d.foto, "foto")) : d.personaje ? crear("figure", { class: "con-personaje" }, d.bocadillo && parrafo(d.bocadillo, "bocadillo ella"), crear("img", { src: cara(d.personaje, d.animo), alt: d.personaje.nombre, class: "retrato" })) : d.icono ? crear("figure", { class: "con-icono" }, icono(d.icono)) : null;
+    if (d.encuadre && d.foto) dib.querySelector("img").style.objectPosition = { arriba: "50% 0", abajo: "50% 100%", izquierda: "0 30%", derecha: "100% 30%" }[d.encuadre];
     if (d.portada && d.foto) {
       s.append(dib, crear("div", { class: "rotulo" }, titulo, cuerpo));
     } else if (dib && !nombre) {
@@ -1180,6 +1183,8 @@
     } else {
       s.append(...[titulo && dib ? crear("div", { class: "cabecera" }, crear("div", {}, titulo, cuerpo, d.personaje && d.bocadillo && parrafo(d.bocadillo, "bocadillo ella")), dib) : null, ...(titulo && dib ? [] : [titulo, cuerpo])].filter(Boolean));
     }
+    const primero = nombre && d.aviso?.tipo === "emergencia";
+    if (primero) s.append(avisoDe(d.aviso));
     if (nombre) {
       let caja;
       const fin = () => { terminar(caja); };
@@ -1189,7 +1194,7 @@
       caja.datos = { pieza: nombre, dato: d[nombre] };
       s.append(caja);
     }
-    if (d.aviso && (nombre || !dib)) s.append(avisoDe(d.aviso));
+    if (d.aviso && !primero && (nombre || !dib)) s.append(avisoDe(d.aviso));
     if (d.resumen) s.append(crear("div", { class: "recordar" }, crear("p", { class: "fin-historia" }, L.recuerdaTitulo), crear("ul", {}, d.resumen.map((r) => crear("li", {}, trazo(TRAZOS.bien), en(r))))));
     return s;
   }

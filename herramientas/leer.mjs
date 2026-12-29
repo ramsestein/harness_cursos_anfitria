@@ -55,6 +55,7 @@ export async function leer(url) {
   if (datos.subarray(0, 5).toString() === "%PDF-") {
     const t = await corre("pdftotext", ["-layout", f, "-"]);
     if (t.e) throw new Error("es un PDF y falta «pdftotext» (paquete poppler-utils)");
+    if (t.sale.toString().replace(/\s/g, "").length < 40) throw new Error("ese PDF es una imagen, sin texto que leer. Busca otra fuente.");
     sale = { titulo: final.split("/").at(-1), texto: t.sale.toString().replace(/\n{3,}/g, "\n\n"), enlaces: [] };
   } else {
     const juego = /charset=["']?([\w-]+)/i.exec(`${resto.join(" ")} ${datos.subarray(0, 3000).toString("latin1")}`)?.[1] ?? "utf-8";

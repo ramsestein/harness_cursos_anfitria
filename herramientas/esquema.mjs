@@ -146,7 +146,7 @@ export const PIEZAS = {
     juego: true,
     de: obj({
       empieza: fijo(30),
-      escenas: mapa(obj({ "foto?": foto, "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "titulo?": texto(80), texto: texto(600), "opciones?": lista(obj({ texto: texto(180), va: fijo(30) }), 1, 4), "final?": uno("bien", "regular", "mal") })),
+      escenas: mapa(obj({ "foto?": foto, "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "titulo?": texto(80), texto: texto(600), "pregunta?": texto(110), "opciones?": lista(obj({ texto: texto(180), va: fijo(30) }), 1, 4), "final?": uno("bien", "regular", "mal") })),
     }, (v, ruta, c) => {
       const hay = Object.keys(v.escenas ?? {});
       if (!hay.includes(v.empieza)) c.error(ruta, `«empieza: ${v.empieza}» no es ninguna escena`);
@@ -231,7 +231,7 @@ export const PIEZAS = {
       if (["js", "python"].includes(v.lenguaje) && !v.salida && !v.lleva) c.error(ruta, "hace falta «salida» (lo que tiene que escribir el programa) o «lleva»");
     }),
   },
-  propio: { juego: true, de: obj({ "usa?": fijo(40), html: fijo(20000), "css?": fijo(30000), "js?": fijo(60000), "textos?": mapa(texto(600)), "datos?": cualquiera, "prueba?": fijo(6000) }) },
+  propio: { juego: true, de: obj({ "usa?": fijo(40), "html?": fijo(20000), "css?": fijo(30000), "js?": fijo(60000), "textos?": mapa(texto(600)), "datos?": cualquiera, "prueba?": fijo(6000) }) },
   // Enseñan, sin nada que resolver
   puntos: { de: lista(obj({ "icono?": icono, "titulo?": texto(80), texto: texto(260) }), 2, 7) },
   columnas: { de: lista(obj({ titulo: texto(80), "tono?": uno("bien", "mal", "mar", "sol"), "icono?": icono, puntos: lista(texto(180), 1, 7) }), 2, 3) },
@@ -250,7 +250,7 @@ function opcionesDialogo() {
 
 const porPiezas = Object.fromEntries(Object.entries(PIEZAS).map(([k, p]) => [`${k}?`, p.de]));
 export const PANTALLA = obj({
-  "titulo?": texto(110), "texto?": texto(700), "fondo?": uno(...FONDOS), "portada?": si, "foto?": foto, "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "bocadillo?": texto(260),
+  "titulo?": texto(110), "texto?": texto(700), "fondo?": uno(...FONDOS), "portada?": si, "foto?": foto, "encuadre?": uno("arriba", "abajo", "izquierda", "derecha"), "icono?": icono, "personaje?": personaje, "animo?": uno(...ANIMOS), "bocadillo?": texto(260),
   "aviso?": obj({ tipo: uno("consejo", "ojo", "emergencia", "dato", "bien"), texto: texto(400) }), "resumen?": lista(texto(200), 1, 6),
   ...porPiezas,
 }, (v, ruta, c) => {

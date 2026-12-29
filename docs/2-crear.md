@@ -65,6 +65,7 @@ Lleva `titulo`, `texto` o los dos, y **como mucho una pieza**. Además puede lle
 |---|---|
 | `portada: true` | La primera de un capítulo, a toda pantalla |
 | `foto: nombre \| lo que se ve` | Una foto de `fotos/`. Lo que se ve es para quien no puede verla |
+| `encuadre: arriba` | Qué parte de la foto se salva al recortarla: `arriba`, `abajo`, `izquierda` o `derecha` |
 | `icono: nombre` | Un dibujo |
 | `personaje: lola`, `animo`, `bocadillo` | Alguien que dice algo (la frase va en `bocadillo`). `lola\|Doña Pino` le cambia el nombre |
 | `fondo` | `blanco`, `niebla`, `arena`, `sol`, `mar`, `marino`, `verde`, `rojo` |
@@ -88,7 +89,7 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 | `memoria`, `recuerda` | Ejercitar la memoria, y descansar entre cosas serias |
 | `explorar` | Descubrir en una `foto`, un `mapa` o una `escena` dibujada con iconos |
 | `dialogo` | Practicar una conversación. Lo mejor para tratar con gente |
-| `historia` | Decisiones con consecuencias. Lo mejor para temas difíciles |
+| `historia` | Decisiones con consecuencias. Lo mejor para temas difíciles. Pregunta «¿Qué haces?»; con `pregunta: ¿Qué hace Rosa?` en la escena, lo que digas |
 | `encuentra` | Buscar la trampa en un SMS, un contrato, una factura |
 | `calcular` | Jugar con los números propios |
 | `linea`, `pasos` | Algo que va por partes, en el tiempo o en orden |
@@ -145,8 +146,9 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 | `num(n)`, `euros(n)`, `idioma`, `L` | Números en su idioma, el idioma de la página y las palabras de los botones |
 
 - **¿La misma pieza en varias pantallas?** Escribe su código una vez en `propias/simulador.js` (y `.css`) y pon `usa: simulador` en cada `propio`: llega delante de lo que lleve en `js`. El `css` de una pieza solo vale en su pestaña, y con `usa` va a todas.
-- **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que una frase de `textos`.
-- En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`.
+- **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que otra frase del curso: no uses como clave una palabra que también se lea (`comida`), sino algo que no lo sea (`c1`).
+- En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`. Solo si se llama `icono` (o `logo`): con otro nombre, o en una lista de nombres, no se encuentra. Un campo `personaje: { quien, nombre }` también llega con sus caras.
+- `html` sobra si lo pinta todo el `js`.
 - `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.
 - **Tus clases, con un prefijo tuyo** (`cv-nombre`, no `nombre`): las del curso ya usan palabras corrientes y chocarían.
 - Usa los colores de `curso.css` (`var(--mar)`, `var(--sol)`, `var(--tinta)`…). Tiene que funcionar con el dedo, con el teclado (botones de verdad) y en árabe, que va de derecha a izquierda: `inset-inline-start` en vez de `left`.
@@ -190,6 +192,7 @@ Commons limita mucho a los programas que no se identifican, y puede tardar vario
 Una foto tuya va en `fotos/` y se apunta en `fotos/creditos.json`: `{ "mercado": { "texto": "Autor. Licencia", "url": "https://…" } }`.
 
 - Entre tres y ocho fotos por curso, mejor si abren un capítulo.
+- Encima de una actividad, en el móvil una foto es una franja. Si hay que fijarse en ella, dale su propia pantalla.
 - Que enseñen lo que se cuenta, no «una persona sonriendo». Mejor sitios, objetos y manos que caras.
 - **Nunca una persona reconocible en un tema que la señale**: violencia, pobreza, enfermedad, extranjería, delitos. Ahí, objetos, paisajes o personajes dibujados.
 
@@ -201,6 +204,8 @@ Lo mismo vale para las decisiones de `ronda`, `elegir`, `historia` y `dialogo`: 
 
 - Preguntan **qué hacer en una situación**, no qué decía la pantalla 3.
 - La situación le pasa a un personaje («A Rosa le llega un SMS…»), no a «tú». Las respuestas de los tests se guardan: nadie tiene que contestar si bebe, si debe dinero o si tiene miedo de alguien. En las pantallas sí se puede hablar de «tú».
+- Cada pregunta se entiende sola: salen cuatro al azar, así que nada de «¿Y en ese caso?» ni «la regla de antes».
+- Una respuesta con coma va entre comillas dentro de una lista: `no: ["Una carta mía, que queda mejor", …]`. Sin ellas son dos respuestas.
 - Las malas son errores que la gente comete de verdad, y se parecen a la buena en largo y en tono. Si la buena es siempre la más larga, se acierta sin saber.
 - Nada de «todas las anteriores»: las opciones salen barajadas.
 - `por` explica el motivo en una frase. No repite la respuesta.

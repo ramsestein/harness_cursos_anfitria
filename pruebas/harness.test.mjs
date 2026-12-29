@@ -147,3 +147,15 @@ test("iconos, mapas y documento", () => {
   assert.equal(sitio("tenerife", 40.4, -3.7), null);
   assert.equal(aHtml("# A\n\n- uno\n  - dos\n- **tres**\n\n| a | b |\n|---|---|\n| 1 | 2 |"), "<h1>A</h1>\n<ul><li>uno<ul><li>dos</li></ul></li><li><strong>tres</strong></li></ul>\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>");
 });
+
+test("las cifras de una traducción se comparan sin avisos falsos", async () => {
+  const { revisarTraduccion } = await import("../herramientas/traducciones.mjs");
+  const { clave } = await import("../herramientas/lee.mjs");
+  const avisa = (idioma, es, t) => revisarTraduccion(new Map([[es, "x"]]), idioma, new Map([[clave(es), t]])).avisos.some((a) => a.includes("cifras"));
+  assert.ok(!avisa("en", "En el siglo XIX", "In the 19th century"));
+  assert.ok(!avisa("fr", "Abre las 24 horas", "Ouvert 24 heures sur 24"));
+  assert.ok(!avisa("fr", "Le dan la baja. Con 3 días", "On le lui donne. Avec 3 jours, le médecin"));
+  assert.ok(!avisa("ar", "Espera 2 horas", "انتظر ساعتين"));
+  assert.ok(avisa("en", "Tienes 15 días", "You have 10 days"));
+  assert.ok(avisa("ar", "Tienes 15 días", "لديك 10 أيام"));
+});

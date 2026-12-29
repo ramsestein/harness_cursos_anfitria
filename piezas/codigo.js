@@ -58,7 +58,7 @@ window.CODIGO_CURSO = (d, fin, { crear, boton, texto, decir, respuesta, siNo, fu
     /** La página se pinta en un marco, que también mira si cumple lo que se pide. */
     html: (codigo) => new Promise((listo) => {
       const clave = `m${Math.random().toString(36).slice(2)}`;
-      const mira = `<script>addEventListener("load",()=>setTimeout(()=>{const pide=${JSON.stringify(d.elementos ?? []).replace(/</g, "\\u003c")};
+      const mira = `<script>addEventListener("click",(e)=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;e.preventDefault();const h=a.getAttribute("href");if(h.length>1&&h[0]==="#")document.getElementById(h.slice(1))?.scrollIntoView()});addEventListener("load",()=>setTimeout(()=>{const pide=${JSON.stringify(d.elementos ?? []).replace(/</g, "\\u003c")};
         const norma=(s)=>s.toLowerCase().replace(/\\s+/g," ").trim();
         const bien=pide.map((p)=>{let l=[];try{l=[...document.querySelectorAll(p.selector)]}catch{}
           return l.some((e)=>{if(p.texto&&!norma(e.textContent+" "+(e.value||"")+" "+(e.alt||"")).includes(norma(p.texto)))return false;
@@ -98,7 +98,7 @@ window.CODIGO_CURSO = (d, fin, { crear, boton, texto, decir, respuesta, siNo, fu
 
   const dice = respuesta();
   const vista = crear("div", { class: `salida-codigo ${d.lenguaje}`, dir: "ltr", role: "status" });
-  const editor = crear("textarea", { class: "editor", dir: "ltr", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": L.editor });
+  const editor = crear("textarea", { class: "editor", dir: "ltr", spellcheck: "false", autocapitalize: "off", autocomplete: "off", autocorrect: "off", "aria-label": L.editor });
   editor.value = d.inicial;
   editor.rows = Math.max(6, Math.min(16, Math.max(d.inicial.split("\n").length, d.solucion.split("\n").length) + 1));
   editor.onkeydown = (e) => {

@@ -4,7 +4,7 @@
  * deja hojas con las pantallas para revisarlas de un vistazo.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { navegador, servir } from "./navegador.mjs";
@@ -26,7 +26,7 @@ function huella(salida, paginas) {
     h.update(f).update(html);
     for (const [, u] of html.matchAll(/\.\.\/comun\/([\w./-]+)/g)) usa.add(u);
   }
-  for (const u of [...usa].sort()) if (existsSync(join(salida, "comun", u))) h.update(u).update(readFileSync(join(salida, "comun", u)));
+  for (const u of [...usa].sort()) if (statSync(join(salida, "comun", u), { throwIfNoEntry: false })?.isFile()) h.update(u).update(readFileSync(join(salida, "comun", u)));
   return h.digest("hex");
 }
 
@@ -106,6 +106,9 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
       const propias = hojas ? await pide(`[...document.querySelectorAll(".pantalla")].flatMap((p, i) => (p.querySelector(".propio") ? [i + 1] : []))`) : [];
       for (const i of propias) {
         await pide(`window.irA(${i - 1}); new Promise((r) => setTimeout(r, 80)).then(() => 1)`);
+        // Pulsa los botones por código, así que hay que mirar que también se vean, y que no salga un hueco sin rellenar
+        const raro = await pide(`(() => { const c = document.querySelectorAll(".pantalla")[${i - 1}].querySelector(".propio"); const r = c.getBoundingClientRect(); if (r.height < 30 || r.width < 30) return "la pieza propia no ocupa sitio: no se ve"; const b = [...c.querySelectorAll("button, svg, canvas")].find((x) => { const s = getComputedStyle(x); if (x.closest("svg, button") !== x && x.parentElement.closest("svg, button")) return false; if (x.hidden || x.closest("[hidden]") || s.display === "none" || !x.isConnected || !c.checkVisibility() || (x.checkVisibility && !x.checkVisibility())) return false; const q = x.getBoundingClientRect(); return q.width < 2 || q.height < 2; }); if (b) return "en la pieza propia hay un " + b.tagName.toLowerCase() + " sin tamaño: no se ve"; const t = /\\b(undefined|NaN)\\b|\\[object Object\\]/.exec(c.innerText); return t ? "la pieza propia enseña «" + t[0] + "»" : ""; })()`);
+        if (raro) mal(`pantalla ${i}: ${raro}`);
         fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
       }
     }

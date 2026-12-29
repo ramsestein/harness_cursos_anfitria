@@ -8,6 +8,7 @@ const AYUDA = `node curso.mjs <orden> <carpeta del curso> [opciones]
 
   nuevo <carpeta> --id <id> --titulo "…"   empieza un curso con la plantilla
   leer <dirección> [palabras]              una página o un PDF en texto; con palabras, solo esos trozos
+  leer <dirección> --parte 2               lo que sigue, si es muy largo
   leer <dirección> --enlaces [palabras]    adónde lleva esa página
   dossier <carpeta>                        revisa dossier.md y hace el PDF
   iconos <palabras…>                       busca dibujos (en español o inglés)
@@ -25,7 +26,7 @@ const AYUDA = `node curso.mjs <orden> <carpeta del curso> [opciones]
   zip <carpeta>                            el zip para subirlo a mano en Administración
   publicar <carpeta> [--en <plataforma>]   lo deja en cursos/<id> del repositorio de la plataforma
 `;
-const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, enlaces: { type: "boolean" }, forzar: { type: "boolean" }, entero: { type: "boolean" } } });
+const { values: op, positionals: [orden, ...resto] } = parseArgs({ allowPositionals: true, options: { id: { type: "string" }, parte: { type: "string" }, titulo: { type: "string" }, idioma: { type: "string" }, coger: { type: "string" }, nombre: { type: "string" }, cosechar: { type: "string" }, capitulo: { type: "string" }, en: { type: "string" }, es: { type: "boolean" }, enlaces: { type: "boolean" }, forzar: { type: "boolean" }, entero: { type: "boolean" } } });
 const di = (...x) => console.log(...x);
 const lista = (titulo, l, signo) => l.length && di(`${titulo} (${l.length}):\n${l.map((x) => `  ${signo} ${x}`).join("\n")}`);
 const carpeta = resolve(resto[0] ?? ".");
@@ -49,7 +50,8 @@ const ordenes = {
     di(`# ${p.titulo}\n${p.url} · leída el ${p.leida} · ${p.texto.length} letras\n`);
     if (op.enlaces) return di(p.enlaces.filter((e) => !palabras.length || palabras.some((x) => llano(`${e.dice} ${e.url}`).includes(llano(x)))).slice(0, 150).map((e) => `- ${e.dice.slice(0, 90)}: ${e.url}`).join("\n"));
     const t = palabras.length ? trozos(p.texto, palabras) : p.texto;
-    di(t.length > 24_000 ? `${t.slice(0, 24_000)}\n\n[…sigue: ${t.length} letras. Pide palabras para ver solo lo que buscas]` : t || "No salen esas palabras.");
+    const TROZO = 24_000, n = Math.max(1, Number(op.parte ?? 1)), de = Math.ceil(t.length / TROZO);
+    di(t.length > TROZO ? `${t.slice((n - 1) * TROZO, n * TROZO)}\n\n[parte ${n} de ${de}. ${n < de ? `La siguiente: --parte ${n + 1}. ` : ""}Con palabras salen solo los trozos que buscas]` : t || "No salen esas palabras.");
   },
   async dossier() {
     const { hacerPdf, revisarDossier } = await import("./herramientas/dossier.mjs");

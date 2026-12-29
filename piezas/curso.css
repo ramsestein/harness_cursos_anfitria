@@ -101,6 +101,12 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 .con-personaje .bocadillo { max-width: 22rem; margin: 0 auto 1rem; text-align: start; }
 .retrato { display: block; margin-inline: auto; }
 @media (min-width: 46rem) { .a-dos { grid-template-columns: 1.1fr .9fr; } }
+/* Una foto encima de una actividad: en el móvil, una franja y no una miniatura */
+@media (max-width: 45.99rem) {
+  .cabecera:has(> .con-foto) { grid-template-columns: minmax(0, 1fr); }
+  .cabecera > .con-foto { order: -1; width: 100%; }
+  .cabecera > .con-foto .foto { max-height: 8.5rem; }
+}
 
 /* La primera de un capítulo, con la foto de fondo o a un lado */
 .portada:has(> .con-foto) { position: relative; justify-content: flex-end; padding: 0; isolation: isolate; }
@@ -128,6 +134,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 /* ── Lo que contesta el juego ── */
 .respuesta { min-height: 3.2rem; font-weight: 600; }
 .respuesta b { font-weight: 900; }
+.llevas { display: inline-block; white-space: nowrap; padding: 0 .7rem; border-radius: 2rem; background: rgb(0 120 150 / .12); font-weight: 900; }
 .respuesta .si { color: var(--verde); }
 .respuesta .no { color: var(--rojo); }
 :is(.marino, .mar, .rojo, .verde) .respuesta :is(.si, .no) { color: var(--sol); }
@@ -261,7 +268,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 /* ── recuerda ── */
 .recuerda { justify-items: center; }
 .cosas { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
-.cosa { display: grid; justify-items: center; align-content: center; gap: .3rem; width: 8rem; min-height: 8rem; padding: .6rem; border: 3px solid var(--linea); border-radius: 1.2rem; background: #fff; color: var(--tinta); font-weight: 800; text-align: center; line-height: 1.15; }
+.cosa { overflow-wrap: break-word; hyphens: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: .3rem; width: 8rem; min-height: 8rem; padding: .6rem; border: 3px solid var(--linea); border-radius: 1.2rem; background: #fff; color: var(--tinta); font-weight: 800; text-align: center; line-height: 1.15; }
 .cosa .icono { width: 4rem; }
 .cosa.elegida { border-color: var(--marino); background: var(--mar-claro); }
 .cosa.bien { border-color: var(--verde); background: var(--verde-claro); }
@@ -382,7 +389,7 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 
 /* ── linea, pasos ── */
 .via { display: flex; gap: .2rem; overflow-x: auto; padding: .5rem .2rem 1rem; }
-.via button { position: relative; flex: 1 0 5rem; padding: 2rem .4rem 0; border: 0; background: none; font-weight: 800; color: var(--gris); line-height: 1.15; }
+.via button { position: relative; flex: 1 0 4.2rem; min-width: 0; overflow-wrap: break-word; hyphens: auto; padding: 2rem .4rem 0; border: 0; background: none; font-weight: 800; color: var(--gris); line-height: 1.15; }
 .via button::before { content: ""; position: absolute; top: .85rem; inset-inline: -.1rem; height: .3rem; background: var(--linea); }
 .via i { position: absolute; top: .3rem; inset-inline-start: 50%; margin-inline-start: -.7rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 4px solid var(--linea); background: #fff; }
 .via .vista i { border-color: var(--agua); background: var(--agua); }
@@ -419,14 +426,14 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 .dato .pregunta-plan { font-weight: 800; color: var(--mar); }
 .formulario { gap: 1.25rem 2rem; align-items: start; }
 .ficha-datos { padding: 1.1rem 1.3rem; border-radius: 1.1rem; background: #fff7c2; color: var(--tinta); }
-.ficha-datos dl { margin-top: .5rem; display: grid; grid-template-columns: auto 1fr; gap: .25rem .9rem; }
+.ficha-datos dl { margin-top: .5rem; display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); overflow-wrap: break-word; gap: .25rem .9rem; }
 .ficha-datos dt { color: var(--gris); }
 .ficha-datos dd { font-weight: 800; }
 .papel-formulario { display: grid; gap: .9rem; padding: 1.3rem; border: 2px solid var(--linea); border-radius: 1.1rem; background: #fff; color: var(--tinta); }
 .ayuda { color: var(--gris); font-weight: 600; }
 .nota-campo:empty { display: none; }
 .nota-campo { color: var(--rojo); }
-@media (min-width: 52rem) { .formulario:has(.ficha-datos) { grid-template-columns: 17rem minmax(0, 1fr); } .ficha-datos { position: sticky; top: 0; } }
+@media (min-width: 52rem) { .formulario:has(.ficha-datos) { grid-template-columns: 20rem minmax(0, 1fr); } .ficha-datos { position: sticky; top: 0; } }
 
 /* ── respirar, ritmo ── */
 .respirar, .ritmo { justify-items: center; }
@@ -501,7 +508,7 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 .cosa-app.fila, .cosa-app.app { background: var(--niebla); }
 button.cosa-app:hover:not(:disabled) { filter: brightness(.95); }
 .cosa-app.boton { justify-content: center; min-height: 3rem; background: var(--mar); color: #fff; border-radius: 3rem; text-align: center; }
-.cosa-app.boton .t { flex: none; max-width: 100%; }
+.cosa-app.boton .t { flex: 0 1 auto; }
 .cosa-app.boton.de-rojo { background: var(--rojo); } .cosa-app.boton.de-verde { background: var(--verde); } .cosa-app.boton.de-marino { background: var(--marino); } .cosa-app.boton.de-sol { background: var(--sol); color: var(--tinta); } .cosa-app.boton.de-gris { background: #e6e9ef; color: var(--tinta); }
 .cosa-app.campo { border: 2px solid var(--linea); font-weight: 600; color: var(--gris); }
 .cosa-app:is(.mensaje, .mio) { width: fit-content; max-width: 88%; background: var(--niebla); font-weight: 600; }
@@ -524,6 +531,13 @@ button.cosa-app:hover:not(:disabled) { filter: brightness(.95); }
 .cajero .marco-aparato { width: min(100%, 25rem); border-radius: 1.2rem; background: #8b95a7; }
 .cajero .pantallita { border-radius: .8rem; }
 @media (min-width: 46rem) { .simulador { grid-template-columns: minmax(0, 1fr) 21rem; } .simulador.ordenador { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .simulador.cajero { grid-template-columns: minmax(0, 1fr) 25rem; } }
+
+/* En un teléfono de verdad, el de mentira tiene que caber con su instrucción */
+@media (max-width: 45.99rem) {
+  .simulador .respuesta:empty { min-height: 0; }
+  .simulador { gap: .8rem; }
+  .simulador:not(.ordenador, .cajero) .pantallita { height: auto; max-height: min(54vh, calc(100vh - 22rem)); min-height: 15rem; }
+}
 
 /* ── sopa ── */
 .caja-sopa { justify-items: center; }
@@ -595,10 +609,11 @@ code { padding: .05em .35em; border-radius: .35em; background: rgb(28 36 56 / .1
 .telefonos .urgente { background: var(--rojo); border-color: var(--rojo); color: #fff; }
 .telefonos .urgente strong[dir] { color: #fff; }
 .telefonos .icono { width: 2.6rem; flex: none; }
+.rojo .telefonos .urgente { border-color: #fff; }
 /* Un número largo va encima de lo que es, para que quepan los dos */
 .telefonos .largo { display: grid; grid-template-columns: auto 1fr; gap: .1rem 1rem; }
 .telefonos .largo .icono { grid-row: 1 / 3; }
-.telefonos .largo strong { font-size: 1.5rem; }
+.telefonos .largo strong[dir] { font-size: 1.5rem; }
 .telefonos small { display: block; font-weight: 600; line-height: 1.3; }
 .galeria { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .galeria img { display: block; width: 100%; height: 12rem; object-fit: cover; border-radius: 1.1rem; }
@@ -610,6 +625,7 @@ code { padding: .05em .35em; border-radius: .35em; background: rgb(28 36 56 / .1
 .aviso.dato { background: var(--mar-claro); }
 .aviso.bien { background: var(--verde-claro); }
 .aviso .icono { width: 2.8rem; flex: none; }
+.aviso > div { min-width: 0; overflow-wrap: break-word; }
 .aviso strong { font-weight: 900; }
 .sol .aviso { background: #fff; }
 .recordar { padding: 1.2rem 1.4rem; border-radius: 1.3rem; background: var(--marino); color: #fff; }

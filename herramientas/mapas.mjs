@@ -11,6 +11,28 @@ const ISLAS = {
   "la-palma": [-18.05, -17.68, 28.4, 28.9], "la-gomera": [-17.4, -17.05, 27.98, 28.25], "el-hierro": [-18.2, -17.82, 27.6, 27.9],
 };
 const TROZOS = { europa: [[-12, 34], [34, 61]], africa: [[-19, -35], [52, 38]], america: [[-120, -56], [-32, 55]] };
+/** Une dos anillos que comparten frontera: los tramos que van en un sentido y en el otro se anulan. */
+function unir(a, b) {
+  const k = (p) => p.join(), tramos = new Map();
+  for (const r of [a, b]) for (let i = 1; i < r.length; i++) if (!tramos.delete(`${k(r[i])}|${k(r[i - 1])}`)) tramos.set(`${k(r[i - 1])}|${k(r[i])}`, [r[i - 1], r[i]]);
+  const desde = new Map([...tramos.values()].map(([p, q]) => [k(p), q]));
+  const inicio = [...tramos.values()][0][0], sale = [inicio];
+  for (let p = desde.get(k(inicio)); p && k(p) !== k(inicio) && sale.length < 5000; p = desde.get(k(p))) sale.push(p);
+  return [...sale, inicio];
+}
+/** Natural Earth dibuja lo que hay de hecho; aquí van las fronteras que reconoce Naciones Unidas: el Sáhara Occidental entero y Crimea en Ucrania. */
+function arreglar(l) {
+  const de = (id) => l.find((f) => f.id === id)?.geometry;
+  const [mar, sah, rus, ucr] = ["504", "732", "643", "804"].map(de);
+  const m = mar.coordinates[0], s = sah.coordinates[0];
+  const [norte, costa, sur] = [m.findIndex(([x, y]) => x < -8.6 && x > -8.7 && y < 27.7), m.findIndex(([x, y]) => x < -13.1 && y > 27.6), m.findIndex(([x, y]) => x < -17.01 && y > 21.42)];
+  const tope = s.findIndex(([x, y]) => x < -17.01 && y > 21.42);
+  sah.coordinates = [[...s.slice(0, tope + 1), ...m.slice(sur + 1, costa + 1), s[0]]];
+  mar.coordinates = [[...m.slice(0, norte + 1), ...m.slice(costa)]];
+  const i = rus.coordinates.findIndex(([r]) => r.every(([x, y]) => x > 32 && x < 37 && y > 44 && y < 46.5));
+  const [crimea] = rus.coordinates.splice(i, 1);
+  ucr.coordinates = [unir(ucr.coordinates[0], crimea[0])];
+}
 /** Lo que enseña y cómo se proyecta. */
 function preparar(nombre) {
   if (nombre in ISLAS || nombre === "canarias") {
@@ -28,6 +50,7 @@ function preparar(nombre) {
   }
   const t = pide("world-atlas/countries-110m.json");
   const l = feature(t, t.objects.countries).features.filter((f) => f.id !== "010");
+  arreglar(l);
   if (nombre === "mundo") return { proyecta: geoEqualEarth().fitExtent([[10, 10], [ANCHO - 10, ALTO - 10]], { type: "FeatureCollection", features: l }), fondo: [], frente: l };
   const [[o, s], [e, n]] = TROZOS[nombre];
   return { proyecta: geoMercator().fitExtent([[0, 0], [ANCHO, ALTO]], { type: "MultiPoint", coordinates: [[o, s], [e, n], [o, n], [e, s]] }), fondo: [], frente: l };

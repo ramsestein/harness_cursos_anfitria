@@ -49,6 +49,10 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     });
     // La respuesta buena no puede ser siempre la más larga
     const largas = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length * 1.15)).length;
+    const algo = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length)).length;
+    if (largas <= c.preguntas.length * 0.5 && algo > c.preguntas.length * 0.6) aviso(`${donde}: en ${algo} de ${c.preguntas.length} preguntas la buena es la más larga, aunque sea por poco. Alarga alguna mala`);
+    // Cada test saca cuatro al azar: ninguna puede apoyarse en otra
+    for (const q of c.preguntas) if (/^¿?(y|pero) (?!si\b)|^¿?(en|y en) ese caso|has dicho|la pregunta (de antes|anterior)|como (antes|en la anterior)/iu.test(q.p)) aviso(`${donde}: «${q.p.slice(0, 60)}» parece seguir a otra pregunta. Salen sueltas y al azar: cada una se tiene que entender sola`);
     if (largas > c.preguntas.length * 0.5) aviso(`${donde}: en ${largas} de ${c.preguntas.length} preguntas la buena es la más larga: se acierta sin saber. Iguala las opciones`);
     const decide = [];
     const busca = (x) => {

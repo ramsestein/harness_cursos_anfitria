@@ -9,7 +9,7 @@ import * as avataaars from "@dicebear/avataaars";
 const CARAS = {
   normal: ["default", "defaultNatural", "twinkle"], contento: ["happy", "raisedExcitedNatural", "smile"], triste: ["default", "sadConcernedNatural", "sad"],
   preocupado: ["side", "sadConcerned", "concerned"], enfadado: ["squint", "angryNatural", "grimace"], sorprendido: ["surprised", "raisedExcited", "disbelief"],
-  serio: ["default", "flatNatural", "serious"], duda: ["side", "upDownNatural", "serious"], llora: ["cry", "sadConcernedNatural", "sad"], calma: ["closed", "defaultNatural", "smile"],
+  serio: ["default", "flatNatural", "serious"], duda: ["side", "upDownNatural", "serious"], llora: ["cry", "sadConcernedNatural", "sad"], calma: ["closed", "defaultNatural", "twinkle"],
 };
 const [CLARA, MEDIA, MORENA, OSCURA, NEGRA] = ["ffdbb4", "edb98a", "d08b5b", "ae5d29", "614335"];
 
@@ -30,7 +30,7 @@ export const PERSONAJES = {
   vega: ["Vega", "profesional: médica, abogada o trabajadora social, con chaqueta y gafas", { top: ["straightAndStrand"], hairColor: ["2c1b18"], skinColor: [CLARA], clothing: ["blazerAndShirt"], clothesColor: ["50648c"], accessories: ["round"], accessoriesProbability: 100 }],
   tomas: ["Tomás", "profesional: médico, funcionario o jefe, con chaqueta", { top: ["shortWaved"], hairColor: ["724133"], facialHair: ["beardLight"], facialHairColor: ["724133"], facialHairProbability: 100, skinColor: [CLARA], clothing: ["blazerAndSweater"], clothesColor: ["3c4f5c"] }],
   lin: ["Lin", "mujer joven asiática, tendera o compañera de trabajo", { top: ["straight01"], hairColor: ["2c1b18"], skinColor: [CLARA], clothing: ["graphicShirt"], clothesColor: ["b1e2ff"], clothingGraphic: ["diamond"] }],
-  nico: ["Nico", "adolescente, melena rubia y rapado a los lados", { top: ["shavedSides"], hairColor: ["b58143"], skinColor: [MEDIA], clothing: ["graphicShirt"], clothesColor: ["262e33"], clothingGraphic: ["skullOutline"] }],
+  nico: ["Nico", "adolescente, melena rubia y rapado a los lados", { top: ["shavedSides"], hairColor: ["b58143"], skinColor: [MEDIA], clothing: ["graphicShirt"], clothesColor: ["262e33"], clothingGraphic: ["hola"] }],
   rosa: ["Rosa", "mujer mayor africana o caribeña, con turbante de colores", { top: ["turban"], hatColor: ["ffcf00"], skinColor: [NEGRA], clothing: ["shirtCrewNeck"], clothesColor: ["c8141e"] }],
   ivan: ["Iván", "hombre de mediana edad, serio, pelo muy corto", { top: ["sides"], hairColor: ["4a312c"], skinColor: [CLARA], clothing: ["hoodie"], clothesColor: ["262e33"], facialHair: ["beardLight"], facialHairColor: ["4a312c"], facialHairProbability: 100 }],
 };

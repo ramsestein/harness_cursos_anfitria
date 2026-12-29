@@ -9,7 +9,7 @@ import { OTROS, clave } from "./lee.mjs";
 
 export const NOMBRES = { es: "español", fr: "francés", en: "inglés", ar: "árabe" };
 const guarda = (t) => t.replace(/\n/g, "⏎");
-const saca = (t) => t.replace(/\s*⏎\s*/g, "\n").trim().normalize("NFC");
+const saca = (t) => t.replace(/ *⏎ */g, "\n").replace(/^[ \t]+|[ \t]+$/g, "").normalize("NFC");
 
 export function leerTraduccion(carpeta, idioma) {
   const f = join(carpeta, `${idioma}.txt`);
@@ -31,10 +31,24 @@ export function escribirEspanol(carpeta, textos) {
 
 const cuenta = (t, r) => (t.match(r) ?? []).length;
 // «9 h», «9:00» y «9h00» son la misma hora
-const cifras = (t) => (t.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[:h.]00(?!\d)/g, "$1").match(/\d+/g) ?? []).map(Number).sort().join(" ");
+const ROMANOS = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+const romano = (r) => [...r].reduce((s, c, i, l) => s + (ROMANOS[c] < (ROMANOS[l[i + 1]] ?? 0) ? -ROMANOS[c] : ROMANOS[c]), 0);
+// «siglo XX», «XXe siècle» y «20th»; «años 50» y «1950s»; «24 horas» y «24 heures sur 24»
+const parejo = (t) => t.replace(/(?<!\p{L})(siglos?|s\.)( [IVXLC]+(?:(?:,| y| al?| o) [IVXLC]+)*)(?![\p{L}])/gu, (x) => x.replace(/\b[IVXLC]+\b/g, romano)).replace(/(?<!\p{L})(?:([IVXLC]{2,})|([IVXLC])(?=(?:er|e|ème) siècle))(?:er|e|ème)(?!\p{L})/gu, (_, r, q) => romano(r ?? q))
+  .replace(/\b(?:1[89]|20)(\d0)s\b/g, "$1").replace(/\b(\d+)( ?(?:heures|h|jours|j))?(?: ?\/ ?| sur )(24|7)\b/g, (x, n, _, m) => (n === m ? n : x));
+const cifras = (t) => (parejo(t).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[:h.]00(?!\d)/g, "$1").match(/\d+/g) ?? []).map(Number).sort().join(" ");
+const CON_LETRA = /(?<!\p{L})(un[oa]?s?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\p{L}+|veint\p{L}+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien\p{L}*|\p{L}+cientos|mil|primer\p{L}*|segund\p{L}+|tercer\p{L}*|cuart\p{L}+|quint\p{L}+|medi[oa]|doble|mitad|docena)(?!\p{L})/iu;
+function mismas(t, d, idioma) {
+  if (cifras(t) === cifras(d)) return true;
+  if (idioma !== "ar") return false;
+  // En árabe, «una hora» y «dos horas» no llevan número, y lo que en español va con letra puede ir en cifra
+  const [es, ar] = [cifras(t), cifras(d)].map((x) => x.split(" ").filter(Boolean));
+  for (const n of [...es]) if (ar.includes(n)) { es.splice(es.indexOf(n), 1); ar.splice(ar.indexOf(n), 1); }
+  return es.every((n) => n === "1" || n === "2" || (Number(n) <= 21 && /القرن|قرن/.test(d))) && (!ar.length || CON_LETRA.test(t));
+}
 /** Lo que se nota sin saber el idioma: lo que falta, lo que sobra y las marcas que se han perdido. */
 export function revisarTraduccion(textos, idioma, hechas) {
-  const [errores, avisos] = [[], []];
+  const [errores, avisos, iguales] = [[], [], []];
   const claves = new Map([...textos].map(([t, donde]) => [clave(t), { t, donde }]));
   const faltan = [...claves].filter(([k]) => !hechas.has(k));
   if (faltan.length) errores.push(`${NOMBRES[idioma]}: faltan ${faltan.length} de ${claves.size} textos (${faltan.slice(0, 3).map(([k, x]) => `${k} «${x.t.slice(0, 40)}»`).join(", ")}…)`);
@@ -43,12 +57,15 @@ export function revisarTraduccion(textos, idioma, hechas) {
     if (d == null) continue;
     const donde = `${NOMBRES[idioma]} ${k} («${t.slice(0, 40)}»)`;
     for (const [marca, r] of [["**", /\*\*/g], ["`", /`/g], ["[…](…)", /\]\(/g]]) if (cuenta(t, r) !== cuenta(d, r)) errores.push(`${donde}: tiene que llevar las mismas marcas ${marca} que el español: «${d.slice(0, 80)}»`);
-    if (cifras(t) !== cifras(d)) avisos.push(`${donde}: las cifras no son las mismas: «${d.slice(0, 90)}»`);
+    if (!mismas(t, d, idioma)) avisos.push(`${donde}: las cifras no son las mismas: «${d.slice(0, 90)}»`);
     if (/[—–]/.test(d)) errores.push(`${donde}: lleva una raya larga: «${d.slice(0, 80)}»`);
     if (d.length > Math.max(30, t.length * 1.9)) avisos.push(`${donde}: es casi el doble de larga que en español: «${d.slice(0, 80)}»`);
     const letras = t.replace(/`[^`]*`|\([^)]*\)/g, "").split(/\s+/).filter((x) => /^[a-záéíóúñ]{3,}/i.test(x)).length;
-    if (idioma === "ar" ? letras > 2 && !/[\u0600-\u06FF]/.test(d) : letras > 4 && d === t) avisos.push(`${donde}: está sin traducir`);
+    if (idioma === "ar" ? letras > 2 && !/[\u0600-\u06FF]/.test(d) : letras > 4 && d === t) iguales.push(donde);
   }
+  // En un curso de inglés, lo que ya está en inglés se queda como está
+  if (iguales.length > 12) avisos.push(`${NOMBRES[idioma]}: ${iguales.length} textos están igual que en el original. Si el curso enseña un idioma, es normal; si no, faltan por traducir. Los primeros: ${iguales.slice(0, 5).join(", ")}`);
+  else avisos.push(...iguales.map((x) => `${x}: está sin traducir`));
   return { errores, avisos };
 }
 export const idiomasDe = (carpeta) => OTROS.filter((i) => existsSync(join(carpeta, `${i}.txt`)));
