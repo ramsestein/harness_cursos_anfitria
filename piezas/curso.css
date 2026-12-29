@@ -206,7 +206,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 .monton::after { transform: rotate(-4deg); }
 :is(.monton.ultima, .monton.vacio)::before, :is(.monton.ultima, .monton.vacio)::after { display: none; }
 .monton.vacio { min-height: 6rem; }
-.monton figure { overflow-wrap: break-word; hyphens: auto; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; width: 11.5rem; min-height: 12rem; padding: .75rem; border-radius: 1.5rem; border: 3px solid var(--linea); background: #fff; color: var(--tinta); font-weight: 800; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; }
+.monton figure { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 9 4 4; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; width: 11.5rem; min-height: 12rem; padding: .75rem; border-radius: 1.5rem; border: 3px solid var(--linea); background: #fff; color: var(--tinta); font-weight: 800; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; }
 .monton figure.solo-texto { width: min(100%, 17rem); min-height: 9rem; font-size: 1.2rem; }
 .monton figure .icono { width: 6rem; pointer-events: none; }
 .monton figure .fotito { width: 100%; height: 6.5rem; object-fit: cover; border-radius: .9rem; pointer-events: none; }
@@ -233,7 +233,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 /* ── emparejar ── */
 .emparejar { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(.75rem, 4vw, 2.5rem); }
 .emparejar > div { display: grid; gap: .6rem; align-content: start; }
-.ficha { display: flex; align-items: center; gap: .7rem; min-height: 4rem; padding: .5rem .8rem; border: 3px solid var(--linea); border-radius: 1.1rem; background: #fff; color: var(--tinta); font-weight: 700; line-height: 1.25; text-align: start; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
+.ficha { display: flex; align-items: center; gap: .7rem; min-height: 4rem; padding: .5rem .8rem; border: 3px solid var(--linea); border-radius: 1.1rem; background: #fff; color: var(--tinta); font-weight: 700; line-height: 1.25; text-align: start; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 9 4 4; min-width: 0; }
 .ficha > :not(.icono) { min-width: 0; max-width: 100%; }
 .ficha:hover:not(:disabled) { border-color: var(--agua); }
 .ficha.elegida { border-color: var(--marino); background: var(--mar-claro); }

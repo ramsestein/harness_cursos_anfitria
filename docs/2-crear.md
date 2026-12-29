@@ -143,6 +143,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 | `barajar(lista)`, `espera(ms)`, `animar(elemento, clase)` | Desordenar, esperar y repetir una animación (`tiembla`, `llega`) |
 | `num(n)`, `euros(n)`, `idioma`, `L` | Números en su idioma, el idioma de la página y las palabras de los botones |
 
+- **¿La misma pieza en varias pantallas?** Escribe su código una vez en `propias/simulador.js` (y `.css`) y pon `usa: simulador` en cada `propio`: llega delante de lo que lleve en `js`. El `css` de una pieza solo vale en su pestaña, y con `usa` va a todas.
 - **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que una frase de `textos`.
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`.
 - `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.

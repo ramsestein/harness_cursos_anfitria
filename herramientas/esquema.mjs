@@ -93,7 +93,7 @@ const guardaBordes = (t, f) => t.match(/^\s*/)[0] + (f(t.trim()) ?? "") + t.matc
 // juego: cuenta para el sol. Las demás solo enseñan.
 const cosaMovil = obj({
   tipo: uno("app", "fila", "boton", "campo", "mensaje", "mio", "texto", "titulo", "foto", "aviso"),
-  "texto?": texto(200), "nota?": texto(160), "icono?": icono, "foto?": foto, "bien?": si, "escribe?": fijo(80), "porque?": texto(240), "color?": uno("mar", "marino", "rojo", "verde", "sol", "gris"),
+  "texto?": texto(200), "nota?": texto(160), "icono?": icono, "foto?": foto, "bien?": si, "escribe?": fijo(80), "exacto?": si, "porque?": texto(240), "color?": uno("mar", "marino", "rojo", "verde", "sol", "gris"),
 });
 
 export const PIEZAS = {
@@ -231,7 +231,7 @@ export const PIEZAS = {
       if (["js", "python"].includes(v.lenguaje) && !v.salida && !v.lleva) c.error(ruta, "hace falta «salida» (lo que tiene que escribir el programa) o «lleva»");
     }),
   },
-  propio: { juego: true, de: obj({ html: fijo(20000), "css?": fijo(12000), "js?": fijo(20000), "textos?": mapa(texto(600)), "datos?": cualquiera, "prueba?": fijo(6000) }) },
+  propio: { juego: true, de: obj({ "usa?": fijo(40), html: fijo(20000), "css?": fijo(30000), "js?": fijo(60000), "textos?": mapa(texto(600)), "datos?": cualquiera, "prueba?": fijo(6000) }) },
   // Enseñan, sin nada que resolver
   puntos: { de: lista(obj({ "icono?": icono, "titulo?": texto(80), texto: texto(260) }), 2, 7) },
   columnas: { de: lista(obj({ titulo: texto(80), "tono?": uno("bien", "mal", "mar", "sol"), "icono?": icono, puntos: lista(texto(180), 1, 7) }), 2, 3) },

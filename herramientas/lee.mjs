@@ -94,6 +94,15 @@ export function leerCurso(carpeta) {
     const dato = yaml(f);
     if (!dato) return [];
     const c = contexto(f);
+    // Una pieza propia que se repite: propio: { usa: simulador } trae propias/simulador.js y .css
+    for (const s of (Array.isArray(dato.paginas) ? dato.paginas : []).flatMap((p) => p?.pantallas ?? [])) {
+      const n = s?.propio?.usa;
+      if (!n) continue;
+      const trae = (e) => { const r = join(carpeta, "propias", `${basename(String(n))}.${e}`); return existsSync(r) ? readFileSync(r, "utf8") : ""; };
+      if (!trae("js") && !trae("css")) errores.push(`${f}: no encuentro propias/${n}.js ni propias/${n}.css`);
+      s.propio.js = `${trae("js")}\n${s.propio.js ?? ""}`;
+      if (trae("css")) s.propio.css = `${trae("css")}\n${s.propio.css ?? ""}`;
+    }
     const cap = CAPITULO.mira(dato, "", c);
     // En los mapas, de latitud y longitud a un sitio del dibujo
     cap?.paginas?.forEach((p, i) => p?.pantallas?.forEach((s, j) => {

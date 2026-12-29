@@ -768,7 +768,7 @@
           }
           copiar.textContent = L.copiado;
         }, L.copiar);
-        caja.replaceChildren(crear("div", { class: "hoja" }, en(titulo, "h3"), campos.map((c, i) => dado[i].trim() && crear("div", { class: "dato" }, en(c.pregunta, "p", "lee pregunta-plan"), crear("p", { class: "lee", dir: "auto" }, dado[i].trim())))), aviso && parrafo(aviso, "nota ojo"), crear("div", { class: "flechas" }, boton("suave", editar, L.cambiar), copiar, boton("principal", () => { document.body.classList.add("solo-plan"); window.print(); document.body.classList.remove("solo-plan"); }, L.imprimir)));
+        caja.replaceChildren(crear("div", { class: "hoja" }, en(titulo, "h3"), campos.map((c, i) => dado[i].trim() && crear("div", { class: "dato" }, en(c.pregunta, "p", "lee pregunta-plan"), crear("p", { class: "lee", dir: "auto" }, dado[i].trim())))), aviso && parrafo(aviso, "nota ojo"), crear("div", { class: "flechas" }, boton("suave", editar, L.cambiar), copiar, boton("principal", () => { document.body.classList.add("solo-plan"); addEventListener("afterprint", () => document.body.classList.remove("solo-plan"), { once: true }); window.print(); }, L.imprimir)));
         Voz.leerPantalla();
       }
       editar();
@@ -998,7 +998,7 @@
           if (["texto", "titulo", "aviso", "foto"].includes(c.tipo) && !c.bien) return crear("div", { class: `cosa-app ${c.tipo}` }, dentro);
           if (c.tipo === "campo" && c.bien && c.escribe) {
             const h = crear("input", { type: "text", placeholder: c.texto ?? "", autocomplete: "off", autocapitalize: "none", dir: "auto" });
-            const ok = () => (llano(h.value) === llano(c.escribe) ? acierta(h) : falla(h, { porque: c.porque ?? `${L.escribeRespuesta}: ${c.escribe}` }));
+            const ok = () => ((c.exacto ? h.value.trim() === c.escribe : llano(h.value) === llano(c.escribe)) ? acierta(h) : falla(h, { porque: c.porque ?? `${L.escribeRespuesta}: ${c.escribe}` }));
             h.onkeydown = (e) => e.key === "Enter" && ok();
             return crear("div", { class: "cosa-app campo-escribir" }, h, boton("ok", ok, "OK"));
           }

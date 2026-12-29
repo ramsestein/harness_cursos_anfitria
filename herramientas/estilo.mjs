@@ -50,6 +50,20 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     // La respuesta buena no puede ser siempre la más larga
     const largas = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length * 1.15)).length;
     if (largas > c.preguntas.length * 0.5) aviso(`${donde}: en ${largas} de ${c.preguntas.length} preguntas la buena es la más larga: se acierta sin saber. Iguala las opciones`);
+    const decide = [];
+    const busca = (x) => {
+      if (Array.isArray(x) && x.length > 1 && x.every((o) => typeof o?.texto === "string") && x.filter((o) => o.bien === true).length === 1) decide.push(x);
+      if (x && typeof x === "object") Object.values(x).forEach(busca);
+    };
+    suyas.forEach((s) => [s.elegir, s.ronda, s.dialogo].forEach(busca));
+    const cantan = decide.filter((o) => { const b = o.find((y) => y.bien === true).texto.length; return o.every((y) => y.bien === true || b > y.texto.length * 1.15); });
+    if (cantan.length > Math.max(1, decide.length * 0.5)) aviso(`${donde}: en ${cantan.length} de ${decide.length} decisiones de pantalla la buena es la más larga. Iguala las opciones: «${cantan[0].find((y) => y.bien === true).texto.slice(0, 50)}»`);
+    c.paginas.forEach((p, i) => p.pantallas.forEach((s, j) => {
+      const a = s.adivina;
+      if (!a) return;
+      const paso = a.paso ?? 1, centro = a.min + Math.round((a.max - a.min) / 2 / paso) * paso;
+      if (Math.abs(centro - a.valor) <= (a.margen ?? (a.max - a.min) * 0.08)) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}].adivina: el mando empieza en ${centro}, casi en la respuesta: se acierta sin moverlo. Cambia el máximo o el mínimo`);
+    }));
     const repetidas = c.preguntas.filter((q, i) => c.preguntas.findIndex((x) => x.p === q.p) !== i);
     if (repetidas.length) errores.push(`${donde}: pregunta repetida: «${repetidas[0].p}»`);
     for (const q of c.preguntas) if (new Set([q.si, ...q.no]).size !== q.no.length + 1) errores.push(`${donde}: opciones repetidas en «${q.p}»`);
