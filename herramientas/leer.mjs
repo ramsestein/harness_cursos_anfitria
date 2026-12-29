@@ -57,6 +57,7 @@ export async function leer(url) {
     sale = deHtml(new TextDecoder(juego.toLowerCase(), { fatal: false }).decode(datos), final);
   }
   rmSync(f, { force: true });
+  if (new URL(url).pathname.length > 4 && new URL(final).pathname.length < 4) throw new Error(`esa página ya no está: ${host} lleva a su portada. Busca otra.`);
   sale = { url: final, leida: new Date().toISOString().slice(0, 10), ...sale };
   writeFileSync(donde, JSON.stringify(sale));
   return sale;

@@ -66,7 +66,8 @@ export function leerCurso(carpeta) {
       const { quien, nombre } = partes(v);
       if (!PERSONAJES[quien]) return this.error(ruta, `no hay ningún personaje «${quien}». Los que hay: ${Object.keys(PERSONAJES).join(", ")}`);
       usa.personajes.add(quien);
-      return { quien, nombre };
+      // «Lola» y «Doña Pino» se llaman igual en todos los idiomas; «La oficina» se traduce
+      return { quien, nombre: /\s/.test(nombre) && !/^(Don|Doña)\s+\p{Lu}/u.test(nombre) ? this.texto(nombre, ruta) : nombre };
     },
     formula(v, ruta) {
       if (!/^[-+*/%()<>=!&|?:,.\d\sa-z]+$/.test(String(v))) this.error(ruta, `la fórmula «${v}» solo puede llevar números, nombres de campos, + - * / % ( ) comparaciones, && || y «si ? a : b»`);

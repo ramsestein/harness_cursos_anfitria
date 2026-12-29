@@ -79,7 +79,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
   }
 
   // ── De los datos de una pantalla a los que usa la página: rutas en vez de nombres, y su idioma ──
-  const caras = (p, animos) => ({ nombre: p.nombre, caras: Object.fromEntries([...animos].map((a) => {
+  const caras = (p, animos, tr) => ({ nombre: textos.has(p.nombre) ? tr(p.nombre) : p.nombre, caras: Object.fromEntries([...animos].map((a) => {
     const f = `comun/p/${p.quien}-${a}.svg`;
     if (!puestos.has(f)) poner(f, dibujar(p.quien, a));
     puestos.add(f);
@@ -96,7 +96,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => {
       if (["icono", "logo"].includes(k) && typeof x === "string") return [k, icono(x)];
       if (k === "foto" && x?.nombre) return [k, foto(x, tr)];
-      if (["personaje", "con"].includes(k) && x?.quien) return [k, caras(x, animos)];
+      if (["personaje", "con"].includes(k) && x?.quien) return [k, caras(x, animos, tr)];
       if (k === "mapa" && typeof x === "string") {
         if (!puestos.has(x)) poner(`comun/m/${x}.svg`, svgDeMapa(x));
         puestos.add(x);
