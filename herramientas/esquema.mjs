@@ -168,7 +168,7 @@ export const PIEZAS = {
     juego: true,
     de: obj({
       documento: uno("sms", "whatsapp", "correo", "web", "carta", "contrato", "factura", "anuncio", "etiqueta", "nota"),
-      "de?": texto(120), "asunto?": texto(140), "logo?": icono, "que?": texto(60),
+      "de?": texto(120), "para?": texto(120), "asunto?": texto(140), "logo?": icono, "que?": texto(60),
       parrafos: lista(conTrampas(600), 1, 14),
     }),
   },

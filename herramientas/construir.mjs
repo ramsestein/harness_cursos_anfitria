@@ -14,6 +14,9 @@ import { svgDeMapa } from "./mapas.mjs";
 import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
 import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./traducciones.mjs";
 
+/** En árabe, «922 28 29 24» saldría con los grupos al revés: se envuelve para que se lea igual que en español. */
+export const numerosDeIzquierda = (t) => t?.replace(/\+?\d+(?:[ \u00a0]\d+)+/g, (n) => `\u2066${n}\u2069`);
+
 export class CursoConErrores extends Error {
   constructor(errores) {
     super(`${errores.length} errores:\n${errores.map((e) => `  ✗ ${e}`).join("\n")}`);
@@ -48,7 +51,8 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     const r = revisarTraduccion(textos, i, hechas);
     errores.push(...r.errores);
     avisos.push(...r.avisos);
-    traduce[i] = traductor(hechas);
+    const tr = traductor(hechas);
+    traduce[i] = i === "ar" ? (t) => numerosDeIzquierda(tr(t)) : tr;
   }
   if (errores.length) throw new CursoConErrores(errores);
 

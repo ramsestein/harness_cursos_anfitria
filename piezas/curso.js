@@ -86,7 +86,7 @@
   const cara = (p, animo = "normal") => p.caras[animo] ?? p.caras.normal;
   const num = (n, dec = 2) => new Intl.NumberFormat(P.idioma === "ar" ? "ar-u-nu-latn" : P.idioma, { maximumFractionDigits: dec }).format(n);
   const euros = (n) => new Intl.NumberFormat(P.idioma === "ar" ? "ar-u-nu-latn" : P.idioma, { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
-  const llano = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[.,;:¿?¡!«»"'’]/g, "").replace(/\s+/g, " ").trim();
+  const llano = (s) => String(s).normalize("NFD").replace(/[\p{M}\p{Cf}]/gu, "").toLowerCase().replace(/[.,;:¿?¡!«»"'’]/g, "").replace(/\s+/g, " ").trim();
 
   // ── Voz: la del propio aparato. Apagada hasta que se enciende ──
   const Voz = {
@@ -605,7 +605,7 @@
         caja.className = `historia ${e.final ? `final ${e.final}` : ""}`;
         caja.replaceChildren(crear("div", { class: "vineta entra-suave" }, dib, crear("div", { class: "relato" }, e.final && crear("p", { class: "fin-historia" }, L.final[e.final]), e.titulo && en(e.titulo, "h3"), parrafo(e.texto))),
           e.final ? boton(e.final === "bien" ? "suave" : "principal", () => { pasos = 0; ir(empieza); }, trazo(TRAZOS.otra), L.volverEmpezar)
-            : crear("div", { class: "elegir" }, crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
+            : crear("div", { class: "elegir" }, /[?؟]\s*$/.test(e.texto) ? null : crear("p", { class: "que" }, L.queHaces), barajar(e.opciones).map((o) => boton("opcion", () => ir(o.va), en(o.texto)))));
         if (pasos++) { Voz.leerPantalla(); caja.closest(".pantallas")?.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); }
         if (e.final === "bien") fin();
       }
@@ -613,7 +613,7 @@
       return caja;
     },
 
-    encuentra({ documento, de, asunto, logo, que, parrafos }, fin) {
+    encuentra({ documento, de, para, asunto, logo, que, parrafos }, fin) {
       const dice = respuesta();
       const marcas = [];
       const total = parrafos.flat().filter((t) => t.porque).length;
@@ -627,7 +627,7 @@
         decir(dice, siNo(true), t.porque);
       }
       const papel = crear("div", { class: `papel ${documento}` },
-        crear("div", { class: "membrete" }, icono(logo), crear("div", {}, de && crear("p", {}, ["correo", "carta"].includes(documento) ? crear("small", {}, `${L.de_}: `) : "", en(de, "strong")), asunto && crear("p", {}, crear("small", {}, `${L.asunto}: `), en(asunto)))),
+        crear("div", { class: "membrete" }, icono(logo), crear("div", {}, de && crear("p", {}, ["correo", "carta"].includes(documento) ? crear("small", {}, `${L.de_}: `) : "", en(de, "strong")), para && crear("p", {}, crear("small", {}, `${L.para_}: `), en(para)), asunto && crear("p", {}, crear("small", {}, `${L.asunto}: `), en(asunto)))),
         parrafos.map((trozos) => crear("p", { class: "lee" }, trozos.map((t) => {
           if (!t.porque) return texto(t.t, crear("span"));
           // No es un <button> porque tiene que poder partirse entre dos líneas

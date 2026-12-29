@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Las órdenes del harness. Sin nada, las lista. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { rmSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -114,6 +114,7 @@ const ordenes = {
     lista("Errores", x.errores, "✗");
     lista("Avisos", x.avisos, "·");
     const falta = t.porTraducir(r.textos, hechas);
+    rmSync(join(carpeta, `${op.idioma}.falta.txt`), { force: true });
     if (falta.length) writeFileSync(join(carpeta, `${op.idioma}.falta.txt`), `${falta.join("\n")}\n`), di(`Lo que falta está en ${op.idioma}.falta.txt: tradúcelo y añádelo a ${op.idioma}.txt`);
     if (x.errores.length) return falla("");
     di(`Bien: ${hechas.size} textos en ${t.NOMBRES[op.idioma]}`);
