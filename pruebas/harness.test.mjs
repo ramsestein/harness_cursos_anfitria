@@ -159,3 +159,10 @@ test("las cifras de una traducción se comparan sin avisos falsos", async () => 
   assert.ok(avisa("en", "Tienes 15 días", "You have 10 days"));
   assert.ok(avisa("ar", "Tienes 15 días", "لديك 10 أيام"));
 });
+
+test("en los datos de una pieza propia no se traducen los nombres que usa el código", async () => {
+  const { nombresDe } = await import("../herramientas/nombres.mjs");
+  const n = nombresDe({ datos: { cosas: [{ clave: "pan", dice: "Pan de millo", que: "comida" }], pide: "pan", unidad: "gramos" }, textos: { comida: "Comida" }, js: `if (x.que === "agua") textos[x.que]` });
+  assert.ok(n.has("pan") && n.has("comida"));
+  assert.ok(!n.has("Pan de millo") && !n.has("gramos"));
+});

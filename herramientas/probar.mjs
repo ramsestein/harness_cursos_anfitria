@@ -98,18 +98,19 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
       if (hojas && (idioma === "es" || (idioma === "ar" && i <= 3))) (fotos[`${idioma}-${ancho}-${c}`] ??= {})[`${f}-${String(i).padStart(2, "0")}`] = await reducida();
     }
     // Se juega entera una vez, para saber que todo se puede acabar
-    if (jugando && idioma === "es" && ancho === "movil") {
-      for (const m of await jugar(pag)) mal(m);
+    // En los otros idiomas, solo las piezas hechas para este curso: son las que se pueden romper al traducir
+    if (jugando && ancho === "movil") {
+      for (const m of await jugar(pag, idioma === "es" ? null : "propio")) mal(m);
       // Las piezas hechas para este curso se ven también ya jugadas, detrás de la que está sin tocar.
       // Se pide por CDP y no con evaluate: los ejercicios de Python cambian el eval de la página
       const pide = async (expression) => (await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
-      const propias = hojas ? await pide(`[...document.querySelectorAll(".pantalla")].flatMap((p, i) => (p.querySelector(".propio") ? [i + 1] : []))`) : [];
+      const propias = hojas || idioma !== "es" ? await pide(`[...document.querySelectorAll(".pantalla")].flatMap((p, i) => (p.querySelector(".propio") ? [i + 1] : []))`) : [];
       for (const i of propias) {
         await pide(`window.irA(${i - 1}); new Promise((r) => setTimeout(r, 80)).then(() => 1)`);
         // Pulsa los botones por código, así que hay que mirar que también se vean, y que no salga un hueco sin rellenar
         const raro = await pide(`(() => { const c = document.querySelectorAll(".pantalla")[${i - 1}].querySelector(".propio"); const r = c.getBoundingClientRect(); if (r.height < 30 || r.width < 30) return "la pieza propia no ocupa sitio: no se ve"; const b = [...c.querySelectorAll("button, svg, canvas")].find((x) => { const s = getComputedStyle(x); if (x.closest("svg, button") !== x && x.parentElement.closest("svg, button")) return false; if (x.hidden || x.closest("[hidden]") || s.display === "none" || !x.isConnected || !c.checkVisibility() || (x.checkVisibility && !x.checkVisibility())) return false; const q = x.getBoundingClientRect(); return q.width < 2 || q.height < 2; }); if (b) return "en la pieza propia hay un " + b.tagName.toLowerCase() + " sin tamaño: no se ve"; const t = /\\b(undefined|NaN)\\b|\\[object Object\\]/.exec(c.innerText); return t ? "la pieza propia enseña «" + t[0] + "»" : ""; })()`);
         if (raro) mal(`pantalla ${i}: ${raro}`);
-        fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
+        if (idioma === "es") fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
       }
     }
     await ventana.close();

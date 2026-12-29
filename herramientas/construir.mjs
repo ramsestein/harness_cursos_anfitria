@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { MAPAS, PIEZAS } from "./esquema.mjs";
 import { OTROS, clave, leerCurso, piezaDe, rutaDeFoto } from "./lee.mjs";
 import { hayIcono, svgDeIcono } from "./iconos.mjs";
+import { nombresDe } from "./nombres.mjs";
 import { dibujar } from "./personajes.mjs";
 import { svgDeMapa } from "./mapas.mjs";
 import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
@@ -93,11 +94,11 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     return [a, `../${f}`];
   })) });
   const animosDe = (x) => [...JSON.stringify(x).matchAll(/"animo":"(\w+)"/g)].map((m) => m[1]);
-  /** `libre`: los `datos` de una pieza propia, donde un «mapa» puede ser cualquier cosa. */
-  function pasar(v, tr, animos, libre = false) {
+  /** `libre`: los `datos` de una pieza propia, donde un «mapa» puede ser cualquier cosa y hay nombres que solo usa el código (nombres.mjs). */
+  function pasar(v, tr, animos, libre = null) {
     if (typeof v === "string") {
       const t = v.trim();
-      return textos.has(t) ? v.replace(t, () => tr(t)) : v;
+      return textos.has(t) && !libre?.has(t) ? v.replace(t, () => tr(t)) : v;
     }
     if (Array.isArray(v)) return v.map((x) => pasar(x, tr, animos, libre));
     if (typeof v !== "object" || v === null) return v;
@@ -114,7 +115,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
       // Los ajustes de una pieza tampoco: `formato: horas` no es la palabra «horas»
       if (!libre && ["encuadre", "formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo"].includes(k) && typeof x === "string") return [k, x];
       if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "empieza", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
-      return [k, pasar(x, tr, animos, libre || k === "datos")];
+      return [k, pasar(x, tr, animos, libre ?? (k === "propio" && x.datos ? nombresDe(x) : null))];
     }));
   }
   const pantalla = (s, tr) => {

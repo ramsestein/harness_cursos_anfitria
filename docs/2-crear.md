@@ -146,7 +146,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 | `num(n)`, `euros(n)`, `idioma`, `L` | Números en su idioma, el idioma de la página y las palabras de los botones |
 
 - **¿La misma pieza en varias pantallas?** Escribe su código una vez en `propias/simulador.js` (y `.css`) y pon `usa: simulador` en cada `propio`: llega delante de lo que lleve en `js`. El `css` de una pieza solo vale en su pestaña, y con `usa` va a todas.
-- **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` no se traduce, salvo que sea igual que otra frase del curso: no uses como clave una palabra que también se lea (`comida`), sino algo que no lo sea (`c1`).
+- **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` se traduce solo si es igual que otra frase del curso. Los nombres que usa el código (`clave: comida`) no cambian, aunque también se lean en otro sitio; aun así, es más seguro que no sean una palabra: `k1`.
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`. Solo si se llama `icono` (o `logo`): con otro nombre, o en una lista de nombres, no se encuentra. Un campo `personaje: { quien, nombre }` también llega con sus caras.
 - `html` sobra si lo pinta todo el `js`.
 - `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.

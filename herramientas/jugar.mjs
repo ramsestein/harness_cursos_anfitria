@@ -2,8 +2,9 @@
  * Juega sola una página entera con las respuestas buenas, y dice qué actividades no se
  * pueden terminar. Se ejecuta con la página ya abierta (ver probar.mjs).
  */
-export async function jugar(pag) {
-  return pag.evaluate(async () => {
+/** `solo`: una pieza nada más, para mirarla también en los otros idiomas. */
+export async function jugar(pag, solo = null) {
+  return pag.evaluate(async (solo) => {
     const { Curso } = window;
     const mal = [];
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,7 +74,7 @@ export async function jugar(pag) {
     const pantallas = [...document.querySelectorAll(".pantalla")];
     for (const [i, p] of pantallas.entries()) {
       const c = p.querySelector(".pieza");
-      if (!c?.datos || !resuelve[c.datos.pieza]) continue;
+      if (!c?.datos || !resuelve[c.datos.pieza] || (solo && c.datos.pieza !== solo)) continue;
       window.irA(i);
       await espera(20);
       const [antes] = window.hechasDe();
@@ -86,5 +87,5 @@ export async function jugar(pag) {
       }
     }
     return mal;
-  });
+  }, solo);
 }
