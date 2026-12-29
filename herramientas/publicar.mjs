@@ -20,7 +20,7 @@ export async function hacerZip(carpeta, destino) {
 }
 /**
  * Deja el curso en `cursos/<id>` de la plataforma, y sus fuentes en `cursos/<id>/_fuente`
- * (lo que empieza por «_» no se publica). Si ya hay uno con esa versión y es distinto,
+ * (lo que empieza por «_» no se publica; el PDF del dossier no se guarda: se vuelve a hacer con `dossier`). Si ya hay uno con esa versión y es distinto,
  * hay que subir la versión: una versión publicada no se puede cambiar.
  */
 export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = {}) {
@@ -38,6 +38,6 @@ export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = 
   cpSync(salida, destino, { recursive: true });
   const fuente = join(destino, "_fuente");
   mkdirSync(fuente);
-  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|pdf|txt)$/.test(f) && f !== "es.txt" || f === "fotos" || f === "propias") cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
+  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|txt)$/.test(f) && f !== "es.txt" || f === "fotos" || f === "propias") cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
   return { destino, id, version, ficheros: ficheros(destino).length };
 }
