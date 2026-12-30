@@ -38,10 +38,17 @@ Si falta algo, lo deja en `fr.falta.txt`: tradúcelo y **añádelo** a `fr.txt`.
 - Los nombres de personas, calles, playas y pueblos no se tocan. En árabe también van en letras latinas, para poder reconocerlos en un cartel. Tenerife y las islas, sí, en árabe.
 - Hay líneas que son trozos de una misma frase (un SMS con partes marcadas). Van seguidas en `es.txt`: tradúcelas pensando en cómo quedan juntas.
 - **Si el curso enseña un idioma**, lo que se aprende no se traduce: en un curso de español, la frase española se queda y se traduce lo que la explica. Si algo pierde el sentido en tu idioma (una pregunta sobre cómo se dice una palabra), deja la palabra en español y di que es español.
+  Decide **una sola vez, para los tres idiomas**, qué líneas se quedan en español (lo que hay que decir, oír, leer o elegir en español) y cuáles se traducen (títulos, instrucciones, explicaciones, preguntas). Si cada idioma lo decide por su cuenta, a uno le llega la frase española y a otro no.
+- En los demás cursos se traduce todo, también lo que dicen los personajes entre comillas.
+- En el fichero va solo la traducción: ni comentarios, ni «→ mejor así», ni puntos suspensivos en lugar del texto. La comprobación lo rechaza, y avisa de las líneas que siguen en español cuando los otros idiomas sí las traducen.
 - Si un ejercicio pide escribir o encontrar un texto exacto que no está en `es.txt` (un titular dentro de un código, por ejemplo), déjalo como está: si no, la corrección falla.
 - Las palabras de una sopa de letras: una sola palabra, de 12 letras como mucho.
 - Sin rayas largas (—).
 - Las opciones de una pregunta tienen que seguir pareciéndose en largo.
+
+## Repasarlas
+
+Con los tres hechos, repásalos con otros ojos: línea a línea, español y traducción juntos, buscando solo lo que está mal (dice otra cosa, pierde un «no», cambia una cifra, es de otra línea, se ha quedado en español). Hazlo en dos pasos: primero apunta **solo las claves** de las dudosas y después vuelve a traducir esas. Corregir a la vez que se busca es como se cuelan los comentarios dentro del texto.
 
 ## Al terminar los tres
 

@@ -161,6 +161,21 @@ test("iconos, mapas y documento", () => {
   assert.equal(aHtml("# A\n\n- uno\n  - dos\n- **tres**\n\n| a | b |\n|---|---|\n| 1 | 2 |"), "<h1>A</h1>\n<ul><li>uno<ul><li>dos</li></ul></li><li><strong>tres</strong></li></ul>\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>");
 });
 
+test("avisa de una traducción con comentarios dentro, rota o que se ha quedado en español", async () => {
+  const { revisarTraduccion } = await import("../herramientas/traducciones.mjs");
+  const { clave } = await import("../herramientas/lee.mjs");
+  const mira = (idioma, es, t, otras = []) => revisarTraduccion(new Map([[es, "x"]]), idioma, new Map([[clave(es), t]]), otras.map((o) => new Map([[clave(es), o]])));
+  const rota = (...a) => mira(...a).errores.length > 0, olvidada = (...a) => mira(...a).avisos.some((x) => x.includes("siguen en español"));
+  assert.ok(rota("en", "Listos para subir", "Ready to go up → Ready to upload"));
+  assert.ok(rota("fr", "Busca las parejas.", "..."));
+  assert.ok(rota("en", "Se guarda en la nevera", "Keep it in the 冰箱"));
+  assert.ok(rota("fr", "Se guarda en la nevera", "Se garde au ثلاجة"));
+  assert.ok(!rota("en", "Ajustes → Pantalla", "Settings → Display"));
+  assert.ok(!rota("ar", "Se guarda en la nevera", "يُحفظ في الثلاجة"));
+  assert.ok(olvidada("en", "«Buenas tardes, ¿cuántos son?»", "«Buenas tardes, ¿cuántos son?»", ["« Bonjour, vous êtes combien ? »", "«مساء الخير، كم عددكم؟»"]));
+  // Si los otros idiomas también lo dejan en español, es un nombre o lo que se aprende
+  assert.ok(!olvidada("en", "«Pregúntele a mi jefe.»", "«Pregúntele a mi jefe.»", ["« Pregúntele a mi jefe. »", "«أسأل مديري»"]));
+});
 test("las cifras de una traducción se comparan sin avisos falsos", async () => {
   const { revisarTraduccion } = await import("../herramientas/traducciones.mjs");
   const { clave } = await import("../herramientas/lee.mjs");

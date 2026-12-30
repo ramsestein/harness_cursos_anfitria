@@ -113,7 +113,7 @@ const ordenes = {
     if (r.errores.length) return falla(r.errores.join("\n"));
     if (!op.idioma) return t.escribirEspanol(carpeta, r.textos), di(`${join(carpeta, "es.txt")}: ${r.textos.size} textos`);
     const hechas = t.leerTraduccion(carpeta, op.idioma);
-    const x = t.revisarTraduccion(r.textos, op.idioma, hechas);
+    const x = t.revisarTraduccion(r.textos, op.idioma, hechas, t.idiomasDe(carpeta).filter((i) => i !== op.idioma).map((i) => t.leerTraduccion(carpeta, i)));
     lista("Errores", x.errores, "✗");
     lista("Avisos", x.avisos, "·");
     const falta = t.porTraducir(r.textos, hechas);

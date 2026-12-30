@@ -46,9 +46,20 @@ function mismas(t, d, idioma) {
   for (const n of [...es]) if (ar.includes(n)) { es.splice(es.indexOf(n), 1); ar.splice(ar.indexOf(n), 1); }
   return es.every((n) => n === "1" || n === "2" || (Number(n) <= 21 && /القرن|قرن/.test(d))) && (!ar.length || CON_LETRA.test(t));
 }
-/** Lo que se nota sin saber el idioma: lo que falta, lo que sobra y las marcas que se han perdido. */
-export function revisarTraduccion(textos, idioma, hechas) {
-  const [errores, avisos, iguales] = [[], [], []];
+// Quien repasa a veces deja su comentario dentro («… → mejor: …»), unos puntos en lugar del texto o letras de otro alfabeto
+const soloLetras = (t) => t.replace(/[^\p{L}\d]+/gu, "");
+const AJENAS = /[\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF\uFFFD]/, ARABES = /[\u0600-\u06FF]/;
+function rota(t, d, idioma) {
+  if (/→|=>/.test(d) && !/→|=>/.test(t)) return "lleva dentro una flecha, como de un comentario";
+  if (/^[^\p{L}\d]*(\.\.\.|…)[^\p{L}\d]*$/u.test(d) && /\p{L}{2}/u.test(t)) return "solo tiene puntos suspensivos";
+  if (AJENAS.test(d) && !AJENAS.test(t)) return "lleva letras de otro alfabeto";
+  if (idioma !== "ar" && ARABES.test(d) && !ARABES.test(t)) return "lleva letras árabes";
+  return null;
+}
+/** Lo que se nota sin saber el idioma: lo que falta, lo que sobra y las marcas que se han perdido. `otras` son las traducciones a los demás idiomas. */
+export function revisarTraduccion(textos, idioma, hechas, otras = []) {
+  const [errores, avisos, iguales, olvidos] = [[], [], [], []];
+  const vienen = otras.filter((o) => o.size);
   const claves = new Map([...textos].map(([t, donde]) => [clave(t), { t, donde }]));
   const faltan = [...claves].filter(([k]) => !hechas.has(k));
   if (faltan.length) errores.push(`${NOMBRES[idioma]}: faltan ${faltan.length} de ${claves.size} textos (${faltan.slice(0, 3).map(([k, x]) => `${k} «${x.t.slice(0, 40)}»`).join(", ")}…)`);
@@ -57,12 +68,18 @@ export function revisarTraduccion(textos, idioma, hechas) {
     if (d == null) continue;
     const donde = `${NOMBRES[idioma]} ${k} («${t.slice(0, 40)}»)`;
     for (const [marca, r] of [["**", /\*\*/g], ["`", /`/g], ["[…](…)", /\]\(/g]]) if (cuenta(t, r) !== cuenta(d, r)) errores.push(`${donde}: tiene que llevar las mismas marcas ${marca} que el español: «${d.slice(0, 80)}»`);
+    const mal = rota(t, d, idioma);
+    if (mal) errores.push(`${donde}: ${mal}: «${d.slice(0, 80)}»`);
+    // Si los demás idiomas sí lo traducen, no es un nombre ni un ejemplo de español: se ha olvidado
+    const olvidado = cuenta(t, /\p{L}{2,}/gu) >= 3 && (d === t || (idioma === "ar" && !ARABES.test(d))) && vienen.length > 0 && vienen.every((o) => o.has(k) && soloLetras(o.get(k)) !== soloLetras(t));
+    if (olvidado) olvidos.push(`${donde}`);
     if (!mismas(t, d, idioma)) avisos.push(`${donde}: las cifras no son las mismas: «${d.slice(0, 90)}»`);
     if (/[—–]/.test(d)) errores.push(`${donde}: lleva una raya larga: «${d.slice(0, 80)}»`);
     if (d.length > Math.max(30, t.length * 1.9)) avisos.push(`${donde}: es casi el doble de larga que en español: «${d.slice(0, 80)}»`);
     const letras = t.replace(/`[^`]*`|\([^)]*\)/g, "").split(/\s+/).filter((x) => /^[a-záéíóúñ]{3,}/i.test(x)).length;
-    if (idioma === "ar" ? letras > 2 && !/[\u0600-\u06FF]/.test(d) : letras > 4 && d === t) iguales.push(donde);
+    if (!olvidado) if (idioma === "ar" ? letras > 2 && !/[\u0600-\u06FF]/.test(d) : letras > 4 && d === t) iguales.push(donde);
   }
+  if (olvidos.length) avisos.push(`${NOMBRES[idioma]}: ${olvidos.length} textos siguen en español y en los otros idiomas están traducidos: ${olvidos.slice(0, 8).join(", ")}${olvidos.length > 8 ? "…" : ""}`);
   // En un curso de inglés, lo que ya está en inglés se queda como está
   if (iguales.length > 12) avisos.push(`${NOMBRES[idioma]}: ${iguales.length} textos están igual que en el original. Si el curso enseña un idioma, es normal; si no, faltan por traducir. Los primeros: ${iguales.slice(0, 5).join(", ")}`);
   else avisos.push(...iguales.map((x) => `${x}: está sin traducir`));
