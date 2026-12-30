@@ -16,9 +16,13 @@ import { HARNESS, PIEZAS as MOTOR } from "./rutas.mjs";
 import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./traducciones.mjs";
 
 /** En árabe, «922 28 29 24» saldría con los grupos al revés: se envuelve para que se lea igual que en español. */
-const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*\*{0,2}(?:[ \u00a0]?[%€])?\*{0,2}`;
-const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:[-–]\d+)+|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|km/h|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?![A-Za-z\u00c0-\u024f])`, "g");
-export const numerosDeIzquierda = (t) => t?.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`);
+const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*(?:/\d+(?![\d/]))?\*{0,2}(?:[ \u00a0]?[%€])?\*{0,2}`;
+const ENTRE = String.raw`(?: ?[+−×÷=] ?| / )`; // lo que va entre dos cifras de una cuenta
+const PARTE = String.raw`(?:\(${CIFRA}(?:${ENTRE}${CIFRA})+\)|${CIFRA})`; // una cifra o un paréntesis con su cuenta
+const POR = String.raw`(?:/[A-Za-z]{1,6}(?:[²³]|(?![A-Za-z\u00c0-\u024f])))`; // «km/h», «€/kg»
+const DE_IZQUIERDA = new RegExp(String.raw`${PARTE}(?:${ENTRE}${PARTE})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:[-–]\d+)+|(?<![A-Za-z])${CIFRA}${POR}|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?:${POR}|(?![A-Za-z\u00c0-\u024f]))`, "g");
+// Lo que va entre acentos graves es código: se copia tal cual y ya se pinta de izquierda a derecha con su CSS
+export const numerosDeIzquierda = (t) => t?.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`))).join("");
 
 /** Un texto como se lee en la pantalla: sin negritas, enlaces ni marcas de dirección. */
 const llano = (t) => String(t ?? "").replace(/[\u200e\u200f\u2066-\u2069]|\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();

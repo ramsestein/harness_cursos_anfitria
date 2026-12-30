@@ -89,6 +89,10 @@ test("en árabe, los teléfonos y las cuentas se leen de izquierda a derecha", (
   assert.equal(ve("و4 × 2,50 € = **10 €**."), "و[4 × 2,50 € = **10 €**].");
   assert.equal(ve("من 9:00 إلى 14:00، 20 €"), "من 9:00 إلى 14:00، 20 €");
   assert.equal(ve("العام الدراسي 2026-2027. من 0-3"), "العام الدراسي [2026-2027]. من [0-3]");
+  assert.equal(ve("المقام: 1/4 + 2/4 = 3/4."), "المقام: [1/4 + 2/4 = 3/4].");
+  assert.equal(ve("180 + (18 × 24) = 612 €"), "[180 + (18 × 24) = 612 €]");
+  assert.equal(ve("بسرعة 80 km/h، 3 €/kg"), "بسرعة [80 km/h]، [3 €/kg]");
+  assert.equal(ve("اكتب `=A1/B1` أو `print(4 / 2)`"), "اكتب `=A1/B1` أو `print(4 / 2)`");
   assert.equal(ve("تركت المدرسة في 3.º de ESO. هل"), "تركت المدرسة في [3.º de ESO]. هل");
 });
 
