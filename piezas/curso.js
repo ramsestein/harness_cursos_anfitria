@@ -755,7 +755,7 @@
       function ver(i) {
         const p = pasos[i];
         [...puntos.children].forEach((b, k) => (b.className = k === i ? "aqui" : k <= visto ? "bien" : ""));
-        dentro.replaceChildren(crear("div", { class: "paso-dentro entra-suave" }, crear("span", { class: "numero" }, String(i + 1)), p.foto ? imagen(p.foto, "foto-hito") : icono(p.icono, "enorme"), crear("div", {}, en(p.titulo, "h3"), parrafo(p.texto))));
+        dentro.replaceChildren(crear("div", { class: `paso-dentro entra-suave ${p.foto || p.icono ? "" : "solo-texto"}` }, crear("span", { class: "numero" }, String(i + 1)), p.foto ? imagen(p.foto, "foto-hito") : icono(p.icono, "enorme"), crear("div", {}, en(p.titulo, "h3"), parrafo(p.texto))));
         flechas.replaceChildren(boton("suave", () => ver(i - 1), L.atras), i + 1 < pasos.length ? boton("principal", () => ver(i + 1), L.siguiente) : "");
         flechas.firstChild.style.visibility = i ? "" : "hidden";
         if (i > visto) { visto = i; [...puntos.children].forEach((b, k) => k < i && (b.className = "bien")); }

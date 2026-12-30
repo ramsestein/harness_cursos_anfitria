@@ -408,6 +408,7 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 @media (min-width: 46rem) { .hito-dentro { grid-template-columns: 18rem minmax(0, 1fr); } .paso-dentro { grid-template-columns: 14rem minmax(0, 1fr); } }
 .paso { padding: 1.3rem; border: 3px solid var(--linea); border-radius: 1.5rem; background: #fff; color: var(--tinta); }
 .paso-dentro { position: relative; min-height: 11rem; }
+.paso-dentro.solo-texto { grid-template-columns: 1fr; min-height: 8rem; padding-inline-start: 3rem; } /* sin dibujo, el número no tapa el título */
 .numero { position: absolute; top: -.4rem; inset-inline-start: -.4rem; z-index: 1; display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--sol); font-weight: 900; font-size: 1.3rem; }
 
 /* ── lista, plan, formulario ── */
