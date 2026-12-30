@@ -387,6 +387,8 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 .apuesta { font-size: clamp(2.2rem, 9vw, 3.4rem); font-weight: 900; line-height: 1.1; }
 .bandera { position: absolute; top: 0; padding: .1rem .7rem; border-radius: .7rem; background: var(--verde); color: #fff; font-weight: 900; white-space: nowrap; transform: translateX(-50%); animation: suave .3s; }
 [dir=rtl] .bandera { transform: translateX(50%); }
+/* Un rótulo en español dentro de un dibujo («10 días hábiles») */
+[dir=rtl] svg text { unicode-bidi: plaintext; }
 
 /* ── linea, pasos ── */
 .via { display: flex; gap: .2rem; overflow-x: auto; padding: .5rem .2rem 1rem; }

@@ -79,15 +79,17 @@
         resto = resto.slice(m.index + m[0].length);
       }
     };
+    // En árabe, una frase que se queda en español va entera de izquierda a derecha: si no, el punto y las cifras saltan al otro lado
+    const lado = (s, e) => (RTL && /\p{Script=Latin}{2}/u.test(s) && !/\p{Script=Arabic}/u.test(s) ? e.appendChild(crear("bdi", { dir: "ltr" })) : e);
     let lista = null;
     String(t).split("\n").forEach((linea, i, todas) => {
       if (/^\s*[-•] /.test(linea)) {
         lista ??= donde.appendChild(crear("ul", { class: "lista" }));
-        return trozo(linea.replace(/^\s*[-•] /, ""), lista.appendChild(crear("li")));
+        return trozo(linea.replace(/^\s*[-•] /, ""), lado(linea, lista.appendChild(crear("li"))));
       }
       lista = null;
       if (i && !/^\s*[-•] /.test(todas[i - 1])) donde.append(crear("br"));
-      trozo(linea, donde);
+      trozo(linea, lado(linea, donde));
     });
     return donde;
   }

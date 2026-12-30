@@ -88,6 +88,7 @@ test("en árabe, los teléfonos y las cuentas se leen de izquierda a derecha", (
   assert.equal(ve("100 − 40 = 60"), "[100 − 40 = 60]");
   assert.equal(ve("و4 × 2,50 € = **10 €**."), "و[4 × 2,50 € = **10 €**].");
   assert.equal(ve("من 9:00 إلى 14:00، 20 €"), "من 9:00 إلى 14:00، 20 €");
+  assert.equal(ve("تركت المدرسة في 3.º de ESO. هل"), "تركت المدرسة في [3.º de ESO]. هل");
 });
 
 test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 120_000 }, async () => {
@@ -120,6 +121,20 @@ test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 1
   assert.deepEqual(otra.hojas, v.hojas);
   assert.deepEqual(otra.fallos, []);
   assert.equal(otra.paginas - otra.sinCambios, suyas.length);
+});
+
+test("en árabe, una frase que se queda en español va entera de izquierda a derecha", { timeout: 60_000 }, async () => {
+  const c = copia(), { navegador, servir } = await import("../herramientas/navegador.mjs");
+  for (const i of ["fr", "en"]) rmSync(join(c, `${i}.txt`), { force: true });
+  traducir(c, "ar", (t) => (t.length % 2 ? t : `م ${t}`)); // la mitad, sin traducir
+  const { salida } = await construir(c), casa = await servir(salida), nav = await navegador();
+  try {
+    const pag = await nav.newPage();
+    await pag.goto(`${casa.url}/01-antes-de-salir/1-la-bolsa.ar.html`);
+    const x = await pag.$$eval(".lee", (l) => l.filter((e) => /\p{L}{2}/u.test(e.textContent) && !e.querySelector("ul, br")).map((e) => [/\p{Script=Arabic}/u.test(e.textContent), !!e.querySelector("bdi[dir=ltr]")]));
+    assert.ok(x.some(([ar]) => ar) && x.some(([ar]) => !ar));
+    for (const [ar, izquierda] of x) assert.equal(izquierda, !ar);
+  } finally { await nav.close(); casa.cerrar?.(); }
 });
 
 test("avisa de los rótulos de un dibujo que no se leen o que en árabe se montan", { timeout: 60_000 }, async () => {
