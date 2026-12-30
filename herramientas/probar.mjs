@@ -17,7 +17,7 @@ const MINIATURA = { movil: [234, 468], ordenador: [472, 304] };
 
 const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
 /** Súbelo cuando la prueba mire algo nuevo: así se repite en los cursos que ya habían salido bien. */
-const VERSION = "4";
+const VERSION = "5";
 /** Un resumen de las páginas de un capítulo y de todo lo que usan: si cambia una letra o un dibujo, cambia. */
 function huella(salida, paginas) {
   const h = createHash("sha1").update(VERSION);
@@ -97,6 +97,17 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
         for (const x of p.querySelectorAll("img")) if (!x.naturalWidth) pasa.push(`no se ve la imagen ${x.getAttribute("src")}`);
         // Texto cortado dentro de su caja
         for (const e of p.querySelectorAll("button, figcaption, .cosa, .bocadillo, td, th, .dicho, .significa, .telefonos span, .monton figure")) if (e.offsetParent && !e.closest(".via, .girar, .naipe") && (e.scrollWidth > e.clientWidth + 2) && getComputedStyle(e).overflow !== "auto") pasa.push(`texto cortado: «${e.innerText.slice(0, 40)}»`);
+        // Texto que casi no se distingue del fondo. Las piezas propias no cuentan: algunas enseñan un cartel mal hecho a propósito
+        const nums = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+        const luz = (c) => { const [r, g, b] = c.map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        for (const e of p.querySelectorAll("*")) {
+          if (e.closest("svg, .propio, .solo-lector, .con-foto, [disabled]") || !e.offsetParent || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+          let f = null;
+          for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x), c = nums(s.backgroundColor); if (s.backgroundImage !== "none") break; if (c.length === 3 || c[3] > 0.9) { f = c; break; } }
+          if (!f) continue;
+          const [a, b] = [luz(nums(getComputedStyle(e).color).slice(0, 3)), luz(f.slice(0, 3))].sort((x, y) => y - x);
+          if ((a + 0.05) / (b + 0.05) < 2) pasa.push(`casi no se lee sobre su fondo: «${e.textContent.trim().slice(0, 40)}»`);
+        }
         return { pasa: [...new Set(pasa)].slice(0, 4), alto: p.scrollHeight / caja.clientHeight, titulo: p.querySelector("h1, h2")?.innerText ?? "", fuentes: p.classList.contains("fuentes") };
       }, i);
       for (const x of visto.pasa) mal(`pantalla ${i} («${visto.titulo.slice(0, 40)}»): ${x}`);

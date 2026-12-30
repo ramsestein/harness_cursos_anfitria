@@ -320,6 +320,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 .bocadillo.yo { justify-self: end; background: var(--mar); color: #fff; border-end-end-radius: .2rem; }
 .bocadillo.yo.mal { background: #8a5a5d; }
 .bocadillo.cuenta { max-width: 100%; justify-self: center; background: none; font-style: italic; font-weight: 700; text-align: center; color: var(--gris); }
+:is(.mar, .marino, .rojo, .verde) .bocadillo.cuenta { color: #fff; }
 .pie-charla { display: grid; gap: .6rem; }
 .pie-charla > :is(.principal, .suave) { justify-self: end; }
 @media (min-width: 46rem) {
