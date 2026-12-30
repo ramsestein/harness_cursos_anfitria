@@ -153,6 +153,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`. Solo si se llama `icono` (o `logo`): con otro nombre, o en una lista de nombres, no se encuentra. Un campo `personaje: { quien, nombre }` también llega con sus caras.
 - **Los rótulos de un dibujo se leen en un móvil sin acercarse**: con un `viewBox` de 320 de ancho, `font-size` de 14 o más. Si no cabe, una palabra más corta o el rótulo fuera del dibujo; el francés ocupa un tercio más. Un texto de adorno (la marca de un bote) lleva `aria-hidden="true"`.
 - **En un curso que enseña una lengua**, lo que se aprende se dice con `Curso.decirEn(frase, "es")`, nunca con `Curso.idioma`: la voz francesa no sabe leer español. Y sus letras, sílabas y frases van en una caja con `direction: ltr`: en la página en árabe, sin eso, «ma + r» se ve «r + ma» y el punto sale delante.
+- **Una cuenta que escribe tu código** (`3 × 4 = 12`) va en un elemento con `dir="ltr"`: en la página en árabe, sin eso, se ve «12 = 4 × 3». Las que están en los `textos` o en el `html` ya salen bien solas.
 - **Cada `<text>` lleva `text-anchor="middle"`** y su `x` en el centro del hueco. Sin eso, en árabe se escribe hacia el otro lado y se monta en lo que tenga delante. `probar` avisa de las dos cosas.
 - Cada explicación se dice una vez: o en una línea de estado con `aria-live="polite"` o con `decir`, no en las dos.
 - `html` sobra si lo pinta todo el `js`.

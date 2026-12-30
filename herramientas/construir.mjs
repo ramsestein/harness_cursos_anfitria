@@ -17,7 +17,7 @@ import { idiomasDe, leerTraduccion, revisarTraduccion, traductor } from "./tradu
 
 /** En árabe, «922 28 29 24» saldría con los grupos al revés: se envuelve para que se lea igual que en español. */
 const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*\*{0,2}(?:[ \u00a0]?[%€])?\*{0,2}`;
-const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:-\d+){2,}|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|km/h|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?![A-Za-z\u00c0-\u024f])`, "g");
+const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:[-–]\d+)+|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|km/h|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?![A-Za-z\u00c0-\u024f])`, "g");
 export const numerosDeIzquierda = (t) => t?.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`);
 
 /** Un texto como se lee en la pantalla: sin negritas, enlaces ni marcas de dirección. */
@@ -121,7 +121,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
       return [k, pasar(x, tr, animos, libre ?? (k === "propio" && x.datos ? nombresDe(x) : null))];
     }));
   }
-  const pantalla = (s, tr) => {
+  const pantalla = (s, tr, arabe = false) => {
     const pieza = piezaDe(s);
     const animos = new Set(["normal", ...animosDe(s), ...(s.dialogo ? ["contento", "serio"] : [])]);
     // «vale» se traduce en los formularios, pero no en lo que se escribe tal cual
@@ -130,6 +130,8 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
     if (s.escribir) listo.escribir.forEach((r, i) => (r.vale = s.escribir[i].vale));
     if (s.frases) listo.frases.frases.forEach((f, i) => (f.frase = s.frases.frases[i].frase));
     if (s.propio?.css) listo.propio.css = undefined;
+    // Las cuentas escritas en el html de una pieza propia, igual que las de los textos: solo lo que va entre etiquetas
+    if (arabe && s.propio?.html) listo.propio.html = s.propio.html.replace(/>([^<>{}]*\d[^<>{}]*)</g, (_, x) => `>${numerosDeIzquierda(x)}<`);
     if (s.propio?.textos) listo.propio.textos = Object.fromEntries(Object.entries(s.propio.textos).map(([k, t]) => [k, tr(t)]));
     // Los dibujos que una pieza propia nombra por su ruta también van con el curso
     for (const [, n] of `${s.propio?.html ?? ""}${s.propio?.js ?? ""}`.matchAll(/comun\/i\/([a-z0-9-]+)\.svg/g)) if (hayIcono(n)) icono(n);
@@ -165,7 +167,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
         };
         const dato = {
           idioma: i,
-          pantallas: p.pantallas.map((s) => pantalla(s, tr)),
+          pantallas: p.pantallas.map((s) => pantalla(s, tr, i === "ar")),
           final: pasar(p.final ?? {}, tr, []),
           ...(suyos.size && idiomas.length && { lengua: { idioma: curso.ensena, textos: [...suyos] } }),
           avisos: Object.fromEntries([...new Set(p.pantallas.map((s) => s.aviso?.tipo).filter(Boolean))].map((t) => [AVISOS[t], icono(AVISOS[t])])),
