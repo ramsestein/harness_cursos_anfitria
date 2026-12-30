@@ -17,7 +17,27 @@ const MINIATURA = { movil: [234, 468], ordenador: [472, 304] };
 
 const grupo = ({ c, idioma, ancho }) => `${idioma}-${ancho}-${c}`;
 /** Súbelo cuando la prueba mire algo nuevo: así se repite en los cursos que ya habían salido bien. */
-const VERSION = "5";
+const VERSION = "6";
+/** Los rótulos de los dibujos de una pieza propia: que se lean en un móvil y que en árabe no se escriban hacia el otro lado. */
+const rotulos = (n) => {
+  const chicos = [], alReves = [], html = document.documentElement, antes = html.dir;
+  for (const e of document.querySelectorAll(".pantalla")[n].querySelectorAll('.propio svg text:not([aria-hidden="true"])')) {
+    const dice = e.textContent.trim().slice(0, 30);
+    if (!/[\p{L}\d]/u.test(dice)) continue;
+    // El tamaño con que se ve, no el que pone: el dibujo se encoge o se agranda con su caja
+    const m = e.getScreenCTM(), t = m ? parseFloat(getComputedStyle(e).fontSize) * Math.hypot(m.a, m.b) : 0;
+    if (t > 0 && t < 10.9) chicos.push(`«${dice}» (${t.toFixed(0)} px)`);
+    html.dir = "rtl"; // como estará en árabe
+    const s = getComputedStyle(e);
+    if (s.direction === "rtl" && s.textAnchor !== "middle") alReves.push(`«${dice}»`);
+    html.dir = antes;
+  }
+  const lista = (l) => [...new Set(l)].slice(0, 6).join(", ");
+  return [
+    chicos.length && `no se leen estos rótulos del dibujo: ${lista(chicos)}. Que se vean a 13 px o más: letra mayor, palabra más corta o el rótulo fuera del dibujo. Si es un adorno que no hace falta leer, ponle aria-hidden="true" a su <text>`,
+    alReves.length && `en árabe, estos rótulos del dibujo se escribirán hacia el otro lado y se montarán en lo que tengan delante: ${lista(alReves)}. Pon text-anchor="middle" en su <text> y la x en el centro de su hueco`,
+  ].filter(Boolean);
+};
 /** Un resumen de las páginas de un capítulo y de todo lo que usan: si cambia una letra o un dibujo, cambia. */
 function huella(salida, paginas) {
   const h = createHash("sha1").update(VERSION);
@@ -127,6 +147,7 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
         // Pulsa los botones por código, así que hay que mirar que también se vean, y que no salga un hueco sin rellenar
         const raro = await pide(`(() => { const c = document.querySelectorAll(".pantalla")[${i - 1}].querySelector(".propio"); const r = c.getBoundingClientRect(); if (r.height < 30 || r.width < 30) return "la pieza propia no ocupa sitio: no se ve"; const b = [...c.querySelectorAll("button, svg, canvas")].find((x) => { const s = getComputedStyle(x); if (x.closest("svg, button") !== x && x.parentElement.closest("svg, button")) return false; if (x.hidden || x.closest("[hidden]") || s.display === "none" || !x.isConnected || !c.checkVisibility() || (x.checkVisibility && !x.checkVisibility())) return false; const q = x.getBoundingClientRect(); return q.width < 2 || q.height < 2; }); if (b) return "en la pieza propia hay un " + b.tagName.toLowerCase() + " sin tamaño: no se ve"; const t = /\\b(undefined|NaN)\\b|\\[object Object\\]/.exec(c.innerText); return t ? "la pieza propia enseña «" + t[0] + "»" : ""; })()`);
         if (raro) mal(`pantalla ${i}: ${raro}`);
+        if (idioma === "es") for (const x of await pide(`(${rotulos})(${i - 1})`)) mal(`pantalla ${i}: ${x}`);
         if (idioma === "es") fotos[`${idioma}-${ancho}-${c}`][`${f}-${String(i).padStart(2, "0")}-jugada`] = await reducida();
       }
     }

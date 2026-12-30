@@ -122,6 +122,19 @@ test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 1
   assert.equal(otra.paginas - otra.sinCambios, suyas.length);
 });
 
+test("avisa de los rótulos de un dibujo que no se leen o que en árabe se montan", { timeout: 60_000 }, async () => {
+  const c = copia(), rotulo = (mas, clave) => `<text x='160' y='40' font-size='16' ${mas}>{{${clave}}}</text>`;
+  const f = join(c, "03-para-programar.yaml");
+  const dibujo = `<svg viewBox='0 0 320 100' width='100%'>${rotulo("text-anchor='middle'", "bien")}${rotulo("text-anchor='middle' style='font-size:8px'", "chico")}${rotulo("", "suelto")}${rotulo("style='font-size:4px' aria-hidden='true'", "adorno")}</svg>`;
+  writeFileSync(f, readFileSync(f, "utf8").replace("textos: { pulsa:", "textos: { bien: Se lee, chico: Letra chica, suelto: Sin ancla, adorno: Marca, pulsa:").replace('html: "<button', `html: "${dibujo}<button`));
+  for (const i of ["fr", "en", "ar"]) rmSync(join(c, `${i}.txt`)); // en español basta para saberlo
+  await construir(c);
+  const { fallos } = await probar(c);
+  assert.equal(fallos.length, 2, fallos.join("\n"));
+  assert.match(fallos[0], /no se leen estos rótulos del dibujo: «Letra chica» \(\d px\)\./);
+  assert.match(fallos[1], /en árabe, estos rótulos .*: «Sin ancla»\./);
+});
+
 test("se publica con sus fuentes, y una versión publicada no se pisa", async () => {
   const c = copia();
   await construir(c);

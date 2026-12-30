@@ -148,6 +148,9 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 - **¿La misma pieza en varias pantallas?** Escribe su código una vez en `propias/simulador.js` (y `.css`) y pon `usa: simulador` en cada `propio`: llega delante de lo que lleve en `js`. El `css` de una pieza solo vale en su pestaña, y con `usa` va a todas.
 - **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` se traduce solo si es igual que otra frase del curso. Los nombres que usa el código (`clave: comida`) no cambian, aunque también se lean en otro sitio; aun así, es más seguro que no sean una palabra: `k1`.
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`. Solo si se llama `icono` (o `logo`): con otro nombre, o en una lista de nombres, no se encuentra. Un campo `personaje: { quien, nombre }` también llega con sus caras.
+- **Los rótulos de un dibujo se leen en un móvil sin acercarse**: con un `viewBox` de 320 de ancho, `font-size` de 14 o más. Si no cabe, una palabra más corta o el rótulo fuera del dibujo; el francés ocupa un tercio más. Un texto de adorno (la marca de un bote) lleva `aria-hidden="true"`.
+- **Cada `<text>` lleva `text-anchor="middle"`** y su `x` en el centro del hueco. Sin eso, en árabe se escribe hacia el otro lado y se monta en lo que tenga delante. `probar` avisa de las dos cosas.
+- Cada explicación se dice una vez: o en una línea de estado con `aria-live="polite"` o con `decir`, no en las dos.
 - `html` sobra si lo pinta todo el `js`.
 - `prueba` es código que la resuelve con las respuestas buenas, para que `probar` la juegue. Tiene lo mismo y además `await toca("texto del botón")` y `await espera(ms)`. Ponla siempre.
 - **Tus clases, con un prefijo tuyo** (`cv-nombre`, no `nombre`): las del curso ya usan palabras corrientes y chocarían.
