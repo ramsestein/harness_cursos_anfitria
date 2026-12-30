@@ -20,6 +20,9 @@ const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*\*{0,2}(?:[ \u00a0]?[%€])?\*{0,
 const DE_IZQUIERDA = new RegExp(String.raw`${CIFRA}(?: ?[+−×÷=] ?${CIFRA})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:-\d+){2,}|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|km/h|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?![A-Za-z\u00c0-\u024f])`, "g");
 export const numerosDeIzquierda = (t) => t?.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`);
 
+/** Un texto como se lee en la pantalla: sin negritas, enlaces ni marcas de dirección. */
+const llano = (t) => String(t ?? "").replace(/[\u200e\u200f\u2066-\u2069]|\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();
+
 export class CursoConErrores extends Error {
   constructor(errores) {
     super(`${errores.length} errores:\n${errores.map((e) => `  ✗ ${e}`).join("\n")}`);
@@ -155,11 +158,16 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
       if (sql && !puestos.has("sql")) puestos.add("sql"), copyFileSync(join(HARNESS, "node_modules/sql.js/dist/sql-asm.js"), join(comun, "sql.js"));
       if (suyas.includes('"codigo"')) copyFileSync(join(MOTOR, "codigo.js"), join(comun, "codigo.js"));
       for (const i of ["es", ...idiomas]) {
-        const tr = traduce[i];
+        const suyos = new Set(); // en un curso de idiomas, lo que se queda igual en todas las traducciones es lo que se aprende
+        const tr = !curso.ensena || curso.ensena === i ? traduce[i] : (t) => {
+          if (/\p{L}/u.test(t ?? "") && idiomas.every((x) => llano(traduce[x](t)) === llano(t))) suyos.add(llano(t));
+          return traduce[i](t);
+        };
         const dato = {
           idioma: i,
           pantallas: p.pantallas.map((s) => pantalla(s, tr)),
           final: pasar(p.final ?? {}, tr, []),
+          ...(suyos.size && idiomas.length && { lengua: { idioma: curso.ensena, textos: [...suyos] } }),
           avisos: Object.fromEntries([...new Set(p.pantallas.map((s) => s.aviso?.tipo).filter(Boolean))].map((t) => [AVISOS[t], icono(AVISOS[t])])),
           ...(ultima && { fuentes: { fecha: curso.revisado, fuentes: curso.fuentes, creditos: unicos([...creditosUsados, ...dibujos]).map(({ texto, url }) => ({ texto, url })) } }),
         };

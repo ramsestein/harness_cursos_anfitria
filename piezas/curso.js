@@ -125,11 +125,39 @@
       if (Voz.hay) speechSynthesis.cancel();
       for (const e of document.querySelectorAll(".leyendo")) e.classList.remove("leyendo");
     },
+    /** En un curso de idiomas, lo que se aprende lo lee una voz de esa lengua y el resto, la de la página. */
+    porVoces(x) {
+      const sale = [], suyo = new Set(P.lengua.textos), limpio = (t) => t.replace(/[\u200e\u200f\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim();
+      const mete = (t, idioma) => {
+        const u = sale.at(-1);
+        if (!/[\p{L}\d]/u.test(t)) return u && (u.t += t.trim());
+        if (u?.idioma === idioma) u.t += ` ${t.trim()}`;
+        else sale.push({ t: t.trim(), idioma });
+      };
+      const frase = (t) => {
+        if (suyo.has(limpio(t))) return mete(t, P.lengua.idioma);
+        const latin = P.idioma === "ar" ? /([\p{Script=Latin}¿¡][\p{Script=Latin}\d\s,.;:¿?¡!'’-]*)/u : /(«[^»]*»)/;
+        t.split(latin).forEach((p, i) => p && mete(p, i % 2 && (P.idioma === "ar" || suyo.has(limpio(p.slice(1, -1)))) ? P.lengua.idioma : P.idioma));
+      };
+      const anda = (n) => {
+        if (n.nodeType === 3) return frase(n.data);
+        if (n.nodeType !== 1 || n.getAttribute("aria-hidden") === "true" || getComputedStyle(n).display === "none") return;
+        const t = n.innerText ?? n.textContent;
+        if (n.dataset?.idioma) mete(t, n.dataset.idioma);
+        else if (suyo.has(limpio(t))) mete(t, P.lengua.idioma);
+        else n.childNodes.forEach(anda);
+      };
+      if (typeof x === "string") frase(sinMarcas(x));
+      else if (x.dataset.dice) frase(x.dataset.dice);
+      else anda(x);
+      return sale;
+    },
     /** Lee cada trozo y lo va marcando. Los trozos son textos o elementos. */
-    decir(trozos, { idioma = P.idioma, lento = false } = {}) {
+    decir(trozos, { idioma: pedido, lento = false } = {}) {
+      const idioma = pedido ?? P.idioma;
       Voz.callar();
       const mio = Voz.turno;
-      const cola = trozos.map((x) => (typeof x === "string" ? { t: sinMarcas(x), idioma } : { t: (x.dataset.dice ?? x.innerText ?? x.textContent).trim(), e: x, idioma: x.closest("[data-idioma]")?.dataset.idioma ?? idioma })).filter((x) => x.t);
+      const cola = trozos.flatMap((x) => (P.lengua && !pedido ? Voz.porVoces(x).map((y) => ({ ...y, e: typeof x === "string" ? null : x })) : typeof x === "string" ? { t: sinMarcas(x), idioma } : { t: (x.dataset.dice ?? x.innerText ?? x.textContent).trim(), e: x, idioma: x.closest("[data-idioma]")?.dataset.idioma ?? idioma })).filter((x) => x.t);
       (function sigue() {
         const x = cola.shift();
         if (!x || mio !== Voz.turno) return;
@@ -1075,7 +1103,8 @@
       const letras = (p) => [...p.toLocaleUpperCase(P.idioma).normalize("NFC").replace(/[\s\-'’]/g, "").replace(/[ًٌٍَُِّْ]/g, "")];
       const lista = palabras.map((p) => ({ p, l: letras(p) }));
       const n = Math.max(lado ?? 8, ...lista.map((x) => x.l.length + 1));
-      const relleno = P.idioma === "ar" ? [..."ابتثجحخدذرزسشصضطظعغفقكلمنهوي"] : [..."AABCDEEFGHIILMNOOPRSTUV"];
+      const arabe = lista.some((w) => /\p{Script=Arabic}/u.test(w.p)); // en un curso de español, las palabras siguen en español
+      const relleno = arabe ? [..."ابتثجحخدذرزسشصضطظعغفقكلمنهوي"] : [..."AABCDEEFGHIILMNOOPRSTUV"];
       const DIR = [[0, 1], [1, 0], [1, 1]];
       let celdas;
       function repartir() {
@@ -1083,7 +1112,7 @@
         for (const w of [...lista].sort((a, b) => b.l.length - a.l.length)) {
           let ok = false;
           for (let k = 0; k < 300 && !ok; k++) {
-            const [df, dc] = azar(DIR);
+            const [df, dc] = arabe && /\p{Script=Latin}/u.test(w.p) ? [1, 0] : azar(DIR);
             const [f, c] = [Math.floor(Math.random() * (n - df * (w.l.length - 1))), Math.floor(Math.random() * (n - dc * (w.l.length - 1)))];
             if (w.l.every((x, i) => [null, x].includes(celdas[f + df * i]?.[c + dc * i] ?? (celdas[f + df * i]?.[c + dc * i] === null ? null : "")))) {
               w.l.forEach((x, i) => (celdas[f + df * i][c + dc * i] = x));
@@ -1098,7 +1127,7 @@
       for (let i = 0; i < 50 && !repartir(); i++);
       let primera = null;
       const mapa = {};
-      const tabla = crear("div", { class: "sopa" });
+      const tabla = crear("div", { class: "sopa", dir: arabe ? "rtl" : "ltr" });
       tabla.style.setProperty("--n", n);
       const chapas = lista.map((w) => crear("li", { class: "lee" }, w.p));
       celdas.forEach((fila, f) => fila.forEach((x, c) => {

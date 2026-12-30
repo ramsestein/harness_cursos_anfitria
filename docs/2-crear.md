@@ -59,6 +59,8 @@ preguntas:                        # 12 o más: el test enseña 4 al azar
 
 Todo lo que se escribe se puede escuchar: el botón del altavoz lee cada pantalla en el idioma elegido, y empieza apagado. No hay que hacer nada; solo escribir frases que suenen bien en voz alta.
 
+En un curso que enseña una lengua, pon `ensena: es` (o `en`, `fr`, `ar`) en `curso.yaml`: lo que se queda igual en todas las traducciones es lo que se aprende, y lo lee siempre una voz de esa lengua.
+
 Lleva `titulo`, `texto` o los dos, y **como mucho una pieza**. Además puede llevar:
 
 | Campo | Qué hace |
@@ -140,6 +142,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 | `boton(clase, alPulsar, …hijos)` | Un botón. Clases: `opcion`, `principal`, `suave` |
 | `texto(frase, donde)` | Pone una frase con sus **negritas** y enlaces dentro de `donde` |
 | `respuesta()` y `decir(donde, …trozos)` | El hueco para contestar, y decir algo en él: se ve, se anuncia y se lee en voz alta |
+| `decirEn(frase, idioma, despacio)` | La dice con la voz de ese idioma aunque el altavoz esté apagado: para un botón «Oír» |
 | `siNo(bien)` | «¡Eso es!» o «Casi», en su idioma |
 | `icono(ruta)` | Un dibujo |
 | `barajar(lista)`, `espera(ms)`, `animar(elemento, clase)` | Desordenar, esperar y repetir una animación (`tiembla`, `llega`) |
@@ -149,6 +152,7 @@ Dentro de `js` tienes `caja` (el elemento), `textos`, `datos` y `fin()`, que se 
 - **Todo lo que se lee va en `textos`**, para poder traducirlo; en el HTML se pone con `{{nombre}}`. Lo que se escriba en `datos` se traduce solo si es igual que otra frase del curso. Los nombres que usa el código (`clave: comida`) no cambian, aunque también se lean en otro sitio; aun así, es más seguro que no sean una palabra: `k1`.
 - En `datos`, un campo `icono: nombre` llega convertido en su ruta, listo para `Curso.icono(…)`. Solo si se llama `icono` (o `logo`): con otro nombre, o en una lista de nombres, no se encuentra. Un campo `personaje: { quien, nombre }` también llega con sus caras.
 - **Los rótulos de un dibujo se leen en un móvil sin acercarse**: con un `viewBox` de 320 de ancho, `font-size` de 14 o más. Si no cabe, una palabra más corta o el rótulo fuera del dibujo; el francés ocupa un tercio más. Un texto de adorno (la marca de un bote) lleva `aria-hidden="true"`.
+- **En un curso que enseña una lengua**, lo que se aprende se dice con `Curso.decirEn(frase, "es")`, nunca con `Curso.idioma`: la voz francesa no sabe leer español. Y sus letras, sílabas y frases van en una caja con `direction: ltr`: en la página en árabe, sin eso, «ma + r» se ve «r + ma» y el punto sale delante.
 - **Cada `<text>` lleva `text-anchor="middle"`** y su `x` en el centro del hueco. Sin eso, en árabe se escribe hacia el otro lado y se monta en lo que tenga delante. `probar` avisa de las dos cosas.
 - Cada explicación se dice una vez: o en una línea de estado con `aria-live="polite"` o con `decir`, no en las dos.
 - `html` sobra si lo pinta todo el `js`.

@@ -137,6 +137,28 @@ test("en árabe, una frase que se queda en español va entera de izquierda a der
   } finally { await nav.close(); casa.cerrar?.(); }
 });
 
+test("en un curso de idiomas, lo que se aprende lo lee una voz de esa lengua", { timeout: 60_000 }, async () => {
+  const c = copia(), { navegador, servir } = await import("../herramientas/navegador.mjs");
+  cambia(c, "curso.yaml", "acceso: abierto", "acceso: abierto\nensena: es");
+  for (const i of ["fr", "en", "ar"]) traducir(c, i, (t) => (t.length % 2 ? t : `${{ fr: "F", en: "E", ar: "م" }[i]} ${t}`)); // la mitad es lo que se aprende
+  const { salida } = await construir(c), casa = await servir(salida), nav = await navegador();
+  try {
+    const pag = await nav.newPage();
+    await pag.addInitScript(() => {
+      window.dicho = [];
+      Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => ["es-ES", "fr-FR"].map((lang) => ({ lang, name: lang })), cancel() {}, speak: (u) => (window.dicho.push([u.lang, u.text]), setTimeout(() => u.onend(), 1)) } });
+      window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    });
+    await pag.goto(`${casa.url}/01-antes-de-salir/1-la-bolsa.fr.html`);
+    await pag.locator(".mando-voz[aria-pressed]").click();
+    await pag.waitForFunction(() => window.dicho.length > 1);
+    await pag.waitForTimeout(200);
+    const dicho = await pag.evaluate(() => window.dicho);
+    assert.ok(dicho.some(([v]) => v === "es-ES") || dicho.some(([v]) => v === "fr-FR"));
+    for (const [voz, t] of dicho) assert.equal(voz, t.startsWith("F ") ? "fr-FR" : "es-ES", t);
+  } finally { await nav.close(); casa.cerrar?.(); }
+});
+
 test("avisa de los rótulos de un dibujo que no se leen o que en árabe se montan", { timeout: 60_000 }, async () => {
   const c = copia(), rotulo = (mas, clave) => `<text x='160' y='40' font-size='16' ${mas}>{{${clave}}}</text>`;
   const f = join(c, "03-para-programar.yaml");

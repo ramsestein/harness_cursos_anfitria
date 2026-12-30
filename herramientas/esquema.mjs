@@ -272,6 +272,7 @@ export const CAPITULO = obj({
 export const CURSO = obj({
   id: fijo(40), "version?": numero(1, 9999), titulo: texto(110), resumen: texto(190), descripcion: texto(2500),
   tematicas: lista(fijo(40), 1, 5), acceso: uno("abierto", "cerrado"), "espacio?": uno("todos", "equipo", "premium"), "precio?": numero(0.5, 9999), horas: numero(0.1, 100), "salida_rapida?": si,
+  "ensena?": uno("es", "en", "fr", "ar"), // la lengua que se aprende en el curso: lo que no se traduce lo lee una voz de esa lengua
   portada: obj({ "foto?": foto, "icono?": icono, "color?": uno("mar", "marino", "sol", "rojo", "verde", "arena") }),
   capitulos: lista(fijo(60), 1, 20), "examen?": numero(3, 30),
   fuentes: lista(obj({ titulo: fijo(200), "url?": fijo(400), "fecha?": fijo(40) }), 1, 80),
