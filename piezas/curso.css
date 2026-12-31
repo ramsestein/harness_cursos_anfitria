@@ -297,7 +297,7 @@ ul.lista, ol.lista { padding-inline-start: 1.3rem; }
 .cuenta > * + * { margin-top: .5rem; }
 .explorar .cuenta { min-height: 7rem; }
 .escena { aspect-ratio: 16 / 11; border-radius: 1.5rem; overflow: hidden; background: linear-gradient(var(--pared, #cfe6ee) 68%, var(--suelo, #c9a77a) 68%); }
-.escena.cocina { --pared: #fff1cc; --suelo: #d8b78c; } .escena.bano { --pared: #d5edf5; --suelo: #a9c9d6; } .escena.dormitorio { --pared: #e6dff5; --suelo: #c8a988; } .escena.salon { --pared: #ffe3d2; --suelo: #b98d62; } .escena.calle { --pared: #bfe4f3; --suelo: #9aa2ad; } .escena.almacen { --pared: #e3e8ef; --suelo: #a7afbc; } .escena.huerto { --pared: #bfe4f3; --suelo: #8a6b46; } .escena.oficina { --pared: #e4ecf5; --suelo: #b7a48b; } .escena.consulta { --pared: #e2f3ee; --suelo: #b9ccd1; } .escena.playa { --pared: #a9dff0; --suelo: #f4dd9f; } .escena.clase { --pared: #dcebdc; --suelo: #c7a77d; }
+.escena.cocina { --pared: #fff1cc; --suelo: #d8b78c; } .escena.lupa { --pared: #e4f3f8; --suelo: #e4f3f8; } .escena.bano { --pared: #d5edf5; --suelo: #a9c9d6; } .escena.dormitorio { --pared: #e6dff5; --suelo: #c8a988; } .escena.salon { --pared: #ffe3d2; --suelo: #b98d62; } .escena.calle { --pared: #bfe4f3; --suelo: #9aa2ad; } .escena.almacen { --pared: #e3e8ef; --suelo: #a7afbc; } .escena.huerto { --pared: #bfe4f3; --suelo: #8a6b46; } .escena.oficina { --pared: #e4ecf5; --suelo: #b7a48b; } .escena.consulta { --pared: #e2f3ee; --suelo: #b9ccd1; } .escena.playa { --pared: #a9dff0; --suelo: #f4dd9f; } .escena.clase { --pared: #dcebdc; --suelo: #c7a77d; }
 .mueble { position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: .3rem; border: 0; border-radius: 1rem; background: none; transition: background .2s; }
 .mueble .icono { width: 100%; filter: drop-shadow(0 .3rem .3rem rgb(28 36 56 / .25)); }
 .mueble:not(.visto) .icono { animation: latir 1.8s infinite; }
@@ -452,6 +452,10 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 .toma .alguien:has(figcaption) { z-index: 2; }
 .toma .algo { top: var(--y, 70%); width: calc(10cqw * var(--tam)); transform: translate(-50%, -50%); }
 .toma .algo > .icono { display: block; width: 100%; filter: drop-shadow(0 .5cqw .5cqw rgb(28 36 56 / .25)); }
+.toma .colonia { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.toma .colonia > .icono { position: absolute; width: var(--ancho); height: auto; transform: translate(-50%, -50%); animation: brotar .45s both cubic-bezier(.3, 1.5, .6, 1); }
+.toma.lupa { background: radial-gradient(circle at 50% 46%, #f4fbff 0 26cqw, #b9d9e6 26.4cqw 27.4cqw, #2b4a63 27.8cqw); }
+@keyframes brotar { from { opacity: 0; scale: .2; } }
 .toma figcaption { position: absolute; bottom: 82%; inset-inline-start: 62%; width: max-content; max-width: 40cqw; padding: .35em .7em; border-radius: 1em 1em 1em .2em; background: #fff; color: var(--tinta); font-size: clamp(.8rem, 2.5cqw, 1.35rem); font-weight: 800; line-height: 1.25; box-shadow: 0 .3rem .8rem rgb(28 36 56 / .18); animation: aparecer .4s .3s both; z-index: 2; }
 .toma .a-la-derecha figcaption { inset-inline: auto 62%; border-radius: 1em 1em .2em 1em; }
 .toma :is(.hora, .norma) { position: absolute; top: 4%; z-index: 3; padding: .2em .7em; border-radius: .5em; font-size: clamp(.8rem, 2.6cqw, 1.4rem); font-weight: 900; }
@@ -479,7 +483,7 @@ input[type=range]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 4px
 .tramos-cine b { display: block; width: 0; height: 100%; background: var(--mar); }
 .guion summary { min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--mar); font-weight: 800; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .guion ol { display: grid; gap: .5rem; padding-inline-start: 1.4rem; font-size: 1rem; }
-@container (max-width: 30rem) { .toma, .toma.escena { aspect-ratio: 4 / 3; } .toma .alguien { width: calc(29cqw * var(--tam)); } .toma .algo { width: calc(13cqw * var(--tam)); } .toma figcaption { max-width: 46cqw; } }
+@container (max-width: 30rem) { .toma, .toma.escena { aspect-ratio: 4 / 3; } .toma.lupa { background: radial-gradient(circle at 50% 46%, #f4fbff 0 33cqw, #b9d9e6 33.4cqw 34.4cqw, #2b4a63 34.8cqw); } .toma .alguien { width: calc(29cqw * var(--tam)); } .toma .algo { width: calc(13cqw * var(--tam)); } .toma figcaption { max-width: 46cqw; } }
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes brotar { from { opacity: 0; scale: .3; } }
 @keyframes sellar { from { opacity: 0; scale: 1.6; rotate: -6deg; } }

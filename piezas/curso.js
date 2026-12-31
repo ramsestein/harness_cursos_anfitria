@@ -837,6 +837,14 @@
       const cartel = boton("cartel", () => seguir(), crear("span", {}, trazo(TRAZOS.ver)), crear("strong", {}, `${L.verVideo} · ${reloj(dura.reduce((a, b) => a + b))}`));
       let [n, va, hablando, cuerda, donde] = [0, 0, false, 0, new Map()];
 
+      // Muchos iguales, juntos y sin pisarse: cada uno gira 137,5 grados sobre el anterior, como las pipas de un girasol.
+      const colonia = (dibujo, cuantos) => crear("span", { class: "colonia", style: `--ancho:${94 / Math.max(1, Math.sqrt(cuantos) * 1.08)}%` }, Array.from({ length: cuantos }, (_, i) => {
+        const [lejos, giro] = [cuantos > 1 ? 44 * Math.sqrt((i + .5) / cuantos) : 0, i * 2.39996];
+        const uno = icono(dibujo);
+        uno.style.cssText = `left:${50 + lejos * Math.cos(giro)}%;top:${50 + lejos * Math.sin(giro)}%;animation-delay:${Math.round((900 * i) / cuantos)}ms`;
+        return uno;
+      }));
+
       function pintar() {
         const t = tomas[n];
         const antes = donde;
@@ -846,7 +854,7 @@
           t.norma && crear("span", { class: "norma", dir: "auto" }, texto(t.norma, crear("span"))),
           t.titulo && crear("strong", { class: "titular", dir: "auto" }, texto(t.titulo, crear("span"))),
           (t.sale ?? []).map((x, i) => {
-            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
+            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : x.cuantos ? colonia(x.icono, x.cuantos) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
             const quien = x.personaje?.nombre ?? `${x.icono} ${i}`;
             e.style.cssText = `--tam:${x.tam ?? 1};${x.y == null ? "" : `--y:${x.y}%;`}--x:${antes.get(quien) ?? x.x}%`;
             donde.set(quien, x.x);

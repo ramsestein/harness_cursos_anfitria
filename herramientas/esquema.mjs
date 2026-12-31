@@ -64,7 +64,7 @@ export const mapa = (de) => tipo((v, ruta, c) => (esObj(v) ? Object.fromEntries(
 // ── Partes que se repiten ──
 export const ANIMOS = ["normal", "contento", "triste", "preocupado", "enfadado", "sorprendido", "serio", "duda", "llora", "calma"];
 export const FONDOS = ["blanco", "niebla", "sol", "mar", "marino", "rojo", "verde", "arena"];
-export const ESCENAS = ["cocina", "bano", "dormitorio", "salon", "calle", "almacen", "huerto", "oficina", "consulta", "playa", "clase"];
+export const ESCENAS = ["cocina", "bano", "dormitorio", "salon", "calle", "almacen", "huerto", "oficina", "consulta", "playa", "clase", "lupa"];
 export const MAPAS = ["canarias", "tenerife", "gran-canaria", "lanzarote", "fuerteventura", "la-palma", "la-gomera", "el-hierro", "espana", "europa", "africa", "america", "mundo"];
 
 const opcion = obj({ texto: texto(220), "bien?": si, porque: texto(320), "icono?": icono });
@@ -199,9 +199,10 @@ export const PIEZAS = {
     juego: true,
     de: obj({ tomas: lista(obj({
       escena: uno(...ESCENAS), "hora?": fijo(8), "titulo?": texto(70), "norma?": texto(60), dice: texto(260),
-      "sale?": lista(obj({ "personaje?": personaje, "animo?": uno(...ANIMOS), "globo?": texto(80), "icono?": icono, x: numero(0, 100), "y?": numero(0, 100), "tam?": numero(0.4, 3), "entra?": uno("izquierda", "derecha", "arriba", "aparece") }, (v, ruta, c) => {
+      "sale?": lista(obj({ "personaje?": personaje, "animo?": uno(...ANIMOS), "globo?": texto(80), "icono?": icono, x: numero(0, 100), "y?": numero(0, 100), "tam?": numero(0.4, 6), "cuantos?": numero(1, 400), "entra?": uno("izquierda", "derecha", "arriba", "aparece") }, (v, ruta, c) => {
         if (!v.personaje === !v.icono) c.error(ruta, "sale un «personaje» o un «icono»");
         if (v.globo && !v.personaje) c.error(ruta, "el «globo» lo dice un personaje");
+        if (v.cuantos && !v.icono) c.error(ruta, "«cuantos» repite un «icono», no a una persona");
       }), 1, 8),
     }), 3, 24) }),
   },
