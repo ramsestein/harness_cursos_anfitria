@@ -48,6 +48,7 @@ test("los errores dicen qué pasa y dónde", () => {
     ["02-en-la-playa.yaml", "bien: true, responde", "responde", /al menos una opción con «bien: true»/],
     ["02-en-la-playa.yaml", "Haces bien. Qué", "Haces bien — qué", /raya larga/],
     ["03-para-programar.yaml", "lenguaje: js", "lenguaje: cobol", /«cobol» no vale/],
+    ["02-en-la-playa.yaml", "que: las señales de estafa", "que: Toca las señales de estafa.", /va detrás de «Busca»/],
     ["curso.yaml", "tematicas: [Salud]", "tematicas: [Playa]", /«Playa» no está en la lista/],
     ["curso.yaml", "examen: 3", "examen: 9", /hacen falta 27/],
     ["02-en-la-playa.yaml", "{ icono: ring-buoy, x: 70", "{ icono: ring-buoy, globo: Hola, x: 70", /pelicula\.tomas\[3\]\.sale\[2\].*globo/],
