@@ -121,6 +121,7 @@ export function leerCurso(carpeta) {
   capitulos.forEach((c) => {
     const muestra = c.muestra ?? 4;
     if ((c.preguntas?.length ?? 0) < muestra * 3) errores.push(`${c.nombre}.yaml → preguntas: hay ${c.preguntas?.length ?? 0} y el test enseña ${muestra}: hacen falta ${muestra * 3}, el triple`);
+    if (!c.muestra && c.preguntas?.length >= 24) avisos.push(`${c.nombre}.yaml: hay ${c.preguntas.length} preguntas y el test enseña 4. Para que salgan más, pon «muestra»`);
   });
   for (const [que, l] of [["materiales", curso?.materiales], ["tareas", curso?.tareas]]) for (const x of l ?? []) {
     if (x?.capitulo && !nombres.includes(x.capitulo)) errores.push(`curso.yaml → ${que}: «${x.capitulo}» no es ningún capítulo`);
