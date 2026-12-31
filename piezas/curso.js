@@ -183,7 +183,7 @@
   };
   /** Lo que se contesta tras cada jugada: se ve, lo dice el lector de pantalla y, con la voz encendida, se oye. */
   function decir(donde, ...trozos) {
-    donde.replaceChildren(...trozos.map((t) => (typeof t === "string" ? texto(t, crear("span")) : t)));
+    donde.replaceChildren(...trozos.filter((t) => t !== "").flatMap((t, i, todos) => (typeof t !== "string" ? [t] : [...(typeof todos[i - 1] === "string" ? [" "] : []), texto(t, crear("span"))])));
     if (Voz.encendida) Voz.decir([donde]);
     requestAnimationFrame(() => {
       const r = donde.getBoundingClientRect();
@@ -845,17 +845,26 @@
         return uno;
       }));
 
+      // Una salpicadura. Con la luz encendida casi no se ve; en una toma «oscuro», brilla.
+      const mancha = (i) => {
+        const gotas = [[50, 50, 27], [28, 37, 13], [72, 34, 15], [70, 70, 17], [33, 72, 14], [50, 24, 12], [12, 58, 6], [90, 54, 7], [55, 91, 6], [22, 14, 5], [84, 14, 5]];
+        const de = (que, at, dentro = []) => { const e = document.createElementNS("http://www.w3.org/2000/svg", que); for (const k in at) e.setAttribute(k, at[k]); e.append(...dentro); return e; };
+        const dibujo = de("svg", { viewBox: "0 0 100 100", class: "icono mancha" }, gotas.map(([cx, cy, r]) => de("circle", { cx, cy, r })));
+        dibujo.style.rotate = `${i * 77}deg`;
+        return dibujo;
+      };
+
       function pintar() {
         const t = tomas[n];
         const antes = donde;
         donde = new Map();
-        const nueva = crear("div", { class: `toma escena ${t.escena}`, dir: "ltr", "aria-hidden": "true" },
+        const nueva = crear("div", { class: `toma escena ${t.escena}${t.oscuro ? " oscuras" : ""}`, dir: "ltr", "aria-hidden": "true" },
           t.hora && crear("span", { class: "hora" }, t.hora),
           t.norma && crear("span", { class: "norma", dir: "auto" }, texto(t.norma, crear("span"))),
           t.titulo && crear("strong", { class: "titular", dir: "auto" }, texto(t.titulo, crear("span"))),
           (t.sale ?? []).map((x, i) => {
-            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : x.cuantos ? colonia(x.icono, x.cuantos) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
-            const quien = x.personaje?.nombre ?? `${x.icono} ${i}`;
+            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : x.mancha ? mancha(i) : x.cuantos ? colonia(x.icono, x.cuantos) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
+            const quien = x.personaje?.nombre ?? `${x.icono ?? "mancha"} ${i}`;
             e.style.cssText = `--tam:${x.tam ?? 1};${x.y == null ? "" : `--y:${x.y}%;`}--x:${antes.get(quien) ?? x.x}%`;
             donde.set(quien, x.x);
             if (antes.has(quien) && !quieto) requestAnimationFrame(() => requestAnimationFrame(() => e.style.setProperty("--x", `${x.x}%`)));

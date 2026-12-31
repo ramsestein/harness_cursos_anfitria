@@ -198,9 +198,9 @@ export const PIEZAS = {
   pelicula: {
     juego: true,
     de: obj({ tomas: lista(obj({
-      escena: uno(...ESCENAS), "hora?": fijo(8), "titulo?": texto(70), "norma?": texto(60), dice: texto(260),
-      "sale?": lista(obj({ "personaje?": personaje, "animo?": uno(...ANIMOS), "globo?": texto(80), "icono?": icono, x: numero(0, 100), "y?": numero(0, 100), "tam?": numero(0.4, 6), "cuantos?": numero(1, 400), "entra?": uno("izquierda", "derecha", "arriba", "aparece") }, (v, ruta, c) => {
-        if (!v.personaje === !v.icono) c.error(ruta, "sale un «personaje» o un «icono»");
+      escena: uno(...ESCENAS), "hora?": fijo(8), "titulo?": texto(70), "norma?": texto(60), dice: texto(260), "oscuro?": si,
+      "sale?": lista(obj({ "mancha?": si, "personaje?": personaje, "animo?": uno(...ANIMOS), "globo?": texto(80), "icono?": icono, x: numero(0, 100), "y?": numero(0, 100), "tam?": numero(0.4, 6), "cuantos?": numero(1, 400), "entra?": uno("izquierda", "derecha", "arriba", "aparece") }, (v, ruta, c) => {
+        if ([v.personaje, v.icono, v.mancha].filter(Boolean).length !== 1) c.error(ruta, "sale un «personaje», un «icono» o una «mancha»");
         if (v.globo && !v.personaje) c.error(ruta, "el «globo» lo dice un personaje");
         if (v.cuantos && !v.icono) c.error(ruta, "«cuantos» repite un «icono», no a una persona");
       }), 1, 8),

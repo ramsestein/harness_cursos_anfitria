@@ -119,7 +119,7 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 | `codigo` | HTML, JavaScript, Python y SQL de verdad |
 | `propio` | Tu HTML y tu JavaScript, cuando ninguna sirve |
 
-En una `pelicula`, cada toma lleva `escena` (el fondo), `dice` (lo que se cuenta) y `sale`: gente y dibujos con su sitio `x`, de 0 a 100. Quien sale en dos tomas seguidas se mueve de un sitio al otro. Lo demás es opcional: `hora`, `norma` (un cartel amarillo), `titulo`, `globo`, `tam`, `y` y `entra` (izquierda, derecha, arriba o aparece). Con `cuantos: 32`, un dibujo se repite en montón hasta 400 veces, y con la escena `lupa` se ve como por un microscopio; ahí `tam` puede llegar a 6.
+En una `pelicula`, cada toma lleva `escena` (el fondo), `dice` (lo que se cuenta) y `sale`: gente y dibujos con su sitio `x`, de 0 a 100. Quien sale en dos tomas seguidas se mueve de un sitio al otro. Lo demás es opcional: `hora`, `norma` (un cartel amarillo), `titulo`, `globo`, `tam`, `y` y `entra` (izquierda, derecha, arriba o aparece). Con `cuantos: 32`, un dibujo se repite en montón hasta 400 veces, y con la escena `lupa` se ve como por un microscopio; ahí `tam` puede llegar a 6. Con `mancha: true` en vez de `icono`, sale una salpicadura: con luz casi no se ve, y en una toma con `oscuro: true` brilla en verde, como con un tinte de prácticas.
 
 **Solo enseñan:** `puntos`, `columnas`, `tabla`, `barras`, `telefonos`, `galeria`.
 
