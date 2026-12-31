@@ -336,3 +336,23 @@ dbdbk2t	`print()`
 4lya4wz	`write`
 l37bzyx	`echo`
 z5favj4	Cela s’affiche à l’écran.
+m479imq	Un sauvetage sans se mouiller
+hxxn3mo	Samir est au bord de l’eau. Il entend quelqu’un appeler à l’aide.
+6lzps1k	Vous avez entendu ?
+fhe9ffv	D’abord, appeler
+arvyetj	Il ne se jette pas à l’eau. Il appelle le 112 et demande une bouée.
+r9q8lgs	Il y a une personne dans l’eau.
+yme4jwm	Tout le monde est sorti
+zcddl1b	Il lui lance la bouée et tire la corde depuis le sable.
+kw8cxcq	Regardez le panneau. À quelle heure pouvez-vous vous baigner avec un maître-nageur ?
+jst96ti	Playa Grande
+8ttgmcq	Drapeau vert
+pomewer	Service
+8oufesq	Horaires
+jh2c4tk	10:00 à 18:00
+30pvj9v	Douches
+i0in183	8:00 à 21:00
+ausl2bo	À cinq heures de l’après-midi
+ea90nw3	À neuf heures du matin
+ce9uadu	À huit heures du soir
+wl4obmt	Le maître-nageur est là de dix heures à dix-huit heures. Le reste du temps, seules les douches fonctionnent.

@@ -2,8 +2,8 @@
  * Del curso escrito (curso.yaml, un fichero por capítulo y las traducciones) a lo que
  * publica la plataforma: páginas, ficha y preguntas. Deja el resultado en salida/.
  */
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { dump } from "js-yaml";
 import sharp from "sharp";
 import { MAPAS, PIEZAS } from "./esquema.mjs";
@@ -77,6 +77,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
   const letra = (de, a) => copyFileSync(join(HARNESS, "node_modules", "@fontsource-variable", de), join(comun, a));
   letra("nunito/files/nunito-latin-wght-normal.woff2", "nunito.woff2");
   if (idiomas.includes("ar") || JSON.stringify(capitulos).match(/[\u0600-\u06FF]/)) letra("cairo/files/cairo-arabic-wght-normal.woff2", "cairo.woff2");
+  else poner("comun/curso.css", readFileSync(join(MOTOR, "curso.css"), "utf8").replace(/^@font-face \{ font-family: Cairo;.*\n/m, "")); // sin árabe, la web avisaría de que falta esa letra
   const puestos = new Set();
   const icono = (n) => {
     if (!puestos.has(n)) poner(`comun/i/${n}.svg`, svgDeIcono(n));
@@ -120,7 +121,7 @@ export async function construir(carpeta, { soloEspanol = false } = {}) {
       }
       // Código y lo demás que no se traduce, aunque coincida con una frase
       // Los ajustes de una pieza tampoco: `formato: horas` no es la palabra «horas»
-      if (!libre && ["encuadre", "formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo"].includes(k) && typeof x === "string") return [k, x];
+      if (!libre && ["encuadre", "formato", "color", "tipo", "forma", "fondo", "documento", "aparato", "final", "tono", "idioma", "animo", "escena", "entra", "hora"].includes(k) && typeof x === "string") return [k, x];
       if (["inicial", "solucion", "salida", "tablas", "vale", "escribe", "frase", "suena", "numero", "antes", "despues", "html", "css", "js", "id", "formula", "si", "va", "empieza", "lenguaje"].includes(k) && typeof x !== "object" && k !== "frase") return [k, x];
       return [k, pasar(x, tr, animos, libre ?? (k === "propio" && x.datos ? nombresDe(x) : null))];
     }));
@@ -207,25 +208,40 @@ ${guiones.map((g) => `<script src="../comun/${g}" defer></script>`).join("\n")}
     await sharp(Buffer.from(arco)).composite([{ input: dib, gravity: "centre" }]).webp({ quality: 80 }).toFile(join(salida, "portada.webp"));
   }
 
+  // ── Lo que se descarga y las tareas ──
+  const { materiales = [], tareas = [] } = curso;
+  /** «materiales/hoja.pdf» y, si están, hoja.fr.pdf y los demás. */
+  const enIdioma = (f, i) => f.replace(/(\.\w+)$/, `.${i}$1`);
+  for (const { archivo } of materiales) for (const f of [archivo, ...idiomas.map((i) => enIdioma(archivo, i))]) {
+    if (!existsSync(join(carpeta, f))) { if (f !== archivo) avisos.push(`${f}: no está; en ese idioma se descargará en español`); continue; }
+    mkdirSync(dirname(join(salida, f)), { recursive: true });
+    cpSync(join(carpeta, f), join(salida, f));
+  }
+  for (const { correccion } of tareas) if (correccion) copyFileSync(join(carpeta, correccion), join(salida, correccion));
+
   // ── La ficha y las preguntas ──
   const deIdioma = (tr) => ({
     titulo: tr(curso.titulo), resumen: tr(curso.resumen), descripcion: tr(curso.descripcion),
     capitulos: capitulos.map((c) => ({ titulo: tr(c.titulo), descripcion: c.descripcion ? tr(c.descripcion) : "", documentos: c.paginas.map((p) => tr(p.titulo)) })),
+    ...(tareas.length && { tareas: tareas.map((x) => ({ titulo: tr(x.titulo), texto: x.texto ? tr(x.texto) : "" })) }),
+    ...(materiales.length && { materiales: materiales.map((m) => tr(m.titulo)) }),
   });
   poner("curso.yaml", dump({
-    id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, ...(curso.espacio && { espacio: curso.espacio }), ...(curso.precio && { precio: curso.precio }), horas: curso.horas,
-    portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.examen ?? 10 },
+    id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, ...(curso.espacio && { espacio: curso.espacio }), ...(curso.precio && { precio: curso.precio }), ...(curso.borrador && { borrador: true }), horas: curso.horas,
+    portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.borrador ? Math.min(curso.examen ?? 10, capitulos.reduce((n, c) => n + c.preguntas.length, 0)) : (curso.examen ?? 10) },
+    ...(materiales.length && { materiales }), ...(tareas.length && { tareas }),
     ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, deIdioma(traduce[i])])) }),
   }, { lineWidth: -1 }));
   poner("preguntas.json", JSON.stringify(capitulos.flatMap((c) => c.preguntas.map((q) => {
     const orden = barajar([q.si, ...q.no], q.p);
     const letras = (tr) => Object.fromEntries(orden.map((o, i) => ["abcdefgh"[i], tr(o)]));
     return {
-      capitulo: c.nombre, pregunta: q.p, opciones: letras((t) => t), correcta: "abcdefgh"[orden.indexOf(q.si)], explicacion: q.por,
-      ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, { pregunta: traduce[i](q.p), opciones: letras(traduce[i]), explicacion: traduce[i](q.por) }])) }),
+      capitulo: c.nombre, pregunta: q.p, ...(q.papel && { papel: q.papel }), opciones: letras((t) => t), correcta: "abcdefgh"[orden.indexOf(q.si)], explicacion: q.por,
+      ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, { pregunta: traduce[i](q.p), ...(q.papel && { papel: papelEn(q.papel, traduce[i]) }), opciones: letras(traduce[i]), explicacion: traduce[i](q.por) }])) }),
     };
   })), null, 1));
   return { ...leido, idiomas, salida, faltan: OTROS.filter((i) => !idiomas.includes(i)) };
 }
+const papelEn = ({ titulo, lineas, tabla }, tr) => ({ titulo: tr(titulo), ...(lineas && { lineas: lineas.map(tr) }), ...(tabla && { tabla: tabla.map((f) => f.map((x) => x && tr(x))) }) });
 const puestosDeMapa = (capitulos) => /"mapa":"/.test(JSON.stringify(capitulos));
 export const haySalida = (carpeta) => existsSync(join(carpeta, "salida", "curso.yaml"));

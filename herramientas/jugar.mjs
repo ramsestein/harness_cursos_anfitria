@@ -58,6 +58,15 @@ export async function jugar(pag, solo = null) {
       async formulario(c, d) { const h = c.querySelectorAll(".campo :is(input, select)"); d.campos.forEach((x, i) => escribe(h[i], x.opciones ? String(x.correcta) : ver(x.vale[0]))); await sigue(c); },
       async sopa(c) { const l = Math.round(Math.sqrt(c.querySelectorAll(".sopa button").length)); if (l < 6) throw new Error("la sopa no se ha formado"); return "a mano"; },
       async codigo(c) { const r = await c.comprobarSolucion(); if (!r.solucion.bien) throw new Error(`la solución no pasa la comprobación. ${r.solucion.error ?? `Escribe: ${JSON.stringify(r.solucion.salida).slice(0, 200)}`}`); if (r.inicial.bien) throw new Error("el código de partida ya está bien: no hay nada que hacer"); return "a mano"; },
+      async pelicula(c, d) {
+        c.querySelector(".cartel").click();
+        for (const [i, t] of d.tomas.entries()) {
+          if (c.querySelector(".cuenta-toma").textContent.replace(/\s+/g, " ").trim() !== ver(t.dice)) throw new Error(`en la toma ${i + 1} no sale lo que se cuenta`);
+          await espera(15);
+          if (i < d.tomas.length - 1) c.querySelector(".mandos-cine > :nth-child(3)").click();
+        }
+        c.querySelector(".mandos-cine .principal").click();
+      },
       async respirar(c) { c.querySelector(".principal").click(); await espera(30); if (!c.querySelector(".bola span").textContent) throw new Error("no empieza"); c.querySelector(".principal").click(); return "a mano"; },
       async propio(c, d) {
         await espera(150);

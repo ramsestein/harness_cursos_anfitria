@@ -32,6 +32,11 @@ salida_rapida: true               # solo si alguien puede estar haciéndolo a es
 portada: { foto: mercado | Un puesto de fruta }   # o { icono: carrot, color: verde }
 capitulos: [01-la-compra, 02-el-menu]
 examen: 10                        # preguntas del examen final
+borrador: true                    # solo mientras se escribe: la plataforma lo enseña nada más a administración, y el examen no pide aún su triple de preguntas
+materiales:                       # opcional. PDF y hojas para descargar, de la carpeta materiales/. En otro idioma: x.fr.pdf al lado
+  - { archivo: materiales/manual.pdf, titulo: El manual, capitulo: 01-la-compra }
+tareas:                           # opcional. Con «correccion», la plataforma la corrige sola
+  - { titulo: Mi menú, texto: Escribe el menú de tu semana., correccion: tarea.yaml }
 revisado: diciembre de 2026
 fuentes:
   - { titulo: "AESAN. …", url: "https://…" }
@@ -53,6 +58,11 @@ paginas:                          # cada página es una pestaña
       resumen: [Una idea, Otra idea]
 preguntas:                        # 12 o más: el test enseña 4 al azar
   - { p: "¿…?", si: la buena, no: [una mala, otra mala, otra], por: Por qué es esa. }
+  - p: "¿Qué falta en esta hoja?" # con un documento delante: una etiqueta, un albarán, un horario
+    papel: { titulo: Entradas del martes, lineas: ["Cocina 2"], tabla: [[Producto, Lote], [Arroz, A-14], [Pan, ""]] }
+    si: El lote del pan
+    no: [El lote del arroz, El día]
+    por: La casilla del pan está vacía.
 ```
 
 ### Una pantalla
@@ -96,6 +106,7 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 | `calcular` | Jugar con los números propios |
 | `linea`, `pasos` | Algo que va por partes, en el tiempo o en orden |
 | `lista`, `plan` | Llevarse algo hecho: una lista, un plan para imprimir. En `lista`, `cuantas: 3` si basta con marcar tres |
+| `pelicula` | Un vídeo corto hecho con dibujos: las tomas pasan solas, con lo que se cuenta escrito debajo y leído si la voz está encendida. Bien para abrir un capítulo. De 3 a 24 tomas |
 | `respirar`, `ritmo` | Relajación, RCP |
 | `escribir` | Números, claves y el idioma que se aprende. No se traduce: no lo uses para palabras en español en un curso normal |
 | `frases` | Oír y repetir frases en otro idioma |
@@ -107,6 +118,8 @@ Los textos admiten `**negrita**`, `*cursiva*`, `` `código` ``, `[enlaces](https
 | `sopa` | Descanso, sobre todo para mayores |
 | `codigo` | HTML, JavaScript, Python y SQL de verdad |
 | `propio` | Tu HTML y tu JavaScript, cuando ninguna sirve |
+
+En una `pelicula`, cada toma lleva `escena` (el fondo), `dice` (lo que se cuenta) y `sale`: gente y dibujos con su sitio `x`, de 0 a 100. Quien sale en dos tomas seguidas se mueve de un sitio al otro. Lo demás es opcional: `hora`, `norma` (un cartel amarillo), `titulo`, `globo`, `tam`, `y` y `entra` (izquierda, derecha, arriba o aparece).
 
 **Solo enseñan:** `puntos`, `columnas`, `tabla`, `barras`, `telefonos`, `galeria`.
 

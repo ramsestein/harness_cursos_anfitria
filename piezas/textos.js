@@ -1,6 +1,7 @@
 /* Lo que dicen las piezas por su cuenta, en los cuatro idiomas. */
 window.TEXTOS_CURSO = {
   es: {
+    verVideo: "Ver el vídeo", pausar: "Pausa", tomaAnterior: "Escena anterior", tomaSiguiente: "Escena siguiente", loQueSeCuenta: "Leer lo que se cuenta",
     atras: "Atrás", seguir: "Seguir", saltar: "Saltar", terminar: "Terminar", siguiente: "Siguiente", otraVez: "Otra vez", empezar: "Empezar", comprobar: "Comprobar", ver: "Ver", hecho: "¡Hecho!",
     bien: ["¡Eso es!", "¡Muy bien!", "¡Correcto!", "¡Exacto!"], mal: ["¡Ojo!", "Casi.", "No es eso."], pruebaOtra: "Prueba con otra.",
     completada: (n, t) => `Actividad completada. Llevas ${n} de ${t}.`, quedan: (n) => (n === 1 ? "Te queda 1 actividad sin hacer. Puedes volver atrás cuando quieras." : `Te quedan ${n} actividades sin hacer. Puedes volver atrás cuando quieras.`), solEntero: "¡Has encendido el sol entero!",
@@ -24,6 +25,7 @@ window.TEXTOS_CURSO = {
     consejo: "Consejo", ojo: "Ojo", emergencia: "Emergencia", dato: "Dato", bienAviso: "Bien hecho", recuerdaTitulo: "Para recordar",
   },
   fr: {
+    verVideo: "Voir la vidéo", pausar: "Pause", tomaAnterior: "Scène précédente", tomaSiguiente: "Scène suivante", loQueSeCuenta: "Lire ce qui est raconté",
     atras: "Retour", seguir: "Continuer", saltar: "Passer", terminar: "Terminer", siguiente: "Suivant", otraVez: "Encore", empezar: "Commencer", comprobar: "Vérifier", ver: "Voir", hecho: "C’est fait !",
     bien: ["C’est ça !", "Très bien !", "Correct !", "Exactement !"], mal: ["Attention !", "Presque.", "Ce n’est pas ça."], pruebaOtra: "Essayez une autre réponse.",
     completada: (n, t) => `Activité terminée. ${n} sur ${t}.`, quedan: (n) => (n === 1 ? "Il vous reste 1 activité à faire. Vous pouvez revenir en arrière quand vous voulez." : `Il vous reste ${n} activités à faire. Vous pouvez revenir en arrière quand vous voulez.`), solEntero: "Vous avez allumé tout le soleil !",
@@ -47,6 +49,7 @@ window.TEXTOS_CURSO = {
     consejo: "Conseil", ojo: "Attention", emergencia: "Urgence", dato: "À savoir", bienAviso: "Bravo", recuerdaTitulo: "À retenir",
   },
   en: {
+    verVideo: "Watch the video", pausar: "Pause", tomaAnterior: "Previous scene", tomaSiguiente: "Next scene", loQueSeCuenta: "Read the script",
     atras: "Back", seguir: "Continue", saltar: "Skip", terminar: "Finish", siguiente: "Next", otraVez: "Again", empezar: "Start", comprobar: "Check", ver: "See", hecho: "Done!",
     bien: ["That’s it!", "Well done!", "Correct!", "Exactly!"], mal: ["Careful!", "Almost.", "Not quite."], pruebaOtra: "Try another one.",
     completada: (n, t) => `Activity completed. ${n} of ${t}.`, quedan: (n) => (n === 1 ? "You have 1 activity left. You can go back whenever you like." : `You have ${n} activities left. You can go back whenever you like.`), solEntero: "You have lit up the whole sun!",
@@ -70,6 +73,7 @@ window.TEXTOS_CURSO = {
     consejo: "Tip", ojo: "Watch out", emergencia: "Emergency", dato: "Fact", bienAviso: "Well done", recuerdaTitulo: "To remember",
   },
   ar: {
+    verVideo: "شاهد الفيديو", pausar: "إيقاف مؤقت", tomaAnterior: "المشهد السابق", tomaSiguiente: "المشهد التالي", loQueSeCuenta: "اقرأ ما يُروى",
     atras: "رجوع", seguir: "متابعة", saltar: "تخطّي", terminar: "إنهاء", siguiente: "التالي", otraVez: "مرة أخرى", empezar: "ابدأ", comprobar: "تحقّق", ver: "عرض", hecho: "تم!",
     bien: ["هذا هو!", "أحسنت!", "صحيح!", "بالضبط!"], mal: ["انتبه!", "اقتربت.", "ليس هذا."], pruebaOtra: "جرّب إجابة أخرى.",
     completada: (n, t) => `اكتمل النشاط. ${n} من ${t}.`, quedan: (n) => `بقي لك ${n === 1 ? "نشاط واحد" : n === 2 ? "نشاطان" : `${n} أنشطة`}. يمكنك الرجوع متى شئت.`, solEntero: "لقد أضأت الشمس كلها!",

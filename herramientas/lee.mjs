@@ -122,6 +122,12 @@ export function leerCurso(carpeta) {
     const muestra = c.muestra ?? 4;
     if ((c.preguntas?.length ?? 0) < muestra * 3) errores.push(`${c.nombre}.yaml → preguntas: hay ${c.preguntas?.length ?? 0} y el test enseña ${muestra}: hacen falta ${muestra * 3}, el triple`);
   });
+  for (const [que, l] of [["materiales", curso?.materiales], ["tareas", curso?.tareas]]) for (const x of l ?? []) {
+    if (x?.capitulo && !nombres.includes(x.capitulo)) errores.push(`curso.yaml → ${que}: «${x.capitulo}» no es ningún capítulo`);
+    const f = x?.archivo ?? x?.correccion;
+    if (f && !existsSync(join(carpeta, f))) errores.push(`curso.yaml → ${que}: no encuentro «${f}»`);
+    if (x?.archivo && !/^materiales\/[^/.][^/]*\.\w+$/.test(x.archivo)) errores.push(`curso.yaml → materiales: «${x.archivo}» tiene que estar en la carpeta materiales/`);
+  }
   const examen = curso?.examen ?? 10;
   const total = capitulos.reduce((s, c) => s + (c.preguntas?.length ?? 0), 0);
   const vistas = new Map();
@@ -129,7 +135,8 @@ export function leerCurso(carpeta) {
     if (vistas.has(q.p)) errores.push(`${c.nombre}.yaml → preguntas: «${q.p}» ya está en ${vistas.get(q.p)}.yaml. En el examen pueden salir juntas: que cada una se pregunte de otra manera`);
     vistas.set(q.p, c.nombre);
   }
-  if (total < examen * 3) errores.push(`curso.yaml → examen: el examen enseña ${examen} preguntas y en el curso hay ${total}: hacen falta ${examen * 3}`);
+  // Un curso en preparación crece módulo a módulo: el examen se completa al final
+  if (!curso?.borrador && total < examen * 3) errores.push(`curso.yaml → examen: el examen enseña ${examen} preguntas y en el curso hay ${total}: hacen falta ${examen * 3}`);
   if (!errores.length) revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores);
   return { curso, capitulos, textos, usa, creditos, errores, avisos };
 }

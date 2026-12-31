@@ -33,3 +33,7 @@ Una versión publicada no se puede cambiar. Se sube `version` en `curso.yaml`, s
 ```bash
 cp -r <anfitria_cursos>/cursos/<id>/_fuente taller/<id>
 ```
+
+## Un curso por partes
+
+Un curso grande se puede publicar a medias con `borrador: true` en `curso.yaml`: solo lo ve administración, que puede hacer los capítulos que ya están. El examen final espera a que esté completo. Cada parte nueva sube `version`. Al terminar se quita `borrador`, o se publica con el botón de administración.

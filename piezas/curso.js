@@ -55,7 +55,7 @@
     c.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
     return c;
   };
-  const TRAZOS = { bien: "M5 13l5 5L19 7", mal: "M6 6l12 12M18 6L6 18", voz: "M4 9v6h4l5 4V5L8 9H4M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12", callada: "M4 9v6h4l5 4V5L8 9H4M17 9.5l5 5M22 9.5l-5 5", otra: "M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 9M4.5 4v5h5" };
+  const TRAZOS = { bien: "M5 13l5 5L19 7", mal: "M6 6l12 12M18 6L6 18", voz: "M4 9v6h4l5 4V5L8 9H4M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12", callada: "M4 9v6h4l5 4V5L8 9H4M17 9.5l5 5M22 9.5l-5 5", ver: "M7 4.5v15l12-7.5z", pausa: "M8 5v14M16 5v14", antes: "M15 5l-7 7 7 7", luego: "M9 5l7 7-7 7", otra: "M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 9M4.5 4v5h5" };
 
   /** Una cifra con lo suyo («20 €», «9 %», «922 595 134») va entera en la misma línea. */
   const JUNTO = /(?<![\p{L}\d.,])(?:\+?\d{2,3}(?: \d{2,3}){1,4}|\d+(?:[.,]\d+)* (?:€|%|km|kg|cm|mm|ml|mg|g|m|l|h|min))(?![\p{L}\d])/gu;
@@ -153,14 +153,15 @@
       return sale;
     },
     /** Lee cada trozo y lo va marcando. Los trozos son textos o elementos. */
-    decir(trozos, { idioma: pedido, lento = false } = {}) {
+    decir(trozos, { idioma: pedido, lento = false, alAcabar } = {}) {
       const idioma = pedido ?? P.idioma;
       Voz.callar();
       const mio = Voz.turno;
       const cola = trozos.flatMap((x) => (P.lengua && !pedido ? Voz.porVoces(x).map((y) => ({ ...y, e: typeof x === "string" ? null : x })) : typeof x === "string" ? { t: sinMarcas(x), idioma } : { t: (x.dataset.dice ?? x.innerText ?? x.textContent).trim(), e: x, idioma: x.closest("[data-idioma]")?.dataset.idioma ?? idioma })).filter((x) => x.t);
       (function sigue() {
         const x = cola.shift();
-        if (!x || mio !== Voz.turno) return;
+        if (mio !== Voz.turno) return;
+        if (!x) return alAcabar?.();
         const u = new SpeechSynthesisUtterance(x.t);
         const v = Voz.para(x.idioma);
         if (v) u.voice = v;
@@ -823,6 +824,86 @@
       return caja;
     },
 
+    /** Un vídeo dibujado: las tomas pasan solas, con lo que se cuenta debajo, y leído si la voz está encendida. */
+    pelicula({ tomas }, fin) {
+      const dura = tomas.map((t) => Math.max(4000, 1500 + sinMarcas(t.dice).length * 62));
+      const reloj = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")}`;
+      const plano = crear("div", { class: "toma" });
+      const cuenta = crear("p", { class: "cuenta-toma", role: "status" });
+      const tramos = tomas.map(() => crear("i", {}, crear("b")));
+      const lugar = crear("small", { class: "junto" });
+      const mandoDe = (clase, nombre, al, dibujo) => { const b = boton(clase, al, trazo(TRAZOS[dibujo])); b.setAttribute("aria-label", nombre); b.title = nombre; return b; };
+      const marcha = mandoDe("principal", L.verVideo, () => (cuerda ? parar() : seguir()), "ver");
+      const cartel = boton("cartel", () => seguir(), crear("span", {}, trazo(TRAZOS.ver)), crear("strong", {}, `${L.verVideo} · ${reloj(dura.reduce((a, b) => a + b))}`));
+      let [n, va, hablando, cuerda, donde] = [0, 0, false, 0, new Map()];
+
+      function pintar() {
+        const t = tomas[n];
+        const antes = donde;
+        donde = new Map();
+        const nueva = crear("div", { class: `toma escena ${t.escena}`, dir: "ltr", "aria-hidden": "true" },
+          t.hora && crear("span", { class: "hora" }, t.hora),
+          t.norma && crear("span", { class: "norma", dir: "auto" }, texto(t.norma, crear("span"))),
+          t.titulo && crear("strong", { class: "titular", dir: "auto" }, texto(t.titulo, crear("span"))),
+          (t.sale ?? []).map((x, i) => {
+            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
+            const quien = x.personaje?.nombre ?? `${x.icono} ${i}`;
+            e.style.cssText = `--tam:${x.tam ?? 1};${x.y == null ? "" : `--y:${x.y}%;`}--x:${antes.get(quien) ?? x.x}%`;
+            donde.set(quien, x.x);
+            if (antes.has(quien) && !quieto) requestAnimationFrame(() => requestAnimationFrame(() => e.style.setProperty("--x", `${x.x}%`)));
+            else e.style.setProperty("--x", `${x.x}%`);
+            return e;
+          }));
+        caja.querySelector(".toma").replaceWith(nueva);
+        texto(t.dice, (cuenta.replaceChildren(), cuenta));
+        lugar.textContent = L.de(n + 1, tomas.length);
+        tramos.forEach((x, i) => (x.firstChild.style.width = i < n ? "100%" : "0"));
+        va = 0;
+      }
+      function ir(a) {
+        n = Math.max(0, Math.min(tomas.length - 1, a));
+        caja.classList.remove("quieta");
+        pintar();
+        if (cuerda) hablar();
+        if (n === tomas.length - 1) fin();
+      }
+      const hablar = () => {
+        if (!Voz.encendida) return;
+        hablando = true;
+        Voz.decir([tomas[n].titulo, tomas[n].dice].filter(Boolean), { alAcabar: () => (hablando = false) });
+      };
+      const dibujar = (d, nombre) => { marcha.replaceChildren(trazo(TRAZOS[d])); marcha.setAttribute("aria-label", nombre); marcha.title = nombre; };
+      function seguir() {
+        const acabada = n === tomas.length - 1 && va >= dura[n];
+        clearInterval(cuerda);
+        cuerda = setInterval(paso, 100);
+        dibujar("pausa", L.pausar);
+        if (acabada) ir(0);
+        else { caja.classList.remove("quieta"); hablar(); }
+      }
+      function parar() {
+        clearInterval(cuerda);
+        cuerda = 0;
+        if (hablando && Voz.encendida) Voz.callar();
+        hablando = false;
+        dibujar("ver", L.verVideo);
+      }
+      function paso() {
+        if (!caja.offsetParent) return parar(); // ha cambiado de pantalla
+        va += 100;
+        tramos[n].firstChild.style.width = `${Math.min(100, (100 * va) / dura[n])}%`;
+        if (va < dura[n] || (Voz.encendida && hablando && va < dura[n] * 3)) return;
+        if (n < tomas.length - 1) ir(n + 1);
+        else { parar(); caja.classList.add("quieta"); }
+      }
+      const caja = crear("div", { class: "pelicula quieta" },
+        crear("div", { class: "pantalla-cine" }, plano, cartel), cuenta,
+        crear("div", { class: "mandos-cine" }, mandoDe("suave", L.tomaAnterior, () => ir(n - 1), "antes"), marcha, mandoDe("suave", L.tomaSiguiente, () => ir(n + 1), "luego"), crear("span", { class: "tramos-cine", "aria-hidden": "true" }, tramos), lugar),
+        crear("details", { class: "guion" }, crear("summary", {}, L.loQueSeCuenta), crear("ol", {}, tomas.map((t) => crear("li", {}, t.hora && crear("b", {}, `${t.hora} `), texto(t.dice, crear("span")), t.norma && crear("small", {}, ` (${sinMarcas(t.norma)})`), (t.sale ?? []).filter((x) => x.globo).map((x) => crear("p", {}, x.personaje && crear("b", {}, `${x.personaje.nombre}: `), `«${sinMarcas(x.globo)}»`)))))));
+      pintar();
+      return caja;
+    },
+
     respirar({ coge, aguanta = 0, suelta, espera: pausa = 0, vueltas = 5, alAcabar }, fin) {
       const fases = [["coge", coge], ["aguanta", aguanta], ["suelta", suelta], ["espera", pausa]].filter(([, s]) => s);
       const bola = crear("div", { class: "bola" }, crear("strong", {}, L.empezar), crear("span", {}));
@@ -1202,7 +1283,7 @@
   }
 
   // ── Una pantalla ──
-  const ANCHAS = ["explorar", "dialogo", "calcular", "movil", "formulario", "codigo", "linea", "historia", "galeria", "termometro"];
+  const ANCHAS = ["pelicula", "explorar", "dialogo", "calcular", "movil", "formulario", "codigo", "linea", "historia", "galeria", "termometro"];
   const CENTRADAS = ["verdad", "clasificar", "memoria", "recuerda", "respirar", "ritmo", "adivina", "dinero", "escribir", "sopa", "ronda"];
   const AVISOS = { consejo: "light-bulb", ojo: "warning", emergencia: "sos-button", dato: "information", bien: "check-mark-button" };
   function montar(d, i) {

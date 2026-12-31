@@ -160,6 +160,23 @@ paginas:
           - { texto: Entro en el agua a por él, porque: "Una persona que se ahoga te hunde. Se ahogan muchos que van a ayudar." }
           - { texto: "Aviso, llamo al 112 y le lanzo algo que flote", bien: true, porque: "Un flotador, una nevera vacía o una tabla." }
         texto: Alguien pide ayuda mar adentro.
+      # Una película corta: las tomas pasan solas, con lo que se cuenta escrito debajo
+      - titulo: Un rescate sin mojarse
+        pelicula:
+          tomas:
+            - escena: playa
+              hora: "12:10"
+              dice: "Samir está en la orilla. Oye a alguien pedir ayuda."
+              sale: [{ personaje: samir, animo: sorprendido, x: 30, entra: izquierda, globo: "¿Has oído eso?" }, { icono: water-wave, x: 78, tam: 1.4 }]
+            - escena: playa
+              hora: "12:11"
+              norma: "Primero, llamar"
+              dice: "No se tira al agua. Llama al 112 y pide un flotador."
+              sale: [{ personaje: samir, animo: serio, x: 42, globo: "Hay una persona en el agua." }, { icono: mobile-phone, x: 68, y: 56, entra: aparece }]
+            - escena: playa
+              titulo: Todo el mundo fuera
+              dice: "Le lanza el flotador y tira de la cuerda desde la arena."
+              sale: [{ personaje: samir, animo: contento, x: 34 }, { icono: ring-buoy, x: 70, tam: 1.3, entra: derecha }]
       # puntos y galeria: solo enseñan. «resumen» cierra una página
       - titulo: Antes de irte
         puntos:
@@ -174,4 +191,10 @@ muestra: 1
 preguntas:
   - { p: "Te arrastra una corriente. ¿Hacia dónde nadas?", si: En paralelo a la playa, no: [Derecho a la orilla, Mar adentro], por: "Sales de la corriente y luego vuelves." }
   - { p: "¿Cuántas compresiones por minuto?", si: "Entre 100 y 120", no: ["Entre 40 y 60", "Más de 200"], por: "Es el ritmo que recomiendan las guías." }
+  # Con un documento delante: lineas, una tabla (la primera fila es la cabecera) o las dos cosas
+  - p: "Mira el cartel. ¿A qué hora puedes bañarte con socorrista?"
+    papel: { titulo: Playa Grande, lineas: ["Bandera verde"], tabla: [[Servicio, Horario], [Socorrista, "10:00 a 18:00"], [Duchas, "8:00 a 21:00"]] }
+    si: A las cinco de la tarde
+    no: [A las nueve de la mañana, A las ocho de la tarde]
+    por: "El socorrista está de diez a seis. A las otras horas solo funcionan las duchas."
   - { p: "Un SMS te pide el PIN. ¿Qué haces?", si: Lo borro, no: [Se lo doy, Contesto para preguntar], por: "Nadie te pide el PIN." }

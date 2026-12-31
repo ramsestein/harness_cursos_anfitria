@@ -25,7 +25,8 @@ export async function hacerZip(carpeta, destino) {
  */
 export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = {}) {
   const salida = join(carpeta, "salida");
-  const { id, version } = load(readFileSync(join(salida, "curso.yaml"), "utf8"));
+  const { id, version, tareas: t = [] } = load(readFileSync(join(salida, "curso.yaml"), "utf8"));
+  const tareas = t.map((x) => x.correccion); // ya van con el curso
   const destino = join(plataforma, "cursos", id);
   if (!existsSync(join(plataforma, "cursos"))) throw new Error(`No encuentro la carpeta «cursos» en ${plataforma}. Di dónde está con --en o con ANFITRIA_CURSOS.`);
   if (existsSync(join(destino, "curso.yaml")) && !forzar) {
@@ -38,6 +39,6 @@ export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = 
   cpSync(salida, destino, { recursive: true });
   const fuente = join(destino, "_fuente");
   mkdirSync(fuente);
-  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|txt)$/.test(f) && f !== "es.txt" || f === "fotos" || f === "propias") cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
+  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|txt)$/.test(f) && !tareas.includes(f) && f !== "es.txt" || f === "fotos" || f === "propias") cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
   return { destino, id, version, ficheros: ficheros(destino).length };
 }

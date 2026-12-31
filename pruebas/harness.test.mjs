@@ -50,6 +50,9 @@ test("los errores dicen qué pasa y dónde", () => {
     ["03-para-programar.yaml", "lenguaje: js", "lenguaje: cobol", /«cobol» no vale/],
     ["curso.yaml", "tematicas: [Salud]", "tematicas: [Playa]", /«Playa» no está en la lista/],
     ["curso.yaml", "examen: 3", "examen: 9", /hacen falta 27/],
+    ["02-en-la-playa.yaml", "{ icono: ring-buoy, x: 70", "{ icono: ring-buoy, globo: Hola, x: 70", /pelicula\.tomas\[3\]\.sale\[2\].*globo/],
+    ["02-en-la-playa.yaml", "[Duchas, \"8:00 a 21:00\"]", "[Duchas]", /papel/],
+    ["curso.yaml", "horas: 0.5", "horas: 0.5\nmateriales: [{ archivo: materiales/no.pdf, titulo: Nada }]", /no encuentro «materiales\/no\.pdf»/],
   ];
   for (const [f, a, b, espera] of casos) {
     const c = copia();
@@ -110,7 +113,7 @@ test("el curso sale en los cuatro idiomas y se puede jugar entero", { timeout: 1
   assert.equal(ficha.traducciones.fr.titulo, "F Un día de playa sin sustos");
   assert.equal(ficha.traducciones.ar.capitulos.length, 3);
   const preguntas = JSON.parse(readFileSync(join(r.salida, "preguntas.json"), "utf8"));
-  assert.equal(preguntas.length, 9);
+  assert.equal(preguntas.length, 10);
   for (const q of preguntas) assert.equal(`F ${q.opciones[q.correcta]}`, q.traducciones.fr.opciones[q.correcta]);
   const ar = readFileSync(join(r.salida, "01-antes-de-salir", "1-la-bolsa.ar.html"), "utf8");
   assert.match(ar, /<html lang="ar" dir="rtl">/);
@@ -175,6 +178,32 @@ test("avisa de los rótulos de un dibujo que no se leen o que en árabe se monta
   assert.equal(fallos.length, 2, fallos.join("\n"));
   assert.match(fallos[0], /no se leen estos rótulos del dibujo: «Letra chica» \(\d px\)\./);
   assert.match(fallos[1], /en árabe, estos rótulos .*: «Sin ancla»\./);
+});
+
+test("un curso en preparación se publica a medias, con sus materiales y su tarea", async () => {
+  const c = copia();
+  cambia(c, "curso.yaml", "examen: 3", 'examen: 30\nborrador: true\nmateriales: [{ archivo: materiales/guia.pdf, titulo: Bandera verde, capitulo: 02-en-la-playa }]\ntareas: [{ titulo: Bandera verde, correccion: tarea.yaml }]');
+  mkdirSync(join(c, "materiales"));
+  writeFileSync(join(c, "materiales/guia.pdf"), "%PDF-1.4");
+  writeFileSync(join(c, "tarea.yaml"), "minimo: 10\n");
+  assert.deepEqual(leerCurso(c).errores, []);
+  await construir(c);
+  const y = load(readFileSync(join(c, "salida/curso.yaml"), "utf8"));
+  assert.equal(y.borrador, true);
+  assert.equal(y.examen_final.preguntas, 10); // las que hay
+  assert.equal(y.materiales[0].capitulo, "02-en-la-playa");
+  assert.ok(existsSync(join(c, "salida/materiales/guia.pdf")) && existsSync(join(c, "salida/tarea.yaml")));
+  assert.match(readFileSync(join(c, "salida/comun/curso.css"), "utf8"), /cairo\.woff2/);
+  const conPapel = JSON.parse(readFileSync(join(c, "salida/preguntas.json"), "utf8")).find((q) => q.papel);
+  assert.equal(conPapel.papel.tabla.length, 3);
+  assert.equal(conPapel.traducciones.en.papel.tabla[1][0], "Lifeguard");
+  for (const i of ["fr", "en", "ar"]) rmSync(join(c, `${i}.txt`));
+  writeFileSync(join(c, "03-para-programar.yaml"), readFileSync(join(c, "03-para-programar.yaml"), "utf8").replace(/[\u0600-\u06FF]+/g, "x"));
+  await construir(c);
+  assert.doesNotMatch(readFileSync(join(c, "salida/comun/curso.css"), "utf8"), /cairo\.woff2/); // solo en español, la letra árabe no va
+  // Sin «borrador», el examen vuelve a pedir su triple
+  cambia(c, "curso.yaml", "borrador: true\n", "");
+  assert.match(leerCurso(c).errores.join("\n"), /hacen falta 90/);
 });
 
 test("se publica con sus fuentes, y una versión publicada no se pisa", async () => {

@@ -64,6 +64,7 @@ export const mapa = (de) => tipo((v, ruta, c) => (esObj(v) ? Object.fromEntries(
 // ── Partes que se repiten ──
 export const ANIMOS = ["normal", "contento", "triste", "preocupado", "enfadado", "sorprendido", "serio", "duda", "llora", "calma"];
 export const FONDOS = ["blanco", "niebla", "sol", "mar", "marino", "rojo", "verde", "arena"];
+export const ESCENAS = ["cocina", "bano", "dormitorio", "salon", "calle", "almacen", "huerto", "oficina", "consulta", "playa", "clase"];
 export const MAPAS = ["canarias", "tenerife", "gran-canaria", "lanzarote", "fuerteventura", "la-palma", "la-gomera", "el-hierro", "espana", "europa", "africa", "america", "mundo"];
 
 const opcion = obj({ texto: texto(220), "bien?": si, porque: texto(320), "icono?": icono });
@@ -125,7 +126,7 @@ export const PIEZAS = {
   },
   explorar: {
     juego: true,
-    de: obj({ "foto?": foto, "mapa?": uno(...MAPAS), "escena?": uno("cocina", "bano", "dormitorio", "salon", "calle", "almacen", "huerto", "oficina", "consulta", "playa", "clase"), puntos: lista(obj({ "x?": numero(0, 100), "y?": numero(0, 100), "lat?": numero(-90, 90), "lon?": numero(-180, 180), "icono?": icono, titulo: texto(80), texto: texto(400) }), 2, 12) }, (v, ruta, c) => {
+    de: obj({ "foto?": foto, "mapa?": uno(...MAPAS), "escena?": uno(...ESCENAS), puntos: lista(obj({ "x?": numero(0, 100), "y?": numero(0, 100), "lat?": numero(-90, 90), "lon?": numero(-180, 180), "icono?": icono, titulo: texto(80), texto: texto(400) }), 2, 12) }, (v, ruta, c) => {
       if (["foto", "mapa", "escena"].filter((k) => v[k]).length !== 1) c.error(ruta, "lleva «foto», «mapa» o «escena», y solo uno");
       for (const [i, p] of (Array.isArray(v.puntos) ? v.puntos : []).entries()) {
         const porMapa = p?.lat != null && p?.lon != null;
@@ -193,6 +194,16 @@ export const PIEZAS = {
   plan: {
     juego: true,
     de: obj({ titulo: texto(80), campos: lista(obj({ pregunta: texto(160), "ejemplo?": texto(160), "opciones?": lista(texto(100), 2, 8), "largo?": si, "icono?": icono }), 1, 12), "aviso?": texto(240) }),
+  },
+  pelicula: {
+    juego: true,
+    de: obj({ tomas: lista(obj({
+      escena: uno(...ESCENAS), "hora?": fijo(8), "titulo?": texto(70), "norma?": texto(60), dice: texto(260),
+      "sale?": lista(obj({ "personaje?": personaje, "animo?": uno(...ANIMOS), "globo?": texto(80), "icono?": icono, x: numero(0, 100), "y?": numero(0, 100), "tam?": numero(0.4, 3), "entra?": uno("izquierda", "derecha", "arriba", "aparece") }, (v, ruta, c) => {
+        if (!v.personaje === !v.icono) c.error(ruta, "sale un «personaje» o un «icono»");
+        if (v.globo && !v.personaje) c.error(ruta, "el «globo» lo dice un personaje");
+      }), 1, 8),
+    }), 3, 24) }),
   },
   respirar: { juego: true, de: obj({ coge: numero(1, 12), "aguanta?": numero(0, 12), suelta: numero(1, 14), "espera?": numero(0, 12), "vueltas?": numero(1, 20), "alAcabar?": texto(240) }) },
   ritmo: { juego: true, de: obj({ min: numero(30, 240), max: numero(30, 240), "golpes?": numero(8, 60), "icono?": icono, "alAcabar?": texto(240) }) },
@@ -262,17 +273,26 @@ export const PANTALLA = obj({
   if (v.bocadillo && !v.personaje) c.error(ruta, "el bocadillo lo dice alguien: falta «personaje»");
 });
 
+/** Lo que hay que mirar para contestar: un albarán, una etiqueta, una hoja de registro. */
+const papel = obj({ titulo: texto(120), "lineas?": lista(texto(200), 1, 12), "tabla?": lista(lista(tipo((v, ruta, c) => (v === "" ? "" : texto(80).mira(v, ruta, c)), "texto"), 2, 6), 2, 12) }, (v, ruta, c) => {
+  if (!v.lineas && !v.tabla) c.error(ruta, "lleva «lineas», «tabla» o las dos");
+  if (Array.isArray(v.tabla) && new Set(v.tabla.map((f) => f?.length)).size > 1) c.error(`${ruta}.tabla`, "todas las filas llevan las mismas columnas; si una casilla va vacía, \"\"");
+});
+
 export const CAPITULO = obj({
   titulo: texto(110), "descripcion?": texto(600),
-  paginas: lista(obj({ titulo: texto(40), pantallas: lista(PANTALLA, 3, 14), "final?": obj({ "titulo?": texto(110), "texto?": texto(400), "resumen?": lista(texto(200), 1, 6) }) }), 1, 6),
+  paginas: lista(obj({ titulo: texto(40), pantallas: lista(PANTALLA, 3, 14), "final?": obj({ "titulo?": texto(110), "texto?": texto(400), "resumen?": lista(texto(200), 1, 6) }) }), 1, 10),
   "muestra?": numero(1, 10),
-  preguntas: lista(obj({ p: texto(500), si: texto(260), no: lista(texto(260), 1, 5), por: texto(500) }), 3, 40),
+  preguntas: lista(obj({ p: texto(500), "papel?": papel, si: texto(260), no: lista(texto(260), 1, 5), por: texto(500) }), 3, 40),
 });
 
 export const CURSO = obj({
   id: fijo(40), "version?": numero(1, 9999), titulo: texto(110), resumen: texto(190), descripcion: texto(2500),
   tematicas: lista(fijo(40), 1, 5), acceso: uno("abierto", "cerrado"), "espacio?": uno("todos", "equipo", "premium"), "precio?": numero(0.5, 9999), horas: numero(0.1, 100), "salida_rapida?": si,
   "ensena?": uno("es", "en", "fr", "ar"), // la lengua que se aprende en el curso: lo que no se traduce lo lee una voz de esa lengua
+  "borrador?": si, // a medias: en la web solo lo ve administración
+  "materiales?": lista(obj({ archivo: fijo(200), titulo: texto(160), "capitulo?": fijo(60) }), 1, 60), // de la carpeta materiales/
+  "tareas?": lista(obj({ titulo: texto(160), "texto?": texto(6000), "capitulo?": fijo(60), "correccion?": fijo(80) }), 1, 20),
   portada: obj({ "foto?": foto, "icono?": icono, "color?": uno("mar", "marino", "sol", "rojo", "verde", "arena") }),
   capitulos: lista(fijo(60), 1, 20), "examen?": numero(3, 30),
   fuentes: lista(obj({ titulo: fijo(200), "url?": fijo(400), "fecha?": fijo(40) }), 1, 80),
