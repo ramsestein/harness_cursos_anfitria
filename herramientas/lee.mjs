@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { load } from "js-yaml";
 import { CAPITULO, CURSO, PIEZAS } from "./esquema.mjs";
-import { hayIcono, parecidos } from "./iconos.mjs";
+import { hayIcono, parecidos, usarDibujos } from "./iconos.mjs";
 import { PERSONAJES, partes } from "./personajes.mjs";
 import { separar, sitio } from "./mapas.mjs";
 import { FOTOS_FUNDACION, FOTOTECA } from "./rutas.mjs";
@@ -35,7 +35,7 @@ const lista = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {});
 export const creditosDe = (carpeta) => ({ ...lista(join(carpeta, "fotos", "creditos.json")), ...Object.fromEntries(Object.entries(lista(join(FOTOTECA, "creditos.json"))).map(([n, c]) => [`fototeca/${n}`, c])) });
 
 export function leerCurso(carpeta) {
-  const [errores, avisos] = [[], []];
+  const [errores, avisos] = [usarDibujos(carpeta), []];
   /** Cada texto en español y dónde sale. */
   const textos = new Map();
   const usa = { iconos: new Set(), fotos: new Map(), personajes: new Set() };

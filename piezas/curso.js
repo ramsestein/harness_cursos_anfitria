@@ -833,7 +833,7 @@
       const tramos = tomas.map(() => crear("i", {}, crear("b")));
       const lugar = crear("small", { class: "junto" });
       const mandoDe = (clase, nombre, al, dibujo) => { const b = boton(clase, al, trazo(TRAZOS[dibujo])); b.setAttribute("aria-label", nombre); b.title = nombre; return b; };
-      const marcha = mandoDe("principal", L.verVideo, () => (cuerda ? parar() : seguir()), "ver");
+      const marcha = mandoDe("principal", L.verVideo, () => (cuerda ? (parar(), caja.classList.add("parada")) : seguir()), "ver");
       const cartel = boton("cartel", () => seguir(), crear("span", {}, trazo(TRAZOS.ver)), crear("strong", {}, `${L.verVideo} · ${reloj(dura.reduce((a, b) => a + b))}`));
       let [n, va, hablando, cuerda, donde] = [0, 0, false, 0, new Map()];
 
@@ -863,7 +863,7 @@
           t.norma && crear("span", { class: "norma", dir: "auto" }, texto(t.norma, crear("span"))),
           t.titulo && crear("strong", { class: "titular", dir: "auto" }, texto(t.titulo, crear("span"))),
           (t.sale ?? []).map((x, i) => {
-            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : x.mancha ? mancha(i) : x.cuantos ? colonia(x.icono, x.cuantos) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
+            const e = crear("figure", { class: `${x.personaje ? "alguien" : "algo"} ${x.entra ? `entra-${x.entra}` : ""} ${x.mueve ? `mueve-${x.mueve}` : ""} ${x.x > 55 ? "a-la-derecha" : ""}` }, x.personaje ? crear("img", { src: cara(x.personaje, x.animo), alt: "" }) : x.mancha ? mancha(i) : x.cuantos ? colonia(x.icono, x.cuantos) : icono(x.icono), x.globo && crear("figcaption", { dir: "auto" }, texto(x.globo, crear("span"))));
             const quien = x.personaje?.nombre ?? `${x.icono ?? "mancha"} ${i}`;
             e.style.cssText = `--tam:${x.tam ?? 1};${x.y == null ? "" : `--y:${x.y}%;`}--x:${antes.get(quien) ?? x.x}%`;
             donde.set(quien, x.x);
@@ -879,7 +879,7 @@
       }
       function ir(a) {
         n = Math.max(0, Math.min(tomas.length - 1, a));
-        caja.classList.remove("quieta");
+        caja.classList.remove("quieta", "parada");
         pintar();
         if (cuerda) hablar();
         if (n === tomas.length - 1) fin();
@@ -896,7 +896,7 @@
         cuerda = setInterval(paso, 100);
         dibujar("pausa", L.pausar);
         if (acabada) ir(0);
-        else { caja.classList.remove("quieta"); hablar(); }
+        else { caja.classList.remove("quieta", "parada"); hablar(); }
       }
       function parar() {
         clearInterval(cuerda);

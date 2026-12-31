@@ -39,6 +39,6 @@ export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = 
   cpSync(salida, destino, { recursive: true });
   const fuente = join(destino, "_fuente");
   mkdirSync(fuente);
-  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|txt)$/.test(f) && !tareas.includes(f) && f !== "es.txt" || f === "fotos" || f === "propias") cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
+  for (const f of readdirSync(carpeta)) if (/\.(yaml|md|txt)$/.test(f) && !tareas.includes(f) && f !== "es.txt" || ["fotos", "propias", "dibujos"].includes(f)) cpSync(join(carpeta, f), join(fuente, f), { recursive: true });
   return { destino, id, version, ficheros: ficheros(destino).length };
 }

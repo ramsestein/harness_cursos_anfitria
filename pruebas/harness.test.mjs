@@ -232,6 +232,22 @@ test("iconos, mapas y documento", () => {
   assert.equal(aHtml("# A\n\n- uno\n  - dos\n- **tres**\n\n| a | b |\n|---|---|\n| 1 | 2 |"), "<h1>A</h1>\n<ul><li>uno<ul><li>dos</li></ul></li><li><strong>tres</strong></li></ul>\n<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>");
 });
 
+test("un curso puede traer sus dibujos y moverlos en una película", async () => {
+  const c = copia();
+  mkdirSync(join(c, "dibujos"), { recursive: true });
+  const svg = (dentro) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${dentro}</svg>`;
+  writeFileSync(join(c, "dibujos/pala.svg"), svg('<circle cx="5" cy="5" r="4"/>'));
+  cambia(c, "02-en-la-playa.yaml", "{ icono: ring-buoy, x: 70", "{ icono: mi-pala, mueve: lados, x: 70");
+  assert.deepEqual(leerCurso(c).errores, []);
+  await construir(c, { soloEspanol: true });
+  const hecho = readdirSync(join(c, "salida"), { recursive: true }).filter((f) => f.endsWith(".html")).map((f) => readFileSync(join(c, "salida", f), "utf8")).join("");
+  assert.match(hecho, /mueve-lados|"mueve":"lados"/);
+  cambia(c, "02-en-la-playa.yaml", "mueve: lados", "mueve: baila");
+  assert.match(leerCurso(c).errores.join("\n"), /mueve/);
+  writeFileSync(join(c, "dibujos/mala.svg"), svg("<script>1</script>"));
+  assert.match(leerCurso(c).errores.join("\n"), /mala/);
+});
+
 test("avisa de una traducción con comentarios dentro, rota o que se ha quedado en español", async () => {
   const { revisarTraduccion } = await import("../herramientas/traducciones.mjs");
   const { clave } = await import("../herramientas/lee.mjs");

@@ -1,13 +1,31 @@
 /**
  * Los dibujos: emojis planos de Fluent (MIT) y banderas redondas (MIT). Se piden por su
- * nombre en inglés, como `delivery-truck`; las banderas, con el código del país: `bandera-es`.
+ * nombre en inglés, como `delivery-truck`; las banderas, con el código del país: `bandera-es`;
+ * y los de un curso, que están en su carpeta dibujos/, con «mi-» delante: `mi-mano`.
  */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 const pide = createRequire(import.meta.url);
 const EMOJIS = pide("@iconify-json/fluent-emoji-flat/icons.json");
 const BANDERAS = pide("@iconify-json/circle-flags/icons.json");
 
+/** Los dibujos propios del curso que se está leyendo. Devuelve lo que no vale de cada uno. */
+let MIOS = {};
+export function usarDibujos(carpeta) {
+  MIOS = {};
+  const [donde, malos] = [join(carpeta, "dibujos"), []];
+  for (const f of existsSync(donde) ? readdirSync(donde).filter((x) => x.endsWith(".svg")) : []) {
+    const svg = readFileSync(join(donde, f), "utf8");
+    const mal = !/^[a-z0-9-]+\.svg$/.test(f) ? "el nombre lleva solo minúsculas, números y guiones" : !/<svg\b[^>]*\bviewBox=/.test(svg) ? "le falta «viewBox»" : /<script|<foreignObject|<image|\son\w+\s*=|(href|url\()\s*=?\s*["'(]?\s*(https?:|\/\/|data:)/i.test(svg) ? "lleva guiones o cosas de fuera: solo formas" : "";
+    if (mal) malos.push(`dibujos/${f}: ${mal}`);
+    else MIOS[`mi-${f.slice(0, -4)}`] = svg.trim();
+  }
+  return malos;
+}
+
 const de = (nombre) => {
+  if (MIOS[nombre]) return MIOS[nombre];
   const b = /^bandera-([a-z]{2}(?:-[a-z]{2,3})?)$/.exec(nombre)?.[1];
   const [juego, n] = b ? [BANDERAS, b] : [EMOJIS, nombre];
   const alias = juego.aliases?.[n]?.parent ?? n;
@@ -16,6 +34,7 @@ const de = (nombre) => {
 export const hayIcono = (nombre) => typeof nombre === "string" && de(nombre) !== null;
 export function svgDeIcono(nombre) {
   const i = de(nombre);
+  if (typeof i === "string") return i;
   const [w, h] = [i.width ?? i.lado, i.height ?? i.lado];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${i.left ?? 0} ${i.top ?? 0} ${w} ${h}">${i.body}</svg>`;
 }
@@ -46,6 +65,7 @@ export function buscarIconos(palabras, tope = 40) {
 }
 /** Los que más se parecen a uno que no existe, para decirlo en el error. */
 export function parecidos(nombre) {
+  if (String(nombre).startsWith("mi-")) return Object.keys(MIOS);
   const trozos = llano(String(nombre)).split(/[-\s_]+/).filter((t) => t.length > 2);
   const hay = buscarIconos(trozos, 6);
   if (hay.length) return hay;
