@@ -70,7 +70,7 @@ async function probarla(carpeta, { idiomas, hojas = true, jugando = true, solo, 
   const igual = (g) => antes[g] === ahora[g] && (/^(fr|en)-/.test(g) || existsSync(join(donde, `${g}.jpg`)));
   if (hojas) {
     mkdirSync(donde, { recursive: true });
-    for (const f of readdirSync(donde)) if (f.endsWith(".jpg") && !igual(f.slice(0, -4))) rmSync(join(donde, f));
+    for (const f of readdirSync(donde)) if (f.endsWith(".jpg") && !igual(f.slice(0, -4))) rmSync(join(donde, f), { force: true });
   }
   const pedidas = todas.filter((p) => (!solo || p.c.startsWith(solo)) && (!idiomas || idiomas.includes(p.idioma)));
   const cola = pedidas.filter((p) => !igual(grupo(p))).sort((a, b) => `${a.idioma}-${a.ancho}`.localeCompare(`${b.idioma}-${b.ancho}`));

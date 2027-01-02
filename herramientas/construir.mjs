@@ -20,7 +20,8 @@ const CIFRA = String.raw`\*{0,2}\d+(?:[.,]\d+)*(?:/\d+(?![\d/]))?\*{0,2}(?:[ \u0
 const ENTRE = String.raw`(?: ?[+−×÷=] ?| / )`; // lo que va entre dos cifras de una cuenta
 const PARTE = String.raw`(?:\(${CIFRA}(?:${ENTRE}${CIFRA})+\)|${CIFRA})`; // una cifra o un paréntesis con su cuenta
 const POR = String.raw`(?:/[A-Za-z]{1,6}(?:[²³]|(?![A-Za-z\u00c0-\u024f])))`; // «km/h», «€/kg»
-const DE_IZQUIERDA = new RegExp(String.raw`${PARTE}(?:${ENTRE}${PARTE})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:[-–]\d+)+|(?<![A-Za-z])${CIFRA}${POR}|${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?:${POR}|(?![A-Za-z\u00c0-\u024f]))`, "g");
+const MENOS = String.raw`(?<![\d)%€]\*{0,2}[ \u00a0]?)−`; // «−18 °C»: el signo es del número, no una resta
+const DE_IZQUIERDA = new RegExp(String.raw`${PARTE}(?:${ENTRE}${PARTE})+(?: ?= ?[?؟]?)?|\d+\.?[ºª](?: (?:de )?[A-Za-zÁ-ú]+)*|\+?\d+(?:[ \u00a0]\d+)+|\d+(?:[-–]\d+)+|(?<![A-Za-z])${CIFRA}${POR}|(?:${MENOS})?${CIFRA}[ \u00a0]?(?:kg|mg|km|cm|mm|ml|cl|kWh|kW|GB|MB|TB|Mbps|ppm|px|°[CF]|º[CF]?|[glmWhVA]|m[²³23])(?:${POR}|(?![A-Za-z\u00c0-\u024f]))|${MENOS}\d+(?:[.,]\d+)?`, "g");
 // Lo que va entre acentos graves es código: se copia tal cual y ya se pinta de izquierda a derecha con su CSS
 export const numerosDeIzquierda = (t) => t?.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(DE_IZQUIERDA, (n) => `\u2066${n}\u2069`))).join("");
 

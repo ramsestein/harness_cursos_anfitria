@@ -104,6 +104,12 @@
   const CIFRAS = P.idioma === "ar" ? "ar-MA-u-nu-latn" : P.idioma;
   const num = (n, dec = 2) => new Intl.NumberFormat(CIFRAS, { maximumFractionDigits: dec, useGrouping: "always" }).format(n);
   const euros = (n) => new Intl.NumberFormat(CIFRAS, { useGrouping: "always", style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+  // «−20 °C» se lee de izquierda a derecha también en árabe; «16 ساعة», no
+  const conUnidad = (n, unidad, texto) => {
+    if (unidad === "€" && !texto) return euros(n);
+    const t = `${texto ?? num(n)}${unidad ? ` ${unidad}` : ""}`;
+    return RTL && !/\p{Script=Arabic}/u.test(t) ? `\u2066${t}\u2069` : t;
+  };
   const llano = (s) => String(s).normalize("NFD").replace(/[\p{M}\p{Cf}]/gu, "").toLowerCase().replace(/[.,;:¿?¡!«»"'’]/g, "").replace(/\s+/g, " ").trim();
 
   // ── Voz: la del propio aparato. Apagada hasta que se enciende ──
@@ -707,7 +713,7 @@
       const tocados = new Set();
       const salidas = cuentas.map((r) => crear("output", { class: `resultado ${r.grande ? "grande" : ""} ${r.color ?? "mar"}` }, en(r.nombre), crear("strong", { dir: "auto" })));
       function pinta() {
-        cuentas.forEach((r, i) => (salidas[i].lastChild.textContent = Number.isFinite(r.f(v)) ? `${formato[r.formato ?? "numero"](r.f(v))}${r.unidad ? ` ${r.unidad}` : ""}` : "—"));
+        cuentas.forEach((r, i) => (salidas[i].lastChild.textContent = Number.isFinite(r.f(v)) ? conUnidad(r.f(v), r.unidad, formato[r.formato ?? "numero"](r.f(v))) : "—"));
         const toca = avisos.find((m) => m.f(v));
         dice.replaceChildren(...(toca ? [parrafo(toca.texto, `nota ${toca.tono ?? ""}`)] : []));
       }
@@ -717,7 +723,7 @@
         barra.value = c.valor;
         const pon = () => {
           v[c.id] = Number(barra.value);
-          vale.textContent = c.unidad === "€" ? euros(v[c.id]) : `${num(v[c.id])}${c.unidad ? ` ${c.unidad}` : ""}`;
+          vale.textContent = conUnidad(v[c.id], c.unidad);
           barra.style.setProperty("--lleno", `${(100 * (v[c.id] - c.min)) / (c.max - c.min)}%`);
         };
         pon();
@@ -1044,7 +1050,7 @@
     },
 
     adivina({ pregunta, min, max, paso = 1, valor, unidad = "", margen = (max - min) * 0.08, porque }, fin) {
-      const pon = (n) => (unidad === "€" ? euros(n) : `${num(n)}${unidad ? ` ${unidad}` : ""}`);
+      const pon = (n) => conUnidad(n, unidad);
       const dice = respuesta();
       const barra = crear("input", { type: "range", min: String(min), max: String(max), step: String(paso), "aria-label": sinMarcas(pregunta) });
       barra.value = min + Math.round((max - min) / 2 / paso) * paso;
@@ -1269,7 +1275,7 @@
     barras({ datos, unidad = "", fuente }) {
       const tope = Math.max(...datos.map((d) => d.valor)) || 1;
       return crear("div", { class: "barras" }, datos.map((d) => {
-        const b = crear("div", { class: `barra-dato ${d.color ?? "mar"}` }, crear("div", { class: "nombre" }, icono(d.icono), en(d.nombre), crear("strong", { dir: "auto" }, unidad === "€" ? euros(d.valor) : `${num(d.valor)}${unidad ? ` ${unidad}` : ""}`)), crear("div", { class: "carril" }, crear("i")));
+        const b = crear("div", { class: `barra-dato ${d.color ?? "mar"}` }, crear("div", { class: "nombre" }, icono(d.icono), en(d.nombre), crear("strong", { dir: "auto" }, conUnidad(d.valor, unidad))), crear("div", { class: "carril" }, crear("i")));
         b.lastChild.firstChild.style.setProperty("--ancho", `${(100 * d.valor) / tope}%`);
         return b;
       }), fuente && crear("small", {}, fuente));
@@ -1346,7 +1352,7 @@
   // ── La página ──
   let actual = 0;
   const lectura = crear("p", { class: "solo-lector", role: "status" });
-  const Curso = { terminar, crear, boton, texto, decir, respuesta, siNo, barajar, animar, icono, num, euros, espera, L, idioma: P.idioma, voz: (t, o) => Voz.encendida && Voz.decir([t], o), decirEn: (t, idioma, lento) => Voz.decir([t], { idioma, lento }) };
+  const Curso = { terminar, crear, boton, texto, decir, respuesta, siNo, barajar, animar, icono, num, euros, conUnidad, espera, L, idioma: P.idioma, voz: (t, o) => Voz.encendida && Voz.decir([t], o), decirEn: (t, idioma, lento) => Voz.decir([t], { idioma, lento }) };
   window.Curso = Curso;
 
   const pantallas = [...P.pantallas.map(montar), pantallaFinal(P.final), ...(P.fuentes ? [pantallaFuentes(P.fuentes)] : [])];

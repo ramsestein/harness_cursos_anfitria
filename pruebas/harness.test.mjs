@@ -97,6 +97,7 @@ test("en árabe, los teléfonos y las cuentas se leen de izquierda a derecha", (
   assert.equal(ve("180 + (18 × 24) = 612 €"), "[180 + (18 × 24) = 612 €]");
   assert.equal(ve("بسرعة 80 km/h، 3 €/kg"), "بسرعة [80 km/h]، [3 €/kg]");
   assert.equal(ve("اكتب `=A1/B1` أو `print(4 / 2)`"), "اكتب `=A1/B1` أو `print(4 / 2)`");
+  assert.equal(ve("مجمّد عند **−18 °C**، من −20 إلى 4 °C"), "مجمّد عند **[−18 °C]**، من [−20] إلى [4 °C]");
   assert.equal(ve("تركت المدرسة في 3.º de ESO. هل"), "تركت المدرسة في [3.º de ESO]. هل");
 });
 
