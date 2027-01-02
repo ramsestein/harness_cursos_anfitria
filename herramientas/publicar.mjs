@@ -10,6 +10,7 @@ export function ficheros(raiz, de = raiz) {
 }
 export async function hacerZip(carpeta, destino) {
   const salida = join(carpeta, "salida");
+  alDia(carpeta);
   const { id, version } = load(readFileSync(join(salida, "curso.yaml"), "utf8"));
   const f = destino ?? join(carpeta, `${id}-v${version}.zip`);
   const z = new yazl.ZipFile();
@@ -18,6 +19,16 @@ export async function hacerZip(carpeta, destino) {
   await new Promise((listo, mal) => z.outputStream.pipe(createWriteStream(f)).on("close", listo).on("error", mal));
   return { fichero: f, bytes: statSync(f).size };
 }
+/** Lo que ha cambiado en el taller después de construir: publicarlo así dejaría fuera esos cambios. */
+export function sinConstruir(carpeta) {
+  const hecho = statSync(join(carpeta, "salida", "curso.yaml")).mtimeMs;
+  const fuentes = readdirSync(carpeta).flatMap((f) => (/\.yaml$/.test(f) ? [f] : ["propias", "dibujos", "fotos", "materiales"].includes(f) ? ficheros(join(carpeta, f)).map((x) => join(f, x)) : []));
+  return fuentes.filter((f) => statSync(join(carpeta, f)).mtimeMs > hecho);
+}
+const alDia = (carpeta) => {
+  const f = sinConstruir(carpeta);
+  if (f.length) throw new Error(`Has cambiado ${f.slice(0, 3).join(", ")}${f.length > 3 ? ` y ${f.length - 3} más` : ""} después de construir. Haz antes «construir».`);
+};
 /**
  * Deja el curso en `cursos/<id>` de la plataforma, y sus fuentes en `cursos/<id>/_fuente`
  * (lo que empieza por «_» no se publica; el PDF del dossier no se guarda: se vuelve a hacer con `dossier`). Si ya hay uno con esa versión y es distinto,
@@ -25,6 +36,7 @@ export async function hacerZip(carpeta, destino) {
  */
 export function publicar(carpeta, plataforma = PLATAFORMA, { forzar = false } = {}) {
   const salida = join(carpeta, "salida");
+  alDia(carpeta);
   const { id, version, tareas: t = [] } = load(readFileSync(join(salida, "curso.yaml"), "utf8"));
   const tareas = t.map((x) => x.correccion); // ya van con el curso
   const destino = join(plataforma, "cursos", id);

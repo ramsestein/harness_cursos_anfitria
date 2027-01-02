@@ -217,6 +217,7 @@ test("se publica con sus fuentes, y una versión publicada no se pisa", async ()
   assert.ok(existsSync(join(web, "cursos/muestrario/_fuente/01-antes-de-salir.yaml")));
   publicar(c, web); // Lo mismo otra vez no pasa nada
   cambia(c, "curso.yaml", "horas: 0.5", "horas: 1");
+  assert.throws(() => publicar(c, web), /curso\.yaml después de construir/); // Sin construir otra vez, el cambio se quedaría fuera
   await construir(c);
   assert.throws(() => publicar(c, web), /ya está en la versión 1/);
   cambia(c, "curso.yaml", "version: 1", "version: 2");

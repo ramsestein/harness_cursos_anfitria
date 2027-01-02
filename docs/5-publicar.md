@@ -8,7 +8,7 @@ Antes, `node curso.mjs todo <carpeta>` tiene que acabar sin errores ni fallos co
 node curso.mjs publicar <carpeta> --en <ruta de anfitria_cursos>
 ```
 
-Lo deja en `cursos/<id>/`, listo para publicarse, y guarda cómo se hizo (los YAML, el dossier, las traducciones y las fotos) en `cursos/<id>/_fuente/`, que no se publica. Se sube a `main` y la web lo publica sola al arrancar.
+Lo deja en `cursos/<id>/`, listo para publicarse, y guarda cómo se hizo (los YAML, el dossier, las traducciones y las fotos) en `cursos/<id>/_fuente/`, que no se publica. Se sube a `main` y la web lo publica sola al arrancar. Se publica lo último que se construyó: si has cambiado algo después, no deja y te pide `construir`.
 
 Antes de subirlo, en el repositorio de la web:
 
