@@ -13,7 +13,7 @@ const MULETILLAS = [
   [/\b(etc\.?|y\/o|\p{Ll}{3,}\/as?\b|\w+@s\b|\w+xs\b)/iu, "sin «etc.», «y/o», «/a» ni «@»: di la cosa o usa una palabra que valga para todos"],
 ];
 
-export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores) {
+export function revisarEstilo({ curso, capitulos, propias, textos, usa }, avisos, errores) {
   const aviso = (m) => void avisos.push(m);
   for (const [t, donde] of textos) {
     if (/^https?:/.test(t)) continue;
@@ -49,13 +49,6 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
         if (loose > 75 && !s.historia && !s.dialogo) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}]: ${loose} palabras de golpe. En una pantalla se leen 50`);
       });
     });
-    // La respuesta buena no puede ser siempre la más larga
-    const largas = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length * 1.15)).length;
-    const algo = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length)).length;
-    if (largas <= c.preguntas.length * 0.5 && algo > c.preguntas.length * 0.6) aviso(`${donde}: en ${algo} de ${c.preguntas.length} preguntas la buena es la más larga, aunque sea por poco. Alarga alguna mala`);
-    // Cada test saca cuatro al azar: ninguna puede apoyarse en otra
-    for (const q of c.preguntas) if (/^¿?(y|pero) (?!si\b)|^¿?(en|y en) ese caso|has dicho|la pregunta (de antes|anterior)|como (antes|en la anterior)/iu.test(q.p)) aviso(`${donde}: «${q.p.slice(0, 60)}» parece seguir a otra pregunta. Salen sueltas y al azar: cada una se tiene que entender sola`);
-    if (largas > c.preguntas.length * 0.5) aviso(`${donde}: en ${largas} de ${c.preguntas.length} preguntas la buena es la más larga: se acierta sin saber. Iguala las opciones`);
     const decide = [];
     const busca = (x) => {
       if (Array.isArray(x) && x.length > 1 && x.every((o) => typeof o?.texto === "string") && x.filter((o) => o.bien === true).length === 1) decide.push(x);
@@ -70,6 +63,16 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
       const paso = a.paso ?? 1, centro = a.min + Math.round((a.max - a.min) / 2 / paso) * paso;
       if (Math.abs(centro - a.valor) <= (a.margen ?? (a.max - a.min) * 0.08)) aviso(`${donde} → paginas[${i + 1}].pantallas[${j + 1}].adivina: el mando empieza en ${centro}, casi en la respuesta: se acierta sin moverlo. Cambia el máximo o el mínimo`);
     }));
+  }
+  for (const c of [...capitulos, ...(propias ? [{ nombre: "examen", preguntas: propias.preguntas }] : [])]) {
+    const donde = `${c.nombre}.yaml`;
+    // La respuesta buena no puede ser siempre la más larga
+    const largas = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length * 1.15)).length;
+    const algo = c.preguntas.filter((q) => q.no.every((n) => q.si.length > n.length)).length;
+    if (largas <= c.preguntas.length * 0.5 && algo > c.preguntas.length * 0.6) aviso(`${donde}: en ${algo} de ${c.preguntas.length} preguntas la buena es la más larga, aunque sea por poco. Alarga alguna mala`);
+    // Cada test saca cuatro al azar: ninguna puede apoyarse en otra
+    for (const q of c.preguntas) if (/^¿?(y|pero) (?!si\b)|^¿?(en|y en) ese caso|has dicho|la pregunta (de antes|anterior)|como (antes|en la anterior)/iu.test(q.p)) aviso(`${donde}: «${q.p.slice(0, 60)}» parece seguir a otra pregunta. Salen sueltas y al azar: cada una se tiene que entender sola`);
+    if (largas > c.preguntas.length * 0.5) aviso(`${donde}: en ${largas} de ${c.preguntas.length} preguntas la buena es la más larga: se acierta sin saber. Iguala las opciones`);
     // Las respuestas de los tests se guardan: nadie tiene que contestar sobre su salud, su dinero o sus papeles
     const deTu = c.preguntas.filter((q) => /(?<!\p{L})(te|ti|tu|tus|contigo|tienes|estás|eres|quieres|puedes|haces|harías|ves|vas|debes|notas|recibes)(?!\p{L})/iu.test(q.p)).length;
     if (deTu > c.preguntas.length * 0.4) aviso(`${donde}: ${deTu} de ${c.preguntas.length} preguntas del test hablan de «tú», y sus respuestas se guardan. Si tocan salud, dinero, papeles, familia o miedo, que le pasen a un personaje`);
@@ -84,6 +87,7 @@ export function revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores
     else if (x && typeof x === "object") Object.values(x).forEach((y) => partidas(y, donde));
   };
   for (const c of capitulos) partidas([c.paginas, c.preguntas], `${c.nombre}.yaml`);
+  if (propias) partidas(propias.preguntas, "examen.yaml");
   const juegos = Object.values(cuenta).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(cuenta)) if (juegos > 12 && n > juegos * 0.3) aviso(`${n} de las ${juegos} actividades del curso son «${k}»: varía`);
   if (Object.keys(cuenta).length < 6 && capitulos.length > 2) aviso(`en todo el curso solo hay ${Object.keys(cuenta).length} tipos de actividad: ${Object.keys(cuenta).join(", ")}`);

@@ -31,7 +31,7 @@ horas: 1.5                        # lo que se tarda de verdad, de 0.5 en 0.5
 salida_rapida: true               # solo si alguien puede estar haciéndolo a escondidas
 portada: { foto: mercado | Un puesto de fruta }   # o { icono: carrot, color: verde }
 capitulos: [01-la-compra, 02-el-menu]
-examen: 10                        # preguntas del examen final
+examen: 10                        # preguntas del examen final. Con un «examen.yaml», algunas son solo suyas (más abajo)
 borrador: true                    # solo mientras se escribe: la plataforma lo enseña nada más a administración, y el examen no pide aún su triple de preguntas
 materiales:                       # opcional. PDF y hojas para descargar, de la carpeta materiales/. En otro idioma: x.fr.pdf al lado
   - { archivo: materiales/manual.pdf, titulo: El manual, capitulo: 01-la-compra }
@@ -233,6 +233,25 @@ Lo mismo vale para las decisiones de `ronda`, `elegir`, `historia` y `dialogo`: 
 - Nada de «todas las anteriores»: las opciones salen barajadas.
 - `por` explica el motivo en una frase. No repite la respuesta.
 - Todo lo que se pregunta está en el capítulo.
+
+### Las del examen final
+
+El examen saca sus preguntas de las de todos los capítulos. En un curso largo puede llevar además preguntas suyas, más elaboradas, que no salen en ningún test. Van en `examen.yaml`, al lado de `curso.yaml`:
+
+```yaml
+muestra: 10                       # de las que enseña el examen, cuántas son de aquí: hace falta escribir el triple
+preguntas:
+  - capitulo: 02-en-la-playa      # el que hay que repasar si se falla
+    p: "Mira la hoja. ¿Qué falta?"
+    papel: { titulo: Nevera 2, tabla: [[Día, Grados], [Lunes, 3 °C], [Martes, Sin apuntar]] }
+    si: La toma del martes
+    no: [La del lunes, La firma de quien limpia]
+    por: El martes nadie la miró.
+```
+
+- Casos: un `papel` delante y algo que decidir con lo que dice. Mejor si juntan dos capítulos.
+- Las mismas de cada capítulo: la plataforma las reparte.
+- Con el curso en `borrador` y su `examen.yaml` escrito, el examen ya se puede ensayar en la plataforma, sin nota ni certificado.
 
 ## Al terminar
 

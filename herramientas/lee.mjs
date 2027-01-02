@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { load } from "js-yaml";
-import { CAPITULO, CURSO, PIEZAS } from "./esquema.mjs";
+import { CAPITULO, CURSO, EXAMEN, PIEZAS } from "./esquema.mjs";
 import { hayIcono, parecidos, usarDibujos } from "./iconos.mjs";
 import { PERSONAJES, partes } from "./personajes.mjs";
 import { separar, sitio } from "./mapas.mjs";
@@ -130,17 +130,25 @@ export function leerCurso(carpeta) {
     if (f && !existsSync(join(carpeta, f))) errores.push(`curso.yaml → ${que}: no encuentro «${f}»`);
     if (x?.archivo && !/^materiales\/[^/.][^/]*\.\w+$/.test(x.archivo)) errores.push(`curso.yaml → materiales: «${x.archivo}» tiene que estar en la carpeta materiales/`);
   }
+  // examen.yaml: las preguntas que no salen en ningún test de capítulo
+  const propias = existsSync(join(carpeta, "examen.yaml")) ? EXAMEN.mira(yaml("examen.yaml") ?? {}, "", contexto("examen.yaml")) : null;
+  const suyas = (propias?.preguntas ?? []).filter(Boolean);
   const examen = curso?.examen ?? 10;
-  const total = capitulos.reduce((s, c) => s + (c.preguntas?.length ?? 0), 0);
+  if (propias) {
+    if (propias.muestra > examen) errores.push(`examen.yaml → muestra: salen ${propias.muestra} y el examen enseña ${examen}`);
+    if (suyas.length < propias.muestra * 3) errores.push(`examen.yaml → preguntas: hay ${suyas.length} y en el examen salen ${propias.muestra}: hacen falta ${propias.muestra * 3}, el triple`);
+    suyas.forEach((q, i) => { if (!nombres.includes(q.capitulo)) errores.push(`examen.yaml → preguntas[${i + 1}].capitulo: «${q.capitulo}» no es ningún capítulo`); });
+  }
+  const total = capitulos.reduce((s, c) => s + (c.preguntas?.length ?? 0), 0) + suyas.length;
   const vistas = new Map();
-  for (const c of capitulos) for (const q of c.preguntas ?? []) {
+  for (const c of [...capitulos, { nombre: "examen", preguntas: suyas }]) for (const q of c.preguntas ?? []) {
     if (vistas.has(q.p)) errores.push(`${c.nombre}.yaml → preguntas: «${q.p}» ya está en ${vistas.get(q.p)}.yaml. En el examen pueden salir juntas: que cada una se pregunte de otra manera`);
     vistas.set(q.p, c.nombre);
   }
   // Un curso en preparación crece módulo a módulo: el examen se completa al final
   if (!curso?.borrador && total < examen * 3) errores.push(`curso.yaml → examen: el examen enseña ${examen} preguntas y en el curso hay ${total}: hacen falta ${examen * 3}`);
-  if (!errores.length) revisarEstilo({ curso, capitulos, textos, usa }, avisos, errores);
-  return { curso, capitulos, textos, usa, creditos, errores, avisos };
+  if (!errores.length) revisarEstilo({ curso, capitulos, propias, textos, usa }, avisos, errores);
+  return { curso, capitulos, propias, textos, usa, creditos, errores, avisos };
 }
 
 /** Qué pieza lleva una pantalla. */

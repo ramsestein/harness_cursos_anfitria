@@ -280,12 +280,16 @@ const papel = obj({ titulo: texto(120), "lineas?": lista(texto(200), 1, 12), "ta
   if (Array.isArray(v.tabla) && new Set(v.tabla.map((f) => f?.length)).size > 1) c.error(`${ruta}.tabla`, "todas las filas llevan las mismas columnas; si una casilla va vacía, \"\"");
 });
 
+const pregunta = { p: texto(500), "papel?": papel, si: texto(260), no: lista(texto(260), 1, 5), por: texto(500) };
 export const CAPITULO = obj({
   titulo: texto(110), "descripcion?": texto(600),
   paginas: lista(obj({ titulo: texto(40), pantallas: lista(PANTALLA, 3, 14), "final?": obj({ "titulo?": texto(110), "texto?": texto(400), "resumen?": lista(texto(200), 1, 6) }) }), 1, 10),
   "muestra?": numero(1, 10),
-  preguntas: lista(obj({ p: texto(500), "papel?": papel, si: texto(260), no: lista(texto(260), 1, 5), por: texto(500) }), 3, 40),
+  preguntas: lista(obj(pregunta), 3, 40),
 });
+
+/** examen.yaml: preguntas que solo salen en el examen final. `muestra` dice cuántas salen; las demás del examen son de los capítulos. */
+export const EXAMEN = obj({ muestra: numero(1, 30), preguntas: lista(obj({ capitulo: fijo(60), ...pregunta }), 3, 120) });
 
 export const CURSO = obj({
   id: fijo(40), "version?": numero(1, 9999), titulo: texto(110), resumen: texto(190), descripcion: texto(2500),

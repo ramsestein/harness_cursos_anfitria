@@ -52,7 +52,7 @@ function barajar(lista, semilla) {
 
 export async function construir(carpeta, { soloEspanol = false } = {}) {
   const leido = leerCurso(carpeta);
-  const { curso, capitulos, textos, usa, creditos, errores, avisos } = leido;
+  const { curso, capitulos, propias, textos, usa, creditos, errores, avisos } = leido;
   if (errores.length) throw new CursoConErrores(errores);
   const idiomas = soloEspanol ? [] : idiomasDe(carpeta);
   const traduce = { es: (t) => t };
@@ -226,20 +226,21 @@ ${guiones.map((g) => `<script src="../comun/${g}" defer></script>`).join("\n")}
     ...(tareas.length && { tareas: tareas.map((x) => ({ titulo: tr(x.titulo), texto: x.texto ? tr(x.texto) : "" })) }),
     ...(materiales.length && { materiales: materiales.map((m) => tr(m.titulo)) }),
   });
+  const banco = [...capitulos.flatMap((c) => c.preguntas.map((q) => ({ ...q, capitulo: c.nombre }))), ...(propias?.preguntas ?? []).map((q) => ({ ...q, solo_examen: true }))];
   poner("curso.yaml", dump({
     id: curso.id, version: curso.version ?? 1, titulo: curso.titulo, tematicas: curso.tematicas, resumen: curso.resumen, descripcion: curso.descripcion, acceso: curso.acceso, ...(curso.espacio && { espacio: curso.espacio }), ...(curso.precio && { precio: curso.precio }), ...(curso.borrador && { borrador: true }), horas: curso.horas,
-    portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.borrador ? Math.min(curso.examen ?? 10, capitulos.reduce((n, c) => n + c.preguntas.length, 0)) : (curso.examen ?? 10) },
+    portada: "portada.webp", ...(curso.salida_rapida && { salida_rapida: true }), capitulos: ficha, examen_final: { preguntas: curso.borrador ? Math.min(curso.examen ?? 10, banco.length) : (curso.examen ?? 10), ...(propias && { propias: propias.muestra }) },
     ...(materiales.length && { materiales }), ...(tareas.length && { tareas }),
     ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, deIdioma(traduce[i])])) }),
   }, { lineWidth: -1 }));
-  poner("preguntas.json", JSON.stringify(capitulos.flatMap((c) => c.preguntas.map((q) => {
+  poner("preguntas.json", JSON.stringify(banco.map((q) => {
     const orden = barajar([q.si, ...q.no], q.p);
     const letras = (tr) => Object.fromEntries(orden.map((o, i) => ["abcdefgh"[i], tr(o)]));
     return {
-      capitulo: c.nombre, pregunta: q.p, ...(q.papel && { papel: q.papel }), opciones: letras((t) => t), correcta: "abcdefgh"[orden.indexOf(q.si)], explicacion: q.por,
+      capitulo: q.capitulo, ...(q.solo_examen && { solo_examen: true }), pregunta: q.p, ...(q.papel && { papel: q.papel }), opciones: letras((t) => t), correcta: "abcdefgh"[orden.indexOf(q.si)], explicacion: q.por,
       ...(idiomas.length && { traducciones: Object.fromEntries(idiomas.map((i) => [i, { pregunta: traduce[i](q.p), ...(q.papel && { papel: papelEn(q.papel, traduce[i]) }), opciones: letras(traduce[i]), explicacion: traduce[i](q.por) }])) }),
     };
-  })), null, 1));
+  }), null, 1));
   return { ...leido, idiomas, salida, faltan: OTROS.filter((i) => !idiomas.includes(i)) };
 }
 const papelEn = ({ titulo, lineas, tabla }, tr) => ({ titulo: tr(titulo), ...(lineas && { lineas: lineas.map(tr) }), ...(tabla && { tabla: tabla.map((f) => f.map((x) => x && tr(x))) }) });

@@ -207,6 +207,22 @@ test("un curso en preparación se publica a medias, con sus materiales y su tare
   assert.match(leerCurso(c).errores.join("\n"), /hacen falta 90/);
 });
 
+test("el examen puede llevar preguntas suyas, que no salen en los tests", async () => {
+  const c = copia();
+  const q = (n, mas = "") => `  - { capitulo: 02-en-la-playa, p: "¿Qué dice el papel ${n}?", si: Uno, no: [Dos, Tres], por: Lo pone arriba.${mas} }\n`;
+  const pon = (muestra, ...suyas) => writeFileSync(join(c, "examen.yaml"), `muestra: ${muestra}\npreguntas:\n${suyas.join("")}`);
+  for (const i of ["fr", "en", "ar"]) rmSync(join(c, `${i}.txt`));
+  pon(1, q(1), q(2), q(3, ', papel: { titulo: Aviso, lineas: [Uno] }'));
+  assert.deepEqual(leerCurso(c).errores, []);
+  await construir(c);
+  assert.equal(load(readFileSync(join(c, "salida/curso.yaml"), "utf8")).examen_final.propias, 1);
+  const suyas = JSON.parse(readFileSync(join(c, "salida/preguntas.json"), "utf8")).filter((x) => x.solo_examen);
+  assert.deepEqual([suyas.length, suyas[0].capitulo, suyas[2].papel.titulo], [3, "02-en-la-playa", "Aviso"]);
+  pon(2, q(1), q(1), q(3).replace("02-en-la-playa", "09-otro"));
+  const errores = leerCurso(c).errores.join("\n");
+  for (const m of [/hacen falta 6/, /«09-otro» no es ningún capítulo/, /«¿Qué dice el papel 1\?» ya está en examen\.yaml/]) assert.match(errores, m);
+});
+
 test("se publica con sus fuentes, y una versión publicada no se pisa", async () => {
   const c = copia();
   await construir(c);

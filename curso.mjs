@@ -104,7 +104,7 @@ const ordenes = {
     lista("Errores", r.errores, "✗");
     lista("Avisos", r.avisos, "·");
     if (r.errores.length) return falla("");
-    di(`Bien: ${r.capitulos.length} capítulos, ${r.capitulos.reduce((s, c) => s + c.paginas.reduce((a, p) => a + p.pantallas.length, 0), 0)} pantallas, ${r.capitulos.reduce((s, c) => s + c.preguntas.length, 0)} preguntas y ${r.textos.size} textos`);
+    di(`Bien: ${r.capitulos.length} capítulos, ${r.capitulos.reduce((s, c) => s + c.paginas.reduce((a, p) => a + p.pantallas.length, 0), 0)} pantallas, ${r.capitulos.reduce((s, c) => s + c.preguntas.length, r.propias?.preguntas.length ?? 0)} preguntas y ${r.textos.size} textos`);
   },
   async textos() {
     const { leerCurso } = await import("./herramientas/lee.mjs");
